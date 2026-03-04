@@ -5,6 +5,8 @@ import {
   AnimatedCardDescription,
   AnimatedCardHeader,
 } from "@/components/animated-card";
+import { Navbar } from "@/components/navbar";
+import { Quote } from "@/components/qoute";
 
 export default function HomePage() {
   const icon = (
@@ -27,7 +29,8 @@ export default function HomePage() {
   );
   return (
     <div>
-      <div className="space-y-4">
+      <Navbar />
+      <div className="space-y-4 pt-16">
         <h1 className="text-xl px-4">
           Hey I'm Parth Arora - Frontend Developer
         </h1>
@@ -55,7 +58,7 @@ export default function HomePage() {
 
                 {/* Date */}
                 <span className="text-sm text-muted-foreground whitespace-nowrap">
-                  12 Mar 2026
+                  12 Jan 2026
                 </span>
               </div>
             </AnimatedCardHeader>
@@ -165,10 +168,22 @@ export default function HomePage() {
 
       <div className="mt-8">
         <h1 className="text-lg font-medium px-4">Articles</h1>
-        <AnimatedCard href="/article/promises" height={80}>
+        <AnimatedCard href="/promises" height={80}>
           <AnimatedCardBody>
             <AnimatedCardHeader>
-              Promise Chaining in JavaScript
+              {" "}
+              <div className="flex items-center justify-between w-full">
+                {/* Heading */}
+
+                <span className="text-foreground">
+                  Promise Chaining in Javascript
+                </span>
+
+                {/* Date */}
+                <span className="text-sm text-muted-foreground whitespace-nowrap">
+                  4 March 2026
+                </span>
+              </div>
             </AnimatedCardHeader>
 
             <AnimatedCardDescription>
@@ -176,9 +191,12 @@ export default function HomePage() {
               flows.
             </AnimatedCardDescription>
           </AnimatedCardBody>
-
-          <AnimatedCardDate>Mar 2026</AnimatedCardDate>
         </AnimatedCard>
+
+        <Quote>
+          do so much work that it would be unreasonable for you not to be
+          successful
+        </Quote>
       </div>
     </div>
   );

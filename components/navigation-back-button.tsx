@@ -1,8 +1,8 @@
 export function NavigationBack() {
   return (
-    <div className="mb-24 flex min-h-9 w-full select-none items-center justify-between gap-2">
+    <div className="mb-12 flex min-h-9 w-full select-none items-center justify-between gap-2">
       <a
-        className="group flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gray-300 transition-[scale,background-color] duration-200 ease-out hover:bg-gray-400 active:scale-[0.97] will-change-transform"
+        className="group flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full  transition-[scale,background-color] duration-200 ease-out bg-muted hover:bg-muted2 active:scale-95 block will-change-transform"
         aria-label="Home"
         href="/"
       >
@@ -24,7 +24,7 @@ export function NavigationBack() {
         </svg>
       </a>
 
-      <button
+      {/*<button
         className="group flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-gray-300 transition-[scale,background-color] duration-200 ease-out hover:bg-gray-400 active:scale-[0.97] will-change-transform"
         aria-label="Copy link to clipboard"
         type="button"
@@ -57,7 +57,7 @@ export function NavigationBack() {
             ></path>
           </svg>
         </div>
-      </button>
+      </button>*/}
     </div>
   );
 }

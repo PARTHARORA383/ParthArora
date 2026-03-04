@@ -48,6 +48,12 @@
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
   --radius-4xl: calc(var(--radius) + 16px);
+  --color-ceramic-purple-300: var(--ceramic-purple-300);
+  --color-ceramic-purple-400: var(--ceramic-purple-400);
+  --color-ceramic-purple-500: var(--ceramic-purple-500);
+  --color-ceramic-purple-600: var(--ceramic-purple-600);
+  --color-ceramic-purple-700: var(--ceramic-purple-700);
+  --color-ceramic-purple-800: var(--ceramic-purple-800);
 }
 
 :root {
@@ -86,6 +92,19 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  --ceramic-purple-50: #f5f3ff;
+  --ceramic-purple-100: #e3e0ff;
+  --ceramic-purple-200: #ccc8ff;
+  --ceramic-purple-300: #bab0ff;
+  --ceramic-purple-400: #a698ff;
+  --ceramic-purple-500: #9280ff;
+  --ceramic-purple-600: #846bff;
+  --ceramic-purple-700: #6c47ff;
+  --ceramic-purple-800: #5f15fe;
+  --ceramic-purple-900: #4d06d1;
+  --ceramic-purple-1000: #3707a6;
+  --ceramic-purple-1100: #27057c;
+  --ceramic-purple-1200: #1c045f;
 }
 
 .dark {
@@ -123,6 +142,19 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --ceramic-purple-50: #f5f3ff;
+  --ceramic-purple-100: #e3e0ff;
+  --ceramic-purple-200: #ccc8ff;
+  --ceramic-purple-300: #bab0ff;
+  --ceramic-purple-400: #a698ff;
+  --ceramic-purple-500: #9280ff;
+  --ceramic-purple-600: #846bff;
+  --ceramic-purple-700: #6c47ff;
+  --ceramic-purple-800: #5f15fe;
+  --ceramic-purple-900: #4d06d1;
+  --ceramic-purple-1000: #3707a6;
+  --ceramic-purple-1100: #27057c;
+  --ceramic-purple-1200: #1c045f;
 }
 
 @layer base {

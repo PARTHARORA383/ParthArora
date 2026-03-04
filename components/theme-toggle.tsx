@@ -2,6 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { Contrast } from "@/components/animate-ui/icons/contrast";
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
@@ -16,10 +17,10 @@ export function ThemeToggle() {
 
   return (
     <button
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="px-3 py-2 border rounded-md text-sm hover:bg-muted transition"
+      onClick={() => setTheme(theme === "dark" ? "dark" : "light")}
+      className=""
     >
-      {theme === "dark" ? "🌞 Light" : "🌙 Dark"}
+      <Contrast animateOnHover />
     </button>
   );
 }
