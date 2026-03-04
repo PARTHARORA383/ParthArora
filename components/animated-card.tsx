@@ -81,7 +81,7 @@ function AnimatedCardHeader({
   );
 }
 
-function AnimatedCardDescription({ children }: { children: React.ReactNode }) {
+function AnimatedCardDescription({ children }: { children?: React.ReactNode }) {
   const { isOpen } = useCard();
 
   return (
@@ -105,11 +105,11 @@ function AnimatedCardDescription({ children }: { children: React.ReactNode }) {
   );
 }
 
-function AnimatedCardBody({ children }: { children: React.ReactNode }) {
+function AnimatedCardBody({ children }: { children?: React.ReactNode }) {
   return <div className="flex flex-col gap-1">{children}</div>;
 }
 
-function AnimatedCardDate({ children }: { children: React.ReactNode }) {
+function AnimatedCardDate({ children }: { children?: React.ReactNode }) {
   const { isOpen } = useCard();
 
   return (

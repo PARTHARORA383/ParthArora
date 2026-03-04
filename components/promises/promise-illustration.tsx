@@ -5,7 +5,7 @@ import { PromiseTag } from "@/components/promises/promise-tag";
 import { ReactNode } from "react";
 import React from "react";
 import { cn } from "@/lib/utils";
-interface PromiseArray {
+export interface PromiseArray {
   label: string;
   icon: ReactNode;
   color: string;
@@ -16,7 +16,7 @@ interface PromiseArray {
 interface PromiseIllustrationProps {
   promiseArray: PromiseArray[];
   step: number;
-  setStep: React.Dispatch<React.setStateAction<number>>;
+  setStep: React.Dispatch<React.SetStateAction<number>>;
   className?: string;
   runKey: number;
 }

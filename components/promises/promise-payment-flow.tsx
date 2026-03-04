@@ -5,7 +5,7 @@ import { PromiseIllustration } from "@/components/promises/promise-illustration"
 import React from "react";
 import { useEffect, useRef, useState } from "react";
 import { RunButton } from "@/components/promises/run-promise";
-import React from "react";
+import { PromiseArray } from "@/components/promises/promise-illustration";
 export const PromisePaymentFlow = ({
   promiseArray,
   text,
@@ -108,6 +108,7 @@ export const PromisePaymentFlow = ({
           step={step}
           setStep={setStep}
           className="min-w-[42rem] max-w-[42rem]"
+          runKey={runKey}
         />
       </div>
     </div>

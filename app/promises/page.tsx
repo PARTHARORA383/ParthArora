@@ -1,5 +1,6 @@
 import { PromisePaymentFlow } from "@/components/promises/promise-payment-flow";
 import { CustomCodeBlock } from "@/components/custom-code-block";
+import { PromiseArray } from "@/components/promises/promise-illustration";
 import {
   FileText,
   CreditCard,
