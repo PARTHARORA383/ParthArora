@@ -50,7 +50,7 @@ export function ExpandableLayout({
                   backdropFilter: "blur(12px)",
                 }}
                 exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
-                transition={{ duration: 0.35 }}
+                transition={{ duration: 0.6 }}
                 className="fixed inset-0 z-40 bg-black/20 pointer-events-none"
               />
             )}
@@ -75,7 +75,6 @@ export function ExpandableLayout({
       <motion.div
         initial={false}
         animate={{ opacity: isOpen ? 1 : 0 }}
-        transition={{ duration: 0.3, ease: "easeInOut" }}
         className="h-full w-full flex items-center justify-center overflow-hidden"
       >
         <div className="flex flex-col gap-1">

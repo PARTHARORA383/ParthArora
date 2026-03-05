@@ -30,17 +30,19 @@ export default function HomePage() {
   return (
     <div>
       <Navbar />
-      <div className="space-y-4 pt-16">
+      <div className="space-y-2 pt-16">
         <h1 className="text-xl px-4">
           Hey I'm Parth Arora - Frontend Developer
         </h1>
-        <p className="text-lg px-4 text-foreground/90 ">
-          I am a typescript nerd who loves building polished products
+        <p className="text-lg px-4 text-foreground/80 ">
+          I’m a TypeScript nerd who loves building polished products and
+          obsessing over the tiny details and interactions that make great
+          software feel effortless.
         </p>
-        <p className="text-lg px-4 text-foreground/90">
+        {/*<p className="text-lg px-4 text-foreground/90">
           I happily spend hours polishing tiny details and interactions that
           most people will probably never notice.
-        </p>
+        </p>*/}
       </div>
       {/* Projects */}
       <div className="mt-8">
@@ -51,13 +53,13 @@ export default function HomePage() {
             <AnimatedCardHeader>
               <div className="flex items-center justify-between w-full">
                 {/* Heading */}
-                <span className="text-foreground/70 whitespace-nowrap">
+                <span className="text-foreground/70 whitespace-nowrap text-[17px]">
                   <span className="text-foreground">UseFork – </span>Design-led
                   components for bold interfaces
                 </span>
 
                 {/* Date */}
-                <span className="text-sm text-muted-foreground whitespace-nowrap">
+                <span className="text-[15px] text-muted-foreground whitespace-nowrap">
                   12 Jan 2026
                 </span>
               </div>
@@ -77,13 +79,13 @@ export default function HomePage() {
       <div className="mt-8">
         <h1 className="text-lg font-medium px-4">Work</h1>
 
-        <AnimatedCard href="https://usefork.dev" target height={300}>
+        <AnimatedCard href="https://usefork.dev" target height={240}>
           <AnimatedCardBody>
             <AnimatedCardHeader>
               {" "}
-              <div className="flex items-center justify-between w-full">
+              <div className="flex items-center justify-between w-full ">
                 {/* Heading */}
-                <span className="text-foreground/70 whitespace-nowrap">
+                <span className="text-foreground/70 whitespace-nowrap text-[17px]">
                   <span className="text-foreground">
                     ThoughtSol Infotech –{" "}
                   </span>
@@ -91,14 +93,14 @@ export default function HomePage() {
                 </span>
 
                 {/* Date */}
-                <span className="text-sm text-muted-foreground whitespace-nowrap">
+                <span className="text-sm text-muted-foreground whitespace-nowrap text-[15px]">
                   Currently
                 </span>
               </div>
             </AnimatedCardHeader>
 
             <AnimatedCardDescription>
-              <ul className="list-disc pl-5 space-y-2">
+              <ul className="list-disc pl-5 space-y-2 mt-3">
                 <li>
                   Architected and developed the frontend for an AI-powered
                   avatar chatbot platform, enabling real-time interaction
@@ -115,38 +117,31 @@ export default function HomePage() {
                   with AI avatars, focusing on smooth message rendering,
                   usability, and responsiveness.
                 </li>
-
-                <li>
-                  Optimized frontend performance and UI responsiveness through
-                  efficient state management, asynchronous data handling, and
-                  scalable component architecture.
-                </li>
               </ul>
             </AnimatedCardDescription>
           </AnimatedCardBody>
         </AnimatedCard>
 
-        <AnimatedCard href="https://usefork.dev" target height={200}>
+        <AnimatedCard href="https://team.shiksha/" target height={200}>
           <AnimatedCardBody>
             <AnimatedCardHeader>
               {" "}
               <div className="flex items-center justify-between w-full">
                 {/* Heading */}
-                <span className="text-foreground/70 whitespace-nowrap">
+                <span className="text-foreground/70 whitespace-nowrap text-[17px]">
                   <span className="text-foreground">Team Shiksha – </span>
-                  Contributer
+                  Contributer (RSVP)
                 </span>
 
                 {/* Date */}
-                <span className="text-sm text-muted-foreground whitespace-nowrap">
+                <span className="text-sm text-muted-foreground whitespace-nowrap text-[15px]">
                   Currently
                 </span>
               </div>
             </AnimatedCardHeader>
 
             <AnimatedCardDescription>
-              <ul className="list-disc pl-4 space-y-1">
-                <li>Open source contributor to the RSVP project.</li>
+              <ul className="list-disc pl-4 space-y-2 mt-3">
                 <li>
                   Revamped the <span className="font-medium">Create Event</span>{" "}
                   and <span className="font-medium">Edit Event</span> pages.
@@ -157,8 +152,7 @@ export default function HomePage() {
                   improving the UI structure and user experience.
                 </li>
                 <li>
-                  Implemented the changes through a pull request that enhanced
-                  the event creation flow.
+                  Currently working on SEO optimization for the RSVP website
                 </li>
               </ul>
             </AnimatedCardDescription>
@@ -175,12 +169,12 @@ export default function HomePage() {
               <div className="flex items-center justify-between w-full">
                 {/* Heading */}
 
-                <span className="text-foreground">
+                <span className="text-foreground text-[17px]">
                   Promise Chaining in Javascript
                 </span>
 
                 {/* Date */}
-                <span className="text-sm text-muted-foreground whitespace-nowrap">
+                <span className="text-sm text-muted-foreground whitespace-nowrap text-[15px]">
                   4 March 2026
                 </span>
               </div>

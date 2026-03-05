@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ExpandableLayout } from "@/components/expandable-navbar";
+import { ThemeToggle } from "@/components/theme-toggle";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -26,13 +27,13 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans `}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans  `}
       >
         <ThemeProvider>
           <div className="min-h-screen flex justify-center ">
             <main className="w-full max-w-[45rem] px-6 py-16 ">
               <div className="">{children}</div>
-              <ExpandableLayout className="fixed bottom-5 left-1/2 -translate-x-1/2 rounded-3xl border bg-muted3" />
+              <ExpandableLayout className="fixed bottom-5 left-1/2 -translate-x-1/2 rounded-3xl border  z-50 bg-foreground dark:bg-muted3" />
             </main>
           </div>
         </ThemeProvider>

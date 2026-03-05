@@ -32,7 +32,7 @@ function AnimatedCard({
   height,
   children,
 }: AnimatedCardProps) {
-  const [isOpen, setIsOpen] = useState(true);
+  const [isOpen, setIsOpen] = useState(false);
 
   const content = (
     <motion.div
