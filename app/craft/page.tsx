@@ -40,9 +40,9 @@ export default function CraftPage() {
     <div className="px-4 py-10">
       <h1 className="text-xl font-medium mb-6">CRAFT</h1>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-1 gap-6">
         {craftVideos.map((video, index) => (
-          <VideoPlayer key={index} src={video.src} title={video.title} />
+          <VideoPlayer key={index} src={video.src} />
         ))}
       </div>
     </div>

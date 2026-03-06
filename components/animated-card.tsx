@@ -34,11 +34,19 @@ function AnimatedCard({
 }: AnimatedCardProps) {
   const [isOpen, setIsOpen] = useState(false);
 
+  const isMobile = () => {
+    if (typeof window === "undefined") return false;
+    return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  };
   const content = (
     <motion.div
       layout
-      onMouseEnter={() => setIsOpen(true)}
-      onMouseLeave={() => setIsOpen(false)}
+      onMouseEnter={() => {
+        if (!isMobile()) setIsOpen(true);
+      }}
+      onMouseLeave={() => {
+        if (!isMobile()) setIsOpen(false);
+      }}
       initial={false}
       animate={{ height: isOpen ? (height ?? 70) : 45 }}
       transition={{ duration: 0.3, ease: "easeInOut" }}
@@ -81,7 +89,13 @@ function AnimatedCardHeader({
   );
 }
 
-function AnimatedCardDescription({ children }: { children?: React.ReactNode }) {
+function AnimatedCardDescription({
+  children,
+  className,
+}: {
+  children?: React.ReactNode;
+  className?: string;
+}) {
   const { isOpen } = useCard();
 
   return (
@@ -95,7 +109,7 @@ function AnimatedCardDescription({ children }: { children?: React.ReactNode }) {
         duration: 0.3,
         delay: 0.2,
       }}
-      className="text-base text-muted-foreground"
+      className={cn("text-base text-muted-foreground", className)}
       style={{
         pointerEvents: isOpen ? "auto" : "none",
       }}

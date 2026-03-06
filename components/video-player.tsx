@@ -1,10 +1,9 @@
 "use client";
 
-import React, { useRef, useEffect, memo } from "react";
+import React, { useRef, useEffect, useState, memo } from "react";
 
 interface VideoPlayerProps {
   src: string;
-  title?: string;
   className?: string;
 }
 
@@ -12,53 +11,58 @@ export const VideoPlayer = memo(function VideoPlayer({
   src,
   className = "",
 }: VideoPlayerProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
+  const [isVisible, setIsVisible] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video || typeof window === "undefined") return;
+    const container = containerRef.current;
+    if (!container) return;
 
-    let observer: IntersectionObserver | null = null;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const video = videoRef.current;
 
-    if ("IntersectionObserver" in window) {
-      observer = new IntersectionObserver(
-        (entries) => {
-          const [entry] = entries;
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          video?.play().catch(() => {});
+        } else {
+          video?.pause();
+        }
+      },
+      {
+        threshold: 0.4,
+        // preload before entering view
+      },
+    );
 
-          if (entry.isIntersecting) {
-            video.play().catch(() => {});
-          } else {
-            video.pause();
-          }
-        },
-        { threshold: 0.4 },
-      );
+    observer.observe(container);
 
-      observer.observe(video);
-    }
-
-    return () => {
-      observer?.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
 
-  const handleHover = () => {
-    videoRef.current?.play().catch(() => {});
-  };
-
   return (
-    <div className={`rounded ${className}`}>
-      <div className="relative overflow-hidden rounded-xl border aspect-video">
+    <div ref={containerRef} className={`rounded ${className}`}>
+      <div className="relative overflow-hidden rounded-xl border aspect-video bg-gray-100">
+        {/* Loader */}
+        {!isLoaded && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="h-6 w-6 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>
+          </div>
+        )}
+
         <video
           ref={videoRef}
-          src={src}
+          src={isVisible ? src : undefined}
           muted
           loop
-          autoPlay
           playsInline
-          preload="metadata"
-          onMouseEnter={handleHover}
-          className="w-full h-full object-cover rounded-xl"
+          preload="none"
+          onLoadedData={() => setIsLoaded(true)}
+          className={`w-full h-full object-cover transition-all duration-500
+          ${isLoaded ? "blur-0 scale-100" : "blur-md"}`}
         />
       </div>
     </div>

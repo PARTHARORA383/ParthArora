@@ -1,11 +1,9 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { useState, useEffect, ReactNode } from "react";
+import { useState, useEffect } from "react";
 import { ScrollIndicator } from "@/components/scroll-indicator";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Navbar } from "@/components/navbar";
-import { ChevronUp, TableOfContents } from "lucide-react";
+import { ChevronUp } from "lucide-react";
 import { RollOverText } from "@/components/roll-over-text";
 import { createPortal } from "react-dom";
 
@@ -21,6 +19,24 @@ export function ExpandableLayout({
   className = "",
 }: ExpandableLayoutProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState<number | null>(null);
+
+  useEffect(() => {
+    setViewportWidth(window.innerWidth);
+
+    const handleResize = () => {
+      setViewportWidth(window.innerWidth);
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const mobileWidth =
+    viewportWidth && viewportWidth < openSize.width
+      ? viewportWidth - 32 // keep padding from screen edges
+      : openSize.width;
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -45,10 +61,7 @@ export function ExpandableLayout({
               <motion.div
                 key="overlay"
                 initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
-                animate={{
-                  opacity: 1,
-                  backdropFilter: "blur(12px)",
-                }}
+                animate={{ opacity: 1, backdropFilter: "blur(12px)" }}
                 exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
                 transition={{ duration: 0.6 }}
                 className="fixed inset-0 z-40 bg-black/20 pointer-events-none"
@@ -64,14 +77,17 @@ export function ExpandableLayout({
       layout
       onClick={() => setIsOpen(!isOpen)}
       initial={closedSize}
-      animate={isOpen ? openSize : closedSize}
+      animate={
+        isOpen ? { width: mobileWidth, height: openSize.height } : closedSize
+      }
       transition={{
         duration: 0.6,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className={`overflow-hidden cursor-pointer select-none border-0  ${className}`}
+      className={`overflow-hidden cursor-pointer select-none ${className}`}
     >
       {overlay}
+
       <motion.div
         initial={false}
         animate={{ opacity: isOpen ? 1 : 0 }}
@@ -97,27 +113,22 @@ export function ExpandableLayout({
       </motion.div>
 
       <div
-        className={`absolute bottom-0.5 left-1 flex items-center justify-between w-full gap-2 text-white border-t ${isOpen ? "border-border/20" : "border-transparent"} transition-opacity duration-200`}
+        className={`absolute bottom-0.5 left-1 flex items-center justify-between w-full gap-2 text-white border-t ${
+          isOpen ? "border-border/20" : "border-transparent"
+        } transition-opacity duration-200`}
       >
         <div className="flex items-center gap-2 w-full">
           <ScrollIndicator />
           Parth Arora
-          {/*<motion.span
-            animate={{ rotate: isOpen ? 180 : 0 }}
-            transition={{ duration: 0.3 }}
-            className="mt-1"
-          >
-            <ChevronUp size={18} />
-          </motion.span>*/}
         </div>
+
         <div className="flex items-center text-sm rounded-full">
           <kbd>⌘</kbd>
         </div>
-        <div className="flex items-center  text-base  rounded-full mr-3">
+
+        <div className="flex items-center text-base rounded-full mr-3">
           <kbd>K</kbd>
         </div>
-
-        <motion.div></motion.div>
       </div>
     </motion.div>
   );

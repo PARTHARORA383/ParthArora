@@ -27,170 +27,162 @@ export default function HomePage() {
       ></path>
     </svg>
   );
+
   return (
     <div>
       <Navbar />
-      <div className="space-y-2 pt-16">
-        <h1 className="text-xl px-4">
-          Hey I'm Parth Arora - Frontend Developer
-        </h1>
-        <p className="text-lg px-4 text-foreground/80 ">
-          I’m a TypeScript nerd who loves building polished products and
-          obsessing over the tiny details and interactions that make great
-          software feel effortless.
-        </p>
-        {/*<p className="text-lg px-4 text-foreground/90">
-          I happily spend hours polishing tiny details and interactions that
-          most people will probably never notice.
-        </p>*/}
-      </div>
-      {/* Projects */}
-      <div className="mt-8">
-        <h1 className="text-lg font-medium px-4 mb-2">Projects</h1>
 
-        <AnimatedCard href="https://usefork.dev" target height={90}>
-          <AnimatedCardBody>
-            <AnimatedCardHeader>
-              <div className="flex items-center justify-between w-full">
-                {/* Heading */}
-                <span className="text-foreground/70 whitespace-nowrap text-[17px]">
-                  <span className="text-foreground">UseFork – </span>Design-led
-                  components for bold interfaces
-                </span>
+      <div className="w-full mx-auto  ">
+        {/* Intro */}
+        <div className="space-y-2 pt-16 px-4">
+          <h1 className="text-xl">
+            {" "}
+            Parth Arora -{" "}
+            <span className="text-foreground/80">Frontend Developer</span>{" "}
+          </h1>
+          <p className="text-lg text-foreground/80">
+            I’m a TypeScript nerd who loves building polished products and
+            obsessing over the tiny details and interactions that make great
+            software feel effortless.
+          </p>
+        </div>
 
-                {/* Date */}
-                <span className="text-[15px] text-muted-foreground whitespace-nowrap">
-                  12 Jan 2026
-                </span>
-              </div>
-            </AnimatedCardHeader>
+        {/* Projects */}
+        <div className="mt-8">
+          <h1 className="text-lg font-medium mb-2 px-4">Projects</h1>
 
-            <AnimatedCardDescription>
-              A collection of beautifully crafted and interactive components for
-              modern web applications.
-            </AnimatedCardDescription>
-          </AnimatedCardBody>
-
-          <AnimatedCardDate></AnimatedCardDate>
-        </AnimatedCard>
-      </div>
-
-      {/* Work */}
-      <div className="mt-8">
-        <h1 className="text-lg font-medium px-4">Work</h1>
-
-        <AnimatedCard href="https://usefork.dev" target height={240}>
-          <AnimatedCardBody>
-            <AnimatedCardHeader>
-              {" "}
-              <div className="flex items-center justify-between w-full ">
-                {/* Heading */}
-                <span className="text-foreground/70 whitespace-nowrap text-[17px]">
-                  <span className="text-foreground">
-                    ThoughtSol Infotech –{" "}
+          <AnimatedCard href="https://usefork.dev" target height={90}>
+            <AnimatedCardBody>
+              <AnimatedCardHeader>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-1">
+                  <span className="text-foreground/70 text-[17px]">
+                    <span className="text-foreground">UseFork – </span>
+                    Design-led components
                   </span>
-                  Frontend Developer
-                </span>
 
-                {/* Date */}
-                <span className="text-sm text-muted-foreground whitespace-nowrap text-[15px]">
-                  Currently
-                </span>
-              </div>
-            </AnimatedCardHeader>
+                  <span className="hidden md:block text-[15px] text-muted-foreground whitespace-nowrap">
+                    12 Jan 2026
+                  </span>
+                </div>
+              </AnimatedCardHeader>
 
-            <AnimatedCardDescription>
-              <ul className="list-disc pl-5 space-y-2 mt-3">
-                <li>
-                  Architected and developed the frontend for an AI-powered
-                  avatar chatbot platform, enabling real-time interaction
-                  between users and AI avatars.
-                </li>
+              <AnimatedCardDescription className="hidden md:block">
+                A collection of beautifully crafted and interactive components
+                for modern web applications.
+              </AnimatedCardDescription>
+            </AnimatedCardBody>
 
-                <li>
-                  Implemented WebRTC-based live streaming to support low-latency
-                  avatar video communication and seamless real-time responses.
-                </li>
+            <AnimatedCardDate />
+          </AnimatedCard>
+        </div>
 
-                <li>
-                  Designed and built a modern chat interface for interacting
-                  with AI avatars, focusing on smooth message rendering,
-                  usability, and responsiveness.
-                </li>
-              </ul>
-            </AnimatedCardDescription>
-          </AnimatedCardBody>
-        </AnimatedCard>
+        {/* Work */}
+        <div className="mt-8">
+          <h1 className="text-lg font-medium px-4">Work</h1>
 
-        <AnimatedCard href="https://team.shiksha/" target height={200}>
-          <AnimatedCardBody>
-            <AnimatedCardHeader>
-              {" "}
-              <div className="flex items-center justify-between w-full">
-                {/* Heading */}
-                <span className="text-foreground/70 whitespace-nowrap text-[17px]">
-                  <span className="text-foreground">Team Shiksha – </span>
-                  Contributer (RSVP)
-                </span>
+          <AnimatedCard href="/work" height={240}>
+            <AnimatedCardBody>
+              <AnimatedCardHeader>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-1">
+                  <span className="text-foreground/70 text-[17px]">
+                    <span className="text-foreground">
+                      ThoughtSol Infotech –{" "}
+                    </span>
+                    Frontend Developer
+                  </span>
 
-                {/* Date */}
-                <span className="text-sm text-muted-foreground whitespace-nowrap text-[15px]">
-                  Currently
-                </span>
-              </div>
-            </AnimatedCardHeader>
+                  <span className=" hidden md:block text-muted-foreground text-[15px] whitespace-nowrap">
+                    Currently
+                  </span>
+                </div>
+              </AnimatedCardHeader>
+              <AnimatedCardDescription className="hidden md:block">
+                <ul className="list-disc pl-5 space-y-2 mt-3">
+                  <li>
+                    Architected and developed the frontend for an AI-powered
+                    avatar chatbot platform, enabling real-time interaction
+                    between users and AI avatars.
+                  </li>
 
-            <AnimatedCardDescription>
-              <ul className="list-disc pl-4 space-y-2 mt-3">
-                <li>
-                  Revamped the <span className="font-medium">Create Event</span>{" "}
-                  and <span className="font-medium">Edit Event</span> pages.
-                </li>
-                <li>
-                  Took the feature from{" "}
-                  <span className="font-medium">design to development</span>,
-                  improving the UI structure and user experience.
-                </li>
-                <li>
-                  Currently working on SEO optimization for the RSVP website
-                </li>
-              </ul>
-            </AnimatedCardDescription>
-          </AnimatedCardBody>
-        </AnimatedCard>
-      </div>
+                  <li>
+                    Implemented WebRTC-based live streaming to support
+                    low-latency avatar video communication and seamless
+                    real-time responses.
+                  </li>
 
-      <div className="mt-8">
-        <h1 className="text-lg font-medium px-4">Articles</h1>
-        <AnimatedCard href="/promises" height={80}>
-          <AnimatedCardBody>
-            <AnimatedCardHeader>
-              {" "}
-              <div className="flex items-center justify-between w-full">
-                {/* Heading */}
+                  <li>
+                    Designed and built a modern chat interface for interacting
+                    with AI avatars, focusing on smooth message rendering,
+                    usability, and responsiveness.
+                  </li>
+                </ul>
+              </AnimatedCardDescription>
+            </AnimatedCardBody>
+          </AnimatedCard>
 
-                <span className="text-foreground text-[17px]">
-                  Promise Chaining in Javascript
-                </span>
+          <AnimatedCard href="/work" height={200}>
+            <AnimatedCardBody>
+              <AnimatedCardHeader>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-1">
+                  <span className="text-foreground/70 text-[17px]">
+                    <span className="text-foreground ">Team Shiksha – </span>
+                    Contributer (RSVP)
+                  </span>
 
-                {/* Date */}
-                <span className="text-sm text-muted-foreground whitespace-nowrap text-[15px]">
-                  4 March 2026
-                </span>
-              </div>
-            </AnimatedCardHeader>
+                  <span className=" hidden md:block text-muted-foreground text-[15px] whitespace-nowrap">
+                    Currently
+                  </span>
+                </div>
+              </AnimatedCardHeader>
 
-            <AnimatedCardDescription>
-              Understanding how promises work and how chaining simplifies async
-              flows.
-            </AnimatedCardDescription>
-          </AnimatedCardBody>
-        </AnimatedCard>
+              <AnimatedCardDescription className="hidden md:block">
+                <ul className="list-disc pl-4 space-y-2 mt-3">
+                  <li>
+                    Revamped the{" "}
+                    <span className="font-medium">Create Event</span> and{" "}
+                    <span className="font-medium">Edit Event</span> pages.
+                  </li>
+                  <li>
+                    Took the feature from{" "}
+                    <span className="font-medium">design to development</span>,
+                    improving the UI structure and user experience.
+                  </li>
+                  <li>
+                    Currently working on SEO optimization for the RSVP website
+                  </li>
+                </ul>
+              </AnimatedCardDescription>
+            </AnimatedCardBody>
+          </AnimatedCard>
+        </div>
 
-        <Quote>
-          do so much work that it would be unreasonable for you not to be
-          successful
-        </Quote>
+        {/* Articles */}
+        <div className="mt-8">
+          <h1 className="text-lg font-medium px-4">Articles</h1>
+
+          <AnimatedCard href="/promises" height={80}>
+            <AnimatedCardBody>
+              <AnimatedCardHeader>
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-1">
+                  <span className="text-foreground text-[17px]">
+                    Promise Chaining in Javascript
+                  </span>
+
+                  <span className=" hidden md:block text-muted-foreground text-[15px] whitespace-nowrap">
+                    4 March 2026
+                  </span>
+                </div>
+              </AnimatedCardHeader>
+
+              <AnimatedCardDescription>
+                Understanding how promises work and how chaining simplifies
+                async flows.
+              </AnimatedCardDescription>
+            </AnimatedCardBody>
+          </AnimatedCard>
+
+          <Quote />
+        </div>
       </div>
     </div>
   );

@@ -7,7 +7,7 @@ export function Navbar() {
   const router = useRouter();
   return (
     <div>
-      <div className="sticky max-w-2xl min-w-2xl h-12 rounded-xl flex items-center justify-between px-4">
+      <div className="sticky  h-12 rounded-xl flex items-center justify-between px-4">
         <div
           className="w-7 h-7 rounded-full bg-gradient-to-br from-color-ceramic-purple-300 to-ceramic-purple-500 active:scale-95 transition-tranform duration-200 cursor-pointer"
           onClick={() => {
