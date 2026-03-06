@@ -69,7 +69,7 @@ export function ExpandableLayout({
         duration: 0.6,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className={`overflow-hidden cursor-pointer select-none  ${className}`}
+      className={`overflow-hidden cursor-pointer select-none border-0  ${className}`}
     >
       {overlay}
       <motion.div
