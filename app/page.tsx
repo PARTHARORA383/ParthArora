@@ -37,12 +37,12 @@ export default function HomePage() {
         <Navbar />
         {/* Intro */}
         <div className="space-y-2 pt-16 px-4">
-          <h1 className="text-xl">
+          <h1 className="text-lg lg:text-xl">
             {" "}
             Parth Arora -{" "}
             <span className="text-foreground/80">Frontend Developer</span>{" "}
           </h1>
-          <p className="text-lg text-foreground/80">
+          <p className="text-base lg:text-lg text-foreground/80">
             I think in{" "}
             <span className="text-foreground/80 font-medium">
               design systems
@@ -71,13 +71,15 @@ export default function HomePage() {
 
         {/* Projects */}
         <div className="mt-8">
-          <h1 className="text-lg font-medium mb-2 px-4">Projects</h1>
+          <h1 className="text-base lg:text-lg font-medium mb-2 px-4">
+            Projects
+          </h1>
 
           <AnimatedCard href="https://usefork.dev" target height={90}>
             <AnimatedCardBody>
               <AnimatedCardHeader>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-1">
-                  <span className="text-foreground/70 text-[17px]">
+                  <span className="text-foreground/70  text-[15px] lg:text-[17px]">
                     <span className="text-foreground">UseFork – </span>
                     Design-led components
                   </span>
@@ -100,13 +102,13 @@ export default function HomePage() {
 
         {/* Work */}
         <div className="mt-8 space-y-1">
-          <h1 className="text-lg font-medium px-4 mb-2 ">Work</h1>
+          <h1 className="text-base lg:text-lg font-medium px-4 mb-2 ">Work</h1>
 
           <AnimatedCard href="/work" height={240}>
             <AnimatedCardBody>
               <AnimatedCardHeader>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-1">
-                  <span className="text-foreground/70 text-[17px]">
+                  <span className="text-foreground/70 text-[15px] lg:text-[17px]">
                     <span className="text-foreground">
                       ThoughtSol Infotech –{" "}
                     </span>
@@ -146,7 +148,7 @@ export default function HomePage() {
             <AnimatedCardBody>
               <AnimatedCardHeader>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-1">
-                  <span className="text-foreground/70 text-[17px]">
+                  <span className="text-foreground/70 text-[15px] lg:text-[17px]">
                     <span className="text-foreground ">Team Shiksha – </span>
                     Contributer (RSVP)
                   </span>
@@ -180,13 +182,15 @@ export default function HomePage() {
 
         {/* Articles */}
         <div className="mt-8 mb-4 ">
-          <h1 className="text-lg font-medium px-4 mb-2">Articles</h1>
+          <h1 className="text-base lg:text-lg font-medium px-4 mb-2">
+            Articles
+          </h1>
 
           <AnimatedCard href="/promises" height={80}>
             <AnimatedCardBody>
               <AnimatedCardHeader>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-1">
-                  <span className="text-foreground text-[17px]">
+                  <span className="text-foreground text-[15px] lg:text-[17px]">
                     Promise Chaining in Javascript
                   </span>
 
