@@ -34,6 +34,12 @@ function AnimatedCard({
 }: AnimatedCardProps) {
   const [isOpen, setIsOpen] = useState(false);
 
+  const playDrop = () => {
+    const drop = new Audio("/audio/click.mp3");
+    drop.volume = 1;
+    drop.play().catch(() => {});
+  };
+
   const isMobile = () => {
     if (typeof window === "undefined") return false;
     return window.matchMedia("(hover: none) and (pointer: coarse)").matches;
@@ -54,6 +60,9 @@ function AnimatedCard({
         "relative rounded-md px-4 py-2 cursor-pointer overflow-hidden hover:bg-muted3 transition-colors",
         className,
       )}
+      onClick={() => {
+        playDrop();
+      }}
     >
       <CardContext.Provider value={{ isOpen }}>{children}</CardContext.Provider>
     </motion.div>

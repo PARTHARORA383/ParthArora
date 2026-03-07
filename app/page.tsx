@@ -8,6 +8,9 @@ import {
 import { Navbar } from "@/components/navbar";
 import { Quote } from "@/components/qoute";
 
+import { IconTooltip } from "@/components/icon-tooltip";
+
+import { Globe, Github, Twitter } from "lucide-react";
 export default function HomePage() {
   const icon = (
     <svg
@@ -30,9 +33,8 @@ export default function HomePage() {
 
   return (
     <div>
-      <Navbar />
-
-      <div className="w-full mx-auto  ">
+      <div className="w-full mx-auto py-10 ">
+        <Navbar />
         {/* Intro */}
         <div className="space-y-2 pt-16 px-4">
           <h1 className="text-xl">
@@ -41,10 +43,30 @@ export default function HomePage() {
             <span className="text-foreground/80">Frontend Developer</span>{" "}
           </h1>
           <p className="text-lg text-foreground/80">
-            I’m a TypeScript nerd who loves building polished products and
-            obsessing over the tiny details and interactions that make great
-            software feel effortless.
+            I think in{" "}
+            <span className="text-foreground/80 font-medium">
+              design systems
+            </span>
+            , write in{" "}
+            <span className="text-foreground/80 font-medium">typeScript</span>,
+            and obsess over the interactions that make software feel alive.
           </p>
+
+          {/*<div className="flex items-center">
+            <IconTooltip
+              icon={<Twitter size={16} className="opacity-60 cursor-pointer" />}
+              text="Twitter"
+              href="#"
+              position="bottom"
+            />
+
+            <IconTooltip
+              icon={<Github size={16} className="opacity-60 cursor-pointer" />}
+              text="Github"
+              href="#"
+              position="bottom"
+            />
+          </div>*/}
         </div>
 
         {/* Projects */}
@@ -77,8 +99,8 @@ export default function HomePage() {
         </div>
 
         {/* Work */}
-        <div className="mt-8">
-          <h1 className="text-lg font-medium px-4">Work</h1>
+        <div className="mt-8 space-y-1">
+          <h1 className="text-lg font-medium px-4 mb-2 ">Work</h1>
 
           <AnimatedCard href="/work" height={240}>
             <AnimatedCardBody>
@@ -157,8 +179,8 @@ export default function HomePage() {
         </div>
 
         {/* Articles */}
-        <div className="mt-8">
-          <h1 className="text-lg font-medium px-4">Articles</h1>
+        <div className="mt-8 mb-4 ">
+          <h1 className="text-lg font-medium px-4 mb-2">Articles</h1>
 
           <AnimatedCard href="/promises" height={80}>
             <AnimatedCardBody>
@@ -180,9 +202,8 @@ export default function HomePage() {
               </AnimatedCardDescription>
             </AnimatedCardBody>
           </AnimatedCard>
-
-          <Quote />
         </div>
+        <Quote />
       </div>
     </div>
   );

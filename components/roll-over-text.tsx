@@ -39,6 +39,12 @@ export function RollOverText({
     hovered: { y: 0, filter: "blur(0px)" },
   };
 
+  const playDrop = () => {
+    const drop = new Audio("/audio/click.mp3");
+    drop.volume = 1;
+    drop.play().catch(() => {});
+  };
+
   return (
     <motion.div
       ref={containerRef}
@@ -49,6 +55,7 @@ export function RollOverText({
         className,
       )}
       onClick={() => {
+        playDrop();
         router.push(href);
       }}
     >

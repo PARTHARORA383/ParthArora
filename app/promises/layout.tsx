@@ -7,7 +7,7 @@ export default function PromiseLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div>
+    <div className="py-10">
       <NavigationBack />
       {children}
     </div>

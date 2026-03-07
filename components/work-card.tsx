@@ -17,11 +17,13 @@ function useWorkCard() {
 interface WorkCardProps {
   className?: string;
   children: React.ReactNode;
+  id: string;
 }
 
-function WorkCard({ className, children }: WorkCardProps) {
+function WorkCard({ className, children, id }: WorkCardProps) {
   return (
     <motion.div
+      id={id}
       layout
       className={cn("relative rounded-md overflow-hidden", className)}
     >
@@ -39,6 +41,9 @@ function WorkCardHeader({
 }) {
   return (
     <motion.div
+      initial={{ filter: "blur(2px)" }}
+      animate={{ filter: "blur(0px)" }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
       className={cn("flex items-center justify-between gap-3", className)}
     >
       {children}
@@ -68,7 +73,12 @@ function WorkCardTitle({
   className?: string;
 }) {
   return (
-    <motion.div className={cn("text-base font-medium", className)}>
+    <motion.div
+      initial={{ filter: "blur(2px)" }}
+      animate={{ filter: "blur(0px)" }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className={cn("text-base font-medium", className)}
+    >
       {children}
     </motion.div>
   );
@@ -82,7 +92,12 @@ function WorkCardCompany({
   className?: string;
 }) {
   return (
-    <motion.div className={cn("text-sm text-muted-foreground", className)}>
+    <motion.div
+      initial={{ filter: "blur(2px)" }}
+      animate={{ filter: "blur(0px)" }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className={cn("text-sm text-muted-foreground", className)}
+    >
       {children}
     </motion.div>
   );
@@ -96,7 +111,12 @@ function WorkCardDescription({
   className?: string;
 }) {
   return (
-    <motion.div className={cn("text-sm text-muted-foreground", className)}>
+    <motion.div
+      initial={{ filter: "blur(2px)" }}
+      animate={{ filter: "blur(0px)" }}
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className={cn("text-sm text-muted-foreground", className)}
+    >
       {children}
     </motion.div>
   );

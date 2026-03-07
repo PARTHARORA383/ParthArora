@@ -38,14 +38,14 @@ export function PromiseIllustration({
     failureIndex !== -1 ? Math.min(step, failureIndex) : step;
 
   return (
-    <div>
+    <div className="w-full">
       <div
         className={cn(
-          "bg-muted2 border p-4 rounded-md min-h-[10rem] min-w-[24rem] max-w-[30rem]",
+          "bg-muted2 border p-4 rounded-md min-h-[10rem] w-full",
           className,
         )}
       >
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 w-full">
           {promiseArray.slice(0, maxVisibleStep + 1).map((promise, index) => (
             <PromiseTag
               key={promise.label}

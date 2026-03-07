@@ -88,7 +88,7 @@ export const PromisePaymentFlow = ({
   }, [runKey]);
 
   return (
-    <div>
+    <div className="w-full">
       <div className="text-end mr-4"></div>
       <div className="flex flex-col items-start gap-6">
         <div className="flex items-center justify-between w-full">
@@ -107,7 +107,7 @@ export const PromisePaymentFlow = ({
           promiseArray={promiseArray}
           step={step}
           setStep={setStep}
-          className="min-w-[42rem] max-w-[42rem]"
+          className="w-full"
           runKey={runKey}
         />
       </div>

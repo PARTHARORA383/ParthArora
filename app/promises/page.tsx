@@ -95,7 +95,7 @@ export default function PromisePage() {
   ];
 
   return (
-    <div>
+    <div className="pb-10">
       <h1 className="text-lg font-medium text-foreground mb-4 ">
         Promises Chaining
       </h1>

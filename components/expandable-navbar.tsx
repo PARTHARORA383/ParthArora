@@ -91,7 +91,7 @@ export function ExpandableLayout({
       <motion.div
         initial={false}
         animate={{ opacity: isOpen ? 1 : 0 }}
-        className="h-full w-full flex items-center justify-center overflow-hidden"
+        className="h-full w-full flex items-center justify-center overflow-hidden text-center"
       >
         <div className="flex flex-col gap-1">
           <RollOverText className="text-white text-4xl font-medium" href="/">
@@ -102,6 +102,12 @@ export function ExpandableLayout({
             href="/craft"
           >
             CRAFT
+          </RollOverText>
+          <RollOverText
+            className="text-white text-4xl font-medium"
+            href="/contact-us"
+          >
+            CONTACT
           </RollOverText>
           <RollOverText
             className="text-white text-4xl font-medium"

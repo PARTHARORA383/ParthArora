@@ -22,10 +22,10 @@ export function Quote() {
       text: "Do so much work that it would be unreasonable for you not to be successful.",
       author: "Alex Hormozi ",
     },
-    {
-      text: "You have a right to perform your prescribed duty, but you are not entitled to the fruits of actions.",
-      author: "Bhagavad Gita",
-    },
+    // {
+    //   text: "You have a right to perform your prescribed duty, but you are not entitled to the fruits of actions.",
+    //   author: "Bhagavad Gita",
+    // },
   ];
 
   useEffect(() => {
