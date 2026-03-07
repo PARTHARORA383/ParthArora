@@ -84,7 +84,7 @@ export function ExpandableLayout({
         duration: 0.6,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className={`overflow-hidden cursor-pointer select-none ${className}`}
+      className={`overflow-hidden cursor-pointer select-none border-0 ${className}`}
     >
       {overlay}
 
@@ -126,7 +126,7 @@ export function ExpandableLayout({
           <kbd>⌘</kbd>
         </div>
 
-        <div className="flex items-center text-base rounded-full mr-3">
+        <div className="flex items-center text-base rounded-full mr-5">
           <kbd>K</kbd>
         </div>
       </div>
