@@ -20,6 +20,10 @@ export const metadata: Metadata = {
   },
   title: "Parth Arora | Frontend Developer",
   description: "Frontend Developer",
+  openGraph: {
+    title: "Parth Arora — Frontend Developer",
+    images: "/og-image.png",
+  },
 };
 
 export default function RootLayout({
