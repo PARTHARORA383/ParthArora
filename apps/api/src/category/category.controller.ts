@@ -1,9 +1,8 @@
 import type { Request, Response, NextFunction } from "express"
 import ApiResponse from "../common/utils/response.js"
 import ApiError from "../common/utils/error.js"
-import { ZodError } from "zod"
 import CategoryService from "./category.service.js"
-import { categorySchema, updateCategorySchema } from "./category.types.js"
+import type { categoryInput, updateCategoryInput } from "./category.types.js"
 
 const CategoryController = {
 
@@ -18,14 +17,9 @@ const CategoryController = {
     ,
     createCategory: async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const input = categorySchema.parse(req.body)
-            const category = await CategoryService.createCategory(input)
+            const category = await CategoryService.createCategory(req.body as categoryInput)
             ApiResponse.created(res, category, 'Category created successfully')
         } catch (err) {
-            if (err instanceof ZodError) {
-                next(ApiError.badRequest('Invalid input', err.issues))
-                return
-            }
             next(err instanceof ApiError ? err : ApiError.internal())
         }
     }
@@ -33,14 +27,9 @@ const CategoryController = {
     updateCategory: async (req: Request, res: Response, next: NextFunction) => {
         try {
             const id = String(req.params.id)
-            const input = updateCategorySchema.parse(req.body)
-            const category = await CategoryService.updateCategory(id, input)
+            const category = await CategoryService.updateCategory(id, req.body as updateCategoryInput)
             ApiResponse.success(res, category, 'Category updated successfully')
         } catch (err) {
-            if (err instanceof ZodError) {
-                next(ApiError.badRequest('Invalid input', err.issues))
-                return
-            }
             next(err instanceof ApiError ? err : ApiError.internal())
         }
     }
