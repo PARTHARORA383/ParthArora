@@ -1,15 +1,25 @@
 import "dotenv/config";
 import cors from "cors";
 import express from "express";
+import type { NextFunction, Request, Response } from "express";
+import categoryRoutes from "./category/category.routes.js";
+import ApiError from "./common/utils/error.js";
 
 const app = express();
-const PORT = process.env.PORT ?? 4000;
+const PORT = process.env.PORT ?? 8000;
 
 app.use(cors());
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
+});
+
+app.use("/category", categoryRoutes);
+
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  const error = err instanceof ApiError ? err : ApiError.internal();
+  error.send(res);
 });
 
 app.listen(PORT, () => {
