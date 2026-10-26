@@ -115,6 +115,12 @@ export function ExpandableLayout({
           >
             WORK
           </RollOverText>
+          <RollOverText
+            className="text-white text-4xl font-medium"
+            href="/task-board"
+          >
+            TASKS
+          </RollOverText>
         </div>
       </motion.div>
 
