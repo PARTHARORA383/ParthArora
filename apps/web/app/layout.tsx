@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
-import { ExpandableLayout } from "@/components/expandable-navbar";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { PageShell } from "@/components/page-shell";
 import QueryProvider from "@/lib/axios/query/query-provider";
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,12 +38,7 @@ export default function RootLayout({
       >
         <QueryProvider>
           <ThemeProvider>
-            <div className="min-h-screen flex justify-center ">
-              <main className="w-full max-w-[40rem] px-6 py-16 ">
-                <div className="">{children}</div>
-                <ExpandableLayout className="fixed bottom-5 left-1/2 -translate-x-1/2 rounded-3xl border-0 z-50 bg-foreground dark:bg-muted3" />
-              </main>
-            </div>
+            <PageShell>{children}</PageShell>
           </ThemeProvider>
         </QueryProvider>
       </body>

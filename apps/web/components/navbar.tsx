@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { RollOverText } from "@/components/roll-over-text";
-import { ThemeToggle } from "@/components/theme-toggle";
 export function Navbar() {
   const router = useRouter();
   return (

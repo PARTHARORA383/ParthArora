@@ -1,7 +1,12 @@
 import api from "./instance"
-import type { Note, NoteTaskInput, CreateNoteInput, UpdateNoteInput } from "./types/notes"
+import type { Note, NoteWithTasks, NoteTaskInput, CreateNoteInput, UpdateNoteInput } from "./types/notes"
 
-export type { Note, NoteTaskInput, CreateNoteInput, UpdateNoteInput }
+export type { Note, NoteWithTasks, NoteTaskInput, CreateNoteInput, UpdateNoteInput }
+
+export const getNotesByCategory = async (categoryId: string) => {
+    const res = await api.get<{ data: NoteWithTasks[] }>(`/notes/${categoryId}`)
+    return res.data.data
+}
 
 export const createNote = async (input: CreateNoteInput) => {
     const res = await api.post<{ data: Note }>("/notes", input)

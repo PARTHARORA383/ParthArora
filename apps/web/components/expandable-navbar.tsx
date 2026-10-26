@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { ScrollIndicator } from "@/components/scroll-indicator";
 import { ChevronUp } from "lucide-react";
 import { RollOverText } from "@/components/roll-over-text";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { createPortal } from "react-dom";
 
 type ExpandableLayoutProps = {
@@ -132,6 +133,13 @@ export function ExpandableLayout({
         <div className="flex items-center gap-2 w-full">
           <ScrollIndicator />
           Parth Arora
+        </div>
+
+        <div
+          className="flex items-center"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <ThemeToggle />
         </div>
 
         <div className="flex items-center text-sm rounded-full">

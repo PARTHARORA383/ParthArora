@@ -1,3 +1,5 @@
+import type { Task } from "./tasks"
+
 export interface NoteTaskInput {
     title: string
     position: number
@@ -12,6 +14,11 @@ export interface Note {
     deadline: string | null
     createdAt: string
     updatedAt: string
+}
+
+// Shape returned by GET /notes/:categoryId — a note with its tasks nested in.
+export interface NoteWithTasks extends Note {
+    tasks: Task[]
 }
 
 export interface CreateNoteInput {
