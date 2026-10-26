@@ -6,6 +6,16 @@ import type { createNoteInput, updateNoteInput } from "./notes.types.js"
 
 const NotesController = {
 
+    getNotesByCategory: async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const categoryId = String(req.params.categoryId)
+            const notes = await NotesService.getNotesByCategory(categoryId)
+            ApiResponse.success(res, notes, 'Notes fetched successfully')
+        } catch (err) {
+            next(err instanceof ApiError ? err : ApiError.internal())
+        }
+    }
+    ,
     createNote: async (req: Request, res: Response, next: NextFunction) => {
         try {
             const note = await NotesService.createNote(req.body as createNoteInput)

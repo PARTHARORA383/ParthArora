@@ -1,11 +1,51 @@
 import ApiError from "../common/utils/error.js"
 import { db } from "../db/index.js"
 import { categoriesTable, notesTable, tasksTable } from "../db/schema.js"
-import { eq } from "drizzle-orm"
+import { asc, eq, inArray } from "drizzle-orm"
 import type { createNoteInput, updateNoteInput } from "./notes.types.js"
 
 const NotesService = {
 
+    // All notes under one category (position order), each with its tasks
+    // (position order) nested inside. Scoped to a single category, rather
+    // than every category at once, so this can take pagination later without
+    // changing shape.
+    getNotesByCategory: async (categoryId: string) => {
+        const [category] = await db.select().from(categoriesTable).where(eq(categoriesTable.id, categoryId))
+
+        if (!category) {
+            throw ApiError.notFound("Category not found")
+        }
+
+        const notes = await db
+            .select()
+            .from(notesTable)
+            .where(eq(notesTable.categoryId, categoryId))
+            .orderBy(asc(notesTable.position))
+
+        if (notes.length === 0) {
+            return []
+        }
+
+        const tasks = await db
+            .select()
+            .from(tasksTable)
+            .where(inArray(tasksTable.noteId, notes.map((note) => note.id)))
+            .orderBy(asc(tasksTable.position))
+
+        const tasksByNoteId = new Map<string, typeof tasks>()
+        for (const task of tasks) {
+            const list = tasksByNoteId.get(task.noteId) ?? []
+            list.push(task)
+            tasksByNoteId.set(task.noteId, list)
+        }
+
+        return notes.map((note) => ({
+            ...note,
+            tasks: tasksByNoteId.get(note.id) ?? [],
+        }))
+    }
+    ,
     createNote: async (input: createNoteInput) => {
         const { categoryId, title, position, deadline, tasks } = input
 
