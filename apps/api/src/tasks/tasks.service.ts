@@ -6,7 +6,6 @@ import ApiError from "../common/utils/error.js"
 
 const POSITION_MAP = 1024
 const CREATE_POSITION_GAP = 50
-// Below this, a midpoint has squeezed too thin to divide again; rebalance instead.
 const MIN_GAP = 1
 
 const TasksService = {
@@ -106,7 +105,6 @@ const TasksService = {
             .set({ position: newPosition, updatedAt: new Date() })
             .where(eq(tasksTable.id, id))
             .returning()
-
         if (!updatedTask) {
             throw ApiError.internal("Failed to reorder task")
         }
@@ -116,10 +114,6 @@ const TasksService = {
 
 }
 
-// Re-spaces every task in a note by CREATE_POSITION_GAP, inserting `taskId`
-// next to the sibling that used to sit at prevPosition/nextPosition, when a
-// reorder's computed gap got too small to divide further. Runs in a
-// transaction so the list is never left half-renumbered.
 async function rebalanceAndPlace(
     noteId: string,
     taskId: string,

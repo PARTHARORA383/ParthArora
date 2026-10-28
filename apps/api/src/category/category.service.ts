@@ -13,12 +13,6 @@ const CategoryService = {
     createCategory: async (input: categoryInput) => {
         const { title, position } = input
 
-        const [existing] = await db.select().from(categoriesTable).where(eq(categoriesTable.title, title))
-
-        if (existing) {
-            throw ApiError.badRequest("Category with this title already exists")
-        }
-
         const [newCategory] = await db.insert(categoriesTable).values({
             title,
             position,
@@ -36,14 +30,6 @@ const CategoryService = {
 
         if (!existing) {
             throw ApiError.notFound("Category not found")
-        }
-
-        if (input.title) {
-            const [titleTaken] = await db.select().from(categoriesTable).where(eq(categoriesTable.title, input.title))
-
-            if (titleTaken && titleTaken.id !== id) {
-                throw ApiError.badRequest("Category with this title already exists")
-            }
         }
 
         const [updatedCategory] = await db.update(categoriesTable)

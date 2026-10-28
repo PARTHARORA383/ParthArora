@@ -23,14 +23,16 @@ const EASING = "linear"
 type CollapsiblePanelContextValue = {
   isCollapsed: boolean
   expand: () => void
+  collapse: () => void
 }
 
 const CollapsiblePanelContext = React.createContext<CollapsiblePanelContextValue>({
   isCollapsed: false,
   expand: () => {},
+  collapse: () => {},
 })
 
-/** Lets content inside a panel react to it being collapsed, e.g. a rail icon that opens it. */
+/** Lets content inside a panel react to it being collapsed, e.g. a rail icon that opens it, or a menu item that collapses it. */
 function useCollapsiblePanel() {
   return React.useContext(CollapsiblePanelContext)
 }
@@ -137,6 +139,12 @@ function CollapsiblePanel({
     if (panelRef.current?.isCollapsed()) toggle()
   }
 
+  // The counterpart to expand(), for controls that do mean to collapse the
+  // panel, e.g. a menu item.
+  function collapse() {
+    if (!panelRef.current?.isCollapsed()) toggle()
+  }
+
   React.useEffect(() => {
     return () => {
       if (animationTimer.current) clearTimeout(animationTimer.current)
@@ -189,19 +197,23 @@ function CollapsiblePanel({
       elementRef={elementRef}
       className={cn("relative flex flex-col overflow-hidden", className)}
     >
-      {/* Pinned to the top-right and taken out of the flow, so it never pushes
-          the panel's content down. It sits outside the scrolling body, so it
-          stays put while content scrolls. right-2 also lands it in the middle
-          of the 48px collapsed rail. Content with right-aligned items on its
-          first line needs right padding to clear it. */}
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={isCollapsed ? "Expand panel" : "Collapse panel"}
-        className="absolute top-2 right-2 z-10 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-      >
-        <ToggleIcon className="size-[18px]" />
-      </button>
+      {/* Only shown while collapsed: the header's own "..." menu covers
+          collapsing an open panel, so this rail icon is just the way back
+          open once that menu is no longer on screen. Pinned to the top-right
+          and taken out of the flow, so it never pushes the panel's content
+          down. It sits outside the scrolling body, so it stays put while
+          content scrolls. right-2 also lands it in the middle of the 48px
+          collapsed rail. */}
+      {isCollapsed && (
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label="Expand panel"
+          className="absolute top-2 right-2 z-10 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          <ToggleIcon className="size-[18px]" />
+        </button>
+      )}
 
       {/* Kept mounted so panel state (scroll, focus, drafts) survives a
           collapse. data-collapsible mirrors the shadcn sidebar's attribute, so
@@ -220,7 +232,7 @@ function CollapsiblePanel({
           isCollapsed && (iconMode ? "overflow-hidden" : "pointer-events-none opacity-0")
         )}
       >
-        <CollapsiblePanelContext.Provider value={{ isCollapsed, expand }}>
+        <CollapsiblePanelContext.Provider value={{ isCollapsed, expand, collapse }}>
           {children}
         </CollapsiblePanelContext.Provider>
       </div>
