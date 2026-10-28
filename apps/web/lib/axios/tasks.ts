@@ -13,6 +13,11 @@ export const updateTask = async (id: string, input: UpdateTaskInput) => {
     return res.data.data
 }
 
+export const deleteTask = async (id: string) => {
+    const res = await api.delete<{ data: Task }>(`/tasks/${id}`)
+    return res.data.data
+}
+
 export const reorderTask = async (id: string, input: ReorderTaskInput) => {
     const res = await api.patch<{ data: Task }>(`/tasks/${id}/reorder`, input)
     return res.data.data

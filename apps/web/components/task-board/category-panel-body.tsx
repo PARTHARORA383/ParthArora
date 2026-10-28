@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { useBoardStore } from "@/lib/store/board-store"
 import { useNotes, useUpdateNote, useDeleteNote } from "@/lib/axios/query/notes"
-import { useCreateTask, useUpdateTask } from "@/lib/axios/query/tasks"
+import { useCreateTask, useUpdateTask, useDeleteTask } from "@/lib/axios/query/tasks"
 import { SortableNoteCard } from "./sortable-note-card"
 import type { NotesTask } from "@/components/notes"
 import type { Category } from "@/lib/axios/types/category"
@@ -26,12 +26,14 @@ export function CategoryPanelBody({ category }: { category: Category }) {
     const addNoteInStore = useBoardStore((state) => state.addNote)
     const addTaskInStore = useBoardStore((state) => state.addTask)
     const updateTaskInStore = useBoardStore((state) => state.updateTask)
+    const removeTaskInStore = useBoardStore((state) => state.removeTask)
 
     const { data } = useNotes(category.id)
     const { mutateAsync: updateNote } = useUpdateNote()
     const { mutateAsync: deleteNote } = useDeleteNote()
     const { mutateAsync: updateTask } = useUpdateTask()
     const { mutateAsync: createTask } = useCreateTask()
+    const { mutateAsync: deleteTask } = useDeleteTask()
 
     // Notes creates a task with a local-only id the instant Enter is
     // pressed, before this has a title to create it with server-side (and
@@ -118,10 +120,37 @@ export function CategoryPanelBody({ category }: { category: Category }) {
         unsavedTaskIds.current.add(newTask.id)
     }
 
-    const handleTaskBack = (taskId: string) => {
-        // Never got a title, so it was never created server-side either —
-        // nothing to clean up remotely.
-        unsavedTaskIds.current.delete(taskId)
+    // A row (still-unsaved or already-persisted) is gone from the note for
+    // good — merged back via Backspace on an empty row, or part of a
+    // multi-row selection cleared the same way. Deletes it server-side if it
+    // was ever actually created there.
+    const removeTask = async (noteId: string, taskId: string) => {
+        if (unsavedTaskIds.current.has(taskId)) {
+            // Never got a title, so it was never created server-side either —
+            // nothing to clean up remotely.
+            unsavedTaskIds.current.delete(taskId)
+            return
+        }
+
+        const id = resolveTaskId(taskId)
+        const task = notes.find((note) => note.id === noteId)?.tasks.find((candidate) => candidate.id === id)
+        pendingTaskIds.current.delete(taskId)
+        removeTaskInStore(category.id, noteId, id)
+
+        try {
+            await deleteTask(id)
+        } catch {
+            // Request failed: put it back.
+            if (task) addTaskInStore(category.id, noteId, task)
+        }
+    }
+
+    const handleTaskBack = (noteId: string, taskId: string) => {
+        void removeTask(noteId, taskId)
+    }
+
+    const handleTasksRemoved = (noteId: string, taskIds: string[]) => {
+        taskIds.forEach((taskId) => void removeTask(noteId, taskId))
     }
 
     return (
@@ -138,7 +167,8 @@ export function CategoryPanelBody({ category }: { category: Category }) {
                         onTaskToggle={(taskId, done) => handleToggleTask(note.id, taskId, done)}
                         onTaskTitleChange={(taskId, title) => handleTaskTitleChange(note.id, taskId, title)}
                         onTaskEnter={handleTaskEnter}
-                        onTaskBack={(taskId) => handleTaskBack(taskId)}
+                        onTaskBack={(taskId) => handleTaskBack(note.id, taskId)}
+                        onTasksRemoved={(taskIds) => handleTasksRemoved(note.id, taskIds)}
                         onDelete={() => handleDeleteNote(note)}
                     />
                 ))}

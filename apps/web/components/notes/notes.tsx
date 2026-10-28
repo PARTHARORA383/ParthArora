@@ -22,8 +22,10 @@ export type NotesProps = {
     onTaskTitleChange?: (taskId: string, title: string) => void
     /** Enter on a task row already inserted `newTask` and focused it; hang persistence off this. */
     onTaskEnter?: (newTask: NotesTask, afterTaskId: string | null) => void
-    /** Backspace on an already-empty task row already moved focus back. */
-    onTaskBack?: (taskId: string, previousTaskId: string | null) => void
+    /** Backspace on an already-empty task row already moved focus back. Never fires for the first row. */
+    onTaskBack?: (taskId: string, previousTaskId: string) => void
+    /** A text selection spanning several rows was cleared by Backspace/Delete — these ids were removed. */
+    onTasksRemoved?: (taskIds: string[]) => void
     onDelete?: () => void
     /**
      * Spread onto the grab handle button — e.g. a drag-and-drop library's own
@@ -52,6 +54,7 @@ export function Notes({
     onTaskTitleChange,
     onTaskEnter,
     onTaskBack,
+    onTasksRemoved,
     onDelete,
     dragHandleProps,
     className,
@@ -93,7 +96,7 @@ export function Notes({
                 // note, but it still grows past that with its tasks. A fixed
                 // solid light yellow in both themes — a sticky note, not a
                 // dark-mode-aware surface.
-                "group/notes relative flex w-full min-h-52 flex-col gap-3 rounded-2xl bg-[#FFF3B0] p-3",
+                "group/notes relative flex w-full min-h-52 flex-col gap-3 rounded-md bg-[#FFF3B0] p-3",
                 className,
             )}
         >
@@ -116,6 +119,7 @@ export function Notes({
                 onTaskTitleChange={onTaskTitleChange}
                 onEnter={onTaskEnter}
                 onBack={onTaskBack}
+                onRemoveSelected={onTasksRemoved}
             />
         </div>
     )

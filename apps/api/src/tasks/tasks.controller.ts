@@ -26,6 +26,16 @@ const TasksController = {
         }
     }
     ,
+    deleteTask: async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const id = String(req.params.id)
+            const task = await TasksService.deleteTask(id)
+            ApiResponse.success(res, task, 'Task deleted successfully')
+        } catch (err) {
+            next(err instanceof ApiError ? err : ApiError.internal())
+        }
+    }
+    ,
     reorderTask: async (req: Request, res: Response, next: NextFunction) => {
         try {
             const id = String(req.params.id)

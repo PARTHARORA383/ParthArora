@@ -191,7 +191,10 @@ export const NotesText = forwardRef<NotesTextHandle, NotesTextProps>(function No
                     className,
                     // After `className` so an empty placeholder stays muted even
                     // when the caller sets its own (non-empty-state) text color.
-                    isEmpty && "text-neutral-400",
+                    // select-none too: it's a placeholder, not real text — it
+                    // shouldn't be selectable, or look like it has a caret you
+                    // can place partway through it.
+                    isEmpty && "text-neutral-400 select-none",
                 )}
                 aria-label={rest["aria-label"]}
             >

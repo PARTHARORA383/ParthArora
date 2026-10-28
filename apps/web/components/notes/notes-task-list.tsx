@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import type { CSSProperties, Ref } from "react"
+import type { CSSProperties, KeyboardEvent, Ref } from "react"
 import { motion, useReducedMotion, type Transition } from "motion/react"
 import { cn } from "@/lib/utils"
 import { NotesText } from "./notes-text"
@@ -178,11 +178,19 @@ export type NotesTaskListProps = {
     onEnter?: (newTask: NotesTask, afterTaskId: string | null) => void
     /**
      * Fired after Backspace on an empty `taskId` has already removed that
-     * row and moved focus to `previousTaskId` (null if it was the only/first
-     * row — nothing to go back to, and focus doesn't move). A host deletes
-     * the row server-side from here, if it was ever persisted.
+     * row and moved focus to `previousTaskId`. Never fires for the first
+     * row — there's nothing above it to merge into, so it's left in place
+     * (empty) instead of being removed. A host deletes the row server-side
+     * from here, if it was ever persisted.
      */
-    onBack?: (taskId: string, previousTaskId: string | null) => void
+    onBack?: (taskId: string, previousTaskId: string) => void
+    /**
+     * Fired after a native text selection spanning two or more rows was
+     * cleared by Backspace/Delete, with the ids of every row that was
+     * removed. A host deletes each one server-side from here, if it was
+     * ever persisted.
+     */
+    onRemoveSelected?: (taskIds: string[]) => void
     /** Placeholder for an empty row's title — also what makes it clickable at all. */
     placeholder?: string
     /** Focuses this task's title as soon as it mounts — e.g. a freshly-seeded empty row. */
@@ -200,6 +208,7 @@ export function NotesTaskList({
     onTaskTitleChange,
     onEnter,
     onBack,
+    onRemoveSelected,
     placeholder = "Add a task",
     focusTaskId,
     className,
@@ -210,6 +219,9 @@ export function NotesTaskList({
     // Imperative focus handles, keyed by task id, so Enter/Backspace can jump
     // to a sibling row without the rows themselves knowing about each other.
     const handles = useRef(new Map<string, NotesTextHandle>())
+    // Each row's own list-item element, so a native text selection spanning
+    // several of them can be mapped back to which tasks it actually covers.
+    const itemEls = useRef(new Map<string, HTMLLIElement>())
     // Lazy-initialized from `focusTaskId` so a row seeded as already-focused
     // (e.g. a brand-new note's first empty task) is picked up on first mount,
     // the same way a row added via Enter is.
@@ -264,21 +276,73 @@ export function NotesTaskList({
 
     const goBack = (taskId: string) => {
         const index = current.findIndex((task) => task.id === taskId)
-        const previous = current[index - 1] ?? null
+        // The very first row has nothing to merge back into — it stays put
+        // (empty) rather than disappearing, so the note always keeps at
+        // least one row to type into.
+        if (index <= 0) return
+
+        const previous = current[index - 1]
         // Unlike a freshly-added row, the previous one is already mounted —
         // no need to wait for a render, just focus it now.
-        if (previous) handles.current.get(previous.id)?.focus()
+        handles.current.get(previous.id)?.focus()
         // The row only gets here empty (NotesText only fires onBack then),
         // so going back also drops it rather than leaving a dead blank row.
         commit((prev) => prev.filter((task) => task.id !== taskId))
         handles.current.delete(taskId)
-        onBack?.(taskId, previous?.id ?? null)
+        onBack?.(taskId, previous.id)
+    }
+
+    // A plain (unediting) row's title is rendered as real, selectable text —
+    // click-dragging across several of them makes a normal browser text
+    // selection spanning their elements. Backspace/Delete then reads that
+    // selection back off the DOM to find out which rows it covers, and
+    // removes all of them at once. A single row's own empty-row Backspace is
+    // handled by `goBack` instead (that one has no selection to speak of).
+    const handleListKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
+        if (event.key !== "Backspace" && event.key !== "Delete") return
+
+        const selection = window.getSelection()
+        if (!selection || selection.isCollapsed || selection.rangeCount === 0) return
+
+        const range = selection.getRangeAt(0)
+        const selectedIds = current
+            .filter((task) => {
+                const el = itemEls.current.get(task.id)
+                return el && range.intersectsNode(el)
+            })
+            .map((task) => task.id)
+
+        if (selectedIds.length < 2) return
+
+        event.preventDefault()
+        selection.removeAllRanges()
+        selectedIds.forEach((id) => {
+            handles.current.delete(id)
+            itemEls.current.delete(id)
+        })
+
+        commit((prev) => {
+            const remaining = prev.filter((task) => !selectedIds.includes(task.id))
+            // Never leave the note with zero rows — same reasoning as
+            // `goBack` keeping the first one in place.
+            if (remaining.length > 0) return remaining
+            const fresh: NotesTask = { id: createLocalId(), title: "" }
+            pendingFocusId.current = fresh.id
+            return [fresh]
+        })
+        onRemoveSelected?.(selectedIds)
     }
 
     return (
-        <ul className={cn("flex flex-col gap-3", className)}>
+        <ul className={cn("flex flex-col gap-3", className)} onKeyDown={handleListKeyDown}>
             {current.map((task) => (
-                <li key={task.id}>
+                <li
+                    key={task.id}
+                    ref={(el) => {
+                        if (el) itemEls.current.set(task.id, el)
+                        else itemEls.current.delete(task.id)
+                    }}
+                >
                     <NotesTaskItem
                         task={task}
                         accent={accent}

@@ -74,6 +74,17 @@ const TasksService = {
         return updatedTask
     }
     ,
+    deleteTask: async (id: string) => {
+        const [existing] = await db.select().from(tasksTable).where(eq(tasksTable.id, id))
+
+        if (!existing) {
+            throw ApiError.notFound("Task not found")
+        }
+
+        await db.delete(tasksTable).where(eq(tasksTable.id, id))
+        return existing
+    }
+    ,
     // Moves a task to sit between prevPosition and nextPosition (either may be
     // omitted for the top/bottom of the list). Tries a float midpoint first;
     // when repeated drops have squeezed the gap too thin, rebalances the whole

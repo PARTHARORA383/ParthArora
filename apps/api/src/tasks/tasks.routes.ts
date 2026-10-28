@@ -7,6 +7,7 @@ const router = Router()
 
 router.post('/', validateBody(createTaskSchema), TasksController.createTask)
 router.put('/:id', validateBody(updateTaskSchema), TasksController.updateTask)
+router.delete('/:id', TasksController.deleteTask)
 router.patch('/:id/reorder', validateBody(reorderTaskSchema), TasksController.reorderTask)
 
 export default router
