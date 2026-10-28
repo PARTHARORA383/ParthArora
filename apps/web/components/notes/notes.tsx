@@ -96,7 +96,7 @@ export function Notes({
                 // note, but it still grows past that with its tasks. A fixed
                 // solid light yellow in both themes — a sticky note, not a
                 // dark-mode-aware surface.
-                "group/notes relative flex w-full min-h-52 flex-col gap-3 rounded-md bg-[#FFF3B0] p-3",
+                "group/notes relative flex w-full min-h-52 flex-col gap-3 rounded-md bg-[#FFF3B0] p-3 pb-6",
                 className,
             )}
         >

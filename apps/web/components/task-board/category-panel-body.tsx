@@ -46,6 +46,14 @@ export function CategoryPanelBody({ category }: { category: Category }) {
     const pendingTaskIds = useRef(new Map<string, string>())
     const resolveTaskId = (taskId: string) => pendingTaskIds.current.get(taskId) ?? taskId
 
+    // A task's first title kicks off `createTask` — if a toggle, rename, or
+    // delete comes in for the same id before that resolves, `pendingTaskIds`
+    // isn't populated yet, so it'd fall back to the local placeholder id and
+    // silently hit the wrong (or no) row server-side. Anything that needs the
+    // real id awaits the in-flight create here first instead of racing it.
+    const pendingCreates = useRef(new Map<string, Promise<unknown>>())
+    const awaitPendingCreate = (taskId: string) => pendingCreates.current.get(taskId) ?? Promise.resolve()
+
     useEffect(() => {
         if (data) setNotesForCategory(category.id, data)
     }, [data, category.id, setNotesForCategory])
@@ -62,6 +70,7 @@ export function CategoryPanelBody({ category }: { category: Category }) {
     }
 
     const handleToggleTask = async (noteId: string, taskId: string, done: boolean) => {
+        await awaitPendingCreate(taskId)
         const id = resolveTaskId(taskId)
         updateTaskInStore(category.id, noteId, id, { done })
 
@@ -89,18 +98,32 @@ export function CategoryPanelBody({ category }: { category: Category }) {
         // the moment it actually gets created server-side (the API won't
         // accept an empty title, so it couldn't happen any earlier).
         if (unsavedTaskIds.current.has(taskId)) {
+            // Cleared synchronously, before the request even starts: a second
+            // title commit landing while this is still in flight (typed more,
+            // paused again before the first request resolved) must not also
+            // see "unsaved" and fire a second create for the same row.
             unsavedTaskIds.current.delete(taskId)
-            try {
-                const task = await createTask({ noteId, title })
-                pendingTaskIds.current.set(taskId, task.id)
-                addTaskInStore(category.id, noteId, task)
-            } catch {
-                // Creation failed: the row stays local-only, so later edits to
-                // it will keep failing quietly until the note is reloaded.
-            }
+            const creation = createTask({ noteId, title })
+                .then((task) => {
+                    pendingTaskIds.current.set(taskId, task.id)
+                    addTaskInStore(category.id, noteId, task)
+                })
+                .catch(() => {
+                    // Creation failed: re-flag it as unsaved so a removeTask
+                    // for this id (which waits on this same promise first)
+                    // correctly treats it as never having existed server-side,
+                    // instead of trying to delete a row that was never created.
+                    unsavedTaskIds.current.add(taskId)
+                })
+                .finally(() => {
+                    pendingCreates.current.delete(taskId)
+                })
+            pendingCreates.current.set(taskId, creation)
+            await creation
             return
         }
 
+        await awaitPendingCreate(taskId)
         const id = resolveTaskId(taskId)
         updateTaskInStore(category.id, noteId, id, { title })
 
@@ -125,9 +148,15 @@ export function CategoryPanelBody({ category }: { category: Category }) {
     // multi-row selection cleared the same way. Deletes it server-side if it
     // was ever actually created there.
     const removeTask = async (noteId: string, taskId: string) => {
+        // A create for this id may still be in flight (its first title just
+        // got committed, and this is a prompt removal right after) — wait for
+        // it to settle first, so the checks below see where it actually
+        // landed instead of racing ahead of it with a stale/local id.
+        await awaitPendingCreate(taskId)
+
         if (unsavedTaskIds.current.has(taskId)) {
-            // Never got a title, so it was never created server-side either —
-            // nothing to clean up remotely.
+            // Never got a title (or its creation failed), so it was never
+            // created server-side either — nothing to clean up remotely.
             unsavedTaskIds.current.delete(taskId)
             return
         }
