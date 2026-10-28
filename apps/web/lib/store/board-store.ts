@@ -18,6 +18,11 @@ type BoardState = {
     addNote: (note: NoteWithTasks) => void
     updateNote: (categoryId: string, noteId: string, patch: Partial<NoteWithTasks>) => void
     removeNote: (categoryId: string, noteId: string) => void
+    // Purely local reorder/reparent while a drag is in progress — no position
+    // math, just moving the note to `toIndex` in `toCategoryId`'s array (which
+    // may be the same array it's already in). The array's order IS the
+    // display order; only a drop computes real `position` values from it.
+    moveNote: (fromCategoryId: string, toCategoryId: string, noteId: string, toIndex: number) => void
 
     addTask: (categoryId: string, noteId: string, task: Task) => void
     updateTask: (categoryId: string, noteId: string, taskId: string, patch: Partial<Task>) => void
@@ -81,6 +86,33 @@ export const useBoardStore = create<BoardState>((set) => ({
                 ),
             },
         })),
+
+    moveNote: (fromCategoryId, toCategoryId, noteId, toIndex) =>
+        set((state) => {
+            const fromNotes = state.notesByCategoryId[fromCategoryId] ?? []
+            const fromIndex = fromNotes.findIndex((note) => note.id === noteId)
+            if (fromIndex === -1) return state
+
+            if (fromCategoryId === toCategoryId) {
+                const reordered = fromNotes.slice()
+                const [note] = reordered.splice(fromIndex, 1)
+                reordered.splice(toIndex, 0, note!)
+                return { notesByCategoryId: { ...state.notesByCategoryId, [toCategoryId]: reordered } }
+            }
+
+            const nextFrom = fromNotes.slice()
+            const [note] = nextFrom.splice(fromIndex, 1)
+            const nextTo = (state.notesByCategoryId[toCategoryId] ?? []).slice()
+            nextTo.splice(toIndex, 0, { ...note!, categoryId: toCategoryId })
+
+            return {
+                notesByCategoryId: {
+                    ...state.notesByCategoryId,
+                    [fromCategoryId]: nextFrom,
+                    [toCategoryId]: nextTo,
+                },
+            }
+        }),
 
     addTask: (categoryId, noteId, task) =>
         set((state) => ({

@@ -1,7 +1,6 @@
 "use client"
 
 import { GripVertical, Trash2 } from "lucide-react"
-import type { PointerEventHandler } from "react"
 import { cn } from "@/lib/utils"
 import { NotesText } from "./notes-text"
 
@@ -10,13 +9,13 @@ export type NotesHeaderProps = {
     onTitleChange: (title: string) => void
     /** Omit to render the title with no delete affordance. */
     onDelete?: () => void
-    /** Omit to render the title with no grab handle. Starts a drag immediately (no hold delay). */
-    onGrabPointerDown?: PointerEventHandler<HTMLButtonElement>
+    /** Spread onto the grab handle button. Omit to render with no grab handle. */
+    dragHandleProps?: Record<string, unknown>
     className?: string
 }
 
-export function NotesHeader({ title, onTitleChange, onDelete, onGrabPointerDown, className }: NotesHeaderProps) {
-    const hasActions = Boolean(onDelete || onGrabPointerDown)
+export function NotesHeader({ title, onTitleChange, onDelete, dragHandleProps, className }: NotesHeaderProps) {
+    const hasActions = Boolean(onDelete || dragHandleProps)
 
     return (
         // Hover is driven by the ancestor Notes card's `group/notes`, so the
@@ -46,10 +45,10 @@ export function NotesHeader({ title, onTitleChange, onDelete, onGrabPointerDown,
                         </button>
                     )}
 
-                    {onGrabPointerDown && (
+                    {dragHandleProps && (
                         <button
                             type="button"
-                            onPointerDown={onGrabPointerDown}
+                            {...dragHandleProps}
                             aria-label="Drag note"
                             className="flex size-7 touch-none cursor-grab items-center justify-center rounded-md text-neutral-500 hover:bg-[#E8DA8A] hover:text-neutral-800 active:cursor-grabbing"
                         >
