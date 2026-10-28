@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { getNotesByCategory, createNote, updateNote, deleteNote } from "@/lib/axios/notes"
-import type { CreateNoteInput, UpdateNoteInput } from "@/lib/axios/notes"
+import { getNotesByCategory, createNote, updateNote, deleteNote, reorderNote } from "@/lib/axios/notes"
+import type { CreateNoteInput, UpdateNoteInput, ReorderNoteInput } from "@/lib/axios/notes"
 
 export const noteKeys = {
     byCategory: (categoryId: string) => ["notes", categoryId] as const,
@@ -26,4 +26,9 @@ export const useUpdateNote = () =>
 export const useDeleteNote = () =>
     useMutation({
         mutationFn: (id: string) => deleteNote(id),
+    })
+
+export const useReorderNote = () =>
+    useMutation({
+        mutationFn: ({ id, input }: { id: string; input: ReorderNoteInput }) => reorderNote(id, input),
     })

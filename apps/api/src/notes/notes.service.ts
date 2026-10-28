@@ -2,7 +2,11 @@ import ApiError from "../common/utils/error.js"
 import { db } from "../db/index.js"
 import { categoriesTable, notesTable, tasksTable } from "../db/schema.js"
 import { asc, eq, inArray } from "drizzle-orm"
-import type { createNoteInput, updateNoteInput } from "./notes.types.js"
+import type { createNoteInput, updateNoteInput, reorderNoteInput } from "./notes.types.js"
+
+const POSITION_MAP = 1024
+const CREATE_POSITION_GAP = 50
+const MIN_GAP = 1
 
 const NotesService = {
 
@@ -133,7 +137,93 @@ const NotesService = {
             return existing
         })
     }
+    ,
+    // Moves a note to sit between prevPosition and nextPosition within its
+    // *current* categoryId (either may be omitted for the top/bottom of the
+    // list). A cross-category move updates categoryId first via updateNote,
+    // then this reorders it among its new siblings. Tries a float midpoint
+    // first; when repeated drops have squeezed the gap too thin, rebalances
+    // the whole category's notes with even spacing and places it there.
+    reorderNote: async (id: string, input: reorderNoteInput) => {
+        const [note] = await db.select().from(notesTable).where(eq(notesTable.id, id))
 
+        if (!note) {
+            throw ApiError.notFound("Note not found")
+        }
+
+        const { prevPosition, nextPosition } = input
+
+        const gap = prevPosition !== undefined && nextPosition !== undefined
+            ? nextPosition - prevPosition
+            : null
+
+        if (gap !== null && gap < MIN_GAP) {
+            return rebalanceAndPlace(note.categoryId, id, prevPosition, nextPosition)
+        }
+
+        const newPosition =
+            prevPosition !== undefined && nextPosition !== undefined ? (prevPosition + nextPosition) / 2
+                : prevPosition !== undefined ? prevPosition + CREATE_POSITION_GAP
+                    : nextPosition !== undefined ? nextPosition / 2
+                        : POSITION_MAP
+
+        const [updatedNote] = await db.update(notesTable)
+            .set({ position: newPosition, updatedAt: new Date() })
+            .where(eq(notesTable.id, id))
+            .returning()
+
+        if (!updatedNote) {
+            throw ApiError.internal("Failed to reorder note")
+        }
+
+        return updatedNote
+    }
+
+}
+
+async function rebalanceAndPlace(
+    categoryId: string,
+    noteId: string,
+    prevPosition: number | undefined,
+    nextPosition: number | undefined,
+) {
+    const siblings = await db
+        .select()
+        .from(notesTable)
+        .where(eq(notesTable.categoryId, categoryId))
+        .orderBy(asc(notesTable.position))
+
+    const others = siblings.filter((sibling) => sibling.id !== noteId)
+
+    const insertIndex =
+        prevPosition !== undefined ? others.findIndex((sibling) => sibling.position === prevPosition) + 1
+            : nextPosition !== undefined ? Math.max(others.findIndex((sibling) => sibling.position === nextPosition), 0)
+                : 0
+
+    const orderedIds = others.map((sibling) => sibling.id)
+    orderedIds.splice(insertIndex, 0, noteId)
+
+    return db.transaction(async (tx) => {
+        let updatedNote: typeof notesTable.$inferSelect | undefined
+
+        for (const [index, orderedId] of orderedIds.entries()) {
+            const position = POSITION_MAP + index * CREATE_POSITION_GAP
+            const [row] = await tx.update(notesTable)
+                .set({ position, updatedAt: new Date() })
+                .where(eq(notesTable.id, orderedId))
+                .returning()
+
+            if (orderedId === noteId) {
+                updatedNote = row
+            }
+        }
+
+        if (!updatedNote) {
+            throw ApiError.internal("Failed to reorder note")
+        }
+
+        return updatedNote
+    })
 }
 
 export default NotesService

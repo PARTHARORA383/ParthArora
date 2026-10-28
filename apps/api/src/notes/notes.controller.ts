@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from "express"
 import ApiResponse from "../common/utils/response.js"
 import ApiError from "../common/utils/error.js"
 import NotesService from "./notes.service.js"
-import type { createNoteInput, updateNoteInput } from "./notes.types.js"
+import type { createNoteInput, updateNoteInput, reorderNoteInput } from "./notes.types.js"
 
 const NotesController = {
 
@@ -40,6 +40,16 @@ const NotesController = {
             const id = String(req.params.id)
             const note = await NotesService.deleteNote(id)
             ApiResponse.success(res, note, 'Note deleted successfully')
+        } catch (err) {
+            next(err instanceof ApiError ? err : ApiError.internal())
+        }
+    }
+    ,
+    reorderNote: async (req: Request, res: Response, next: NextFunction) => {
+        try {
+            const id = String(req.params.id)
+            const note = await NotesService.reorderNote(id, req.body as reorderNoteInput)
+            ApiResponse.success(res, note, 'Note reordered successfully')
         } catch (err) {
             next(err instanceof ApiError ? err : ApiError.internal())
         }

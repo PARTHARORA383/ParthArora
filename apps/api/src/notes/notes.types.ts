@@ -21,18 +21,26 @@ const updateNoteSchema = z.object({
     position: z.number().positive("Position must be a positive number").optional(),
 })
 
+const reorderNoteSchema = z.object({
+    prevPosition: z.number().optional(),
+    nextPosition: z.number().optional(),
+})
+
 type taskInput = z.infer<typeof taskInputSchema>
 type createNoteInput = z.infer<typeof createNoteSchema>
 type updateNoteInput = z.infer<typeof updateNoteSchema>
+type reorderNoteInput = z.infer<typeof reorderNoteSchema>
 
 export {
     taskInputSchema,
     createNoteSchema,
     updateNoteSchema,
+    reorderNoteSchema,
 }
 
 export type {
     taskInput,
     createNoteInput,
     updateNoteInput,
+    reorderNoteInput,
 }

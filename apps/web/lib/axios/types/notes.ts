@@ -35,3 +35,8 @@ export interface UpdateNoteInput {
     position?: number
     deadline?: string | null
 }
+
+export interface ReorderNoteInput {
+    prevPosition?: number
+    nextPosition?: number
+}
