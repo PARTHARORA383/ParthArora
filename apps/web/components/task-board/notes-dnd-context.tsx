@@ -10,6 +10,15 @@ type NotesDndContextValue = {
     getCategoryAtPoint: (clientX: number, clientY: number) => string | null
     /** The registered drop-zone element for a category, to read its notes' positions from. */
     getCategoryContainer: (categoryId: string) => HTMLElement | null
+    /** Registers (or, with `null`, unregisters) the whole board's outer element. */
+    registerBoard: (el: HTMLElement | null) => void
+    /**
+     * A stable ref-like object pointing at the whole board — passed straight
+     * to Motion's `dragConstraints` so a dragged note can be moved between
+     * categories but can never be rendered outside the board itself, however
+     * its drag gesture ends up (including a drag that never gets a clean end).
+     */
+    boardRef: { current: HTMLElement | null }
 }
 
 const NotesDndContext = createContext<NotesDndContextValue | null>(null)
@@ -21,10 +30,15 @@ const NotesDndContext = createContext<NotesDndContextValue | null>(null)
  */
 export function NotesDndProvider({ children }: { children: ReactNode }) {
     const categories = useRef(new Map<string, HTMLElement>())
+    const boardRef = useRef<HTMLElement | null>(null)
 
     const registerCategory = useCallback((categoryId: string, el: HTMLElement | null) => {
         if (el) categories.current.set(categoryId, el)
         else categories.current.delete(categoryId)
+    }, [])
+
+    const registerBoard = useCallback((el: HTMLElement | null) => {
+        boardRef.current = el
     }, [])
 
     const getCategoryAtPoint = useCallback((clientX: number, clientY: number) => {
@@ -42,7 +56,9 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
     }, [])
 
     return (
-        <NotesDndContext.Provider value={{ registerCategory, getCategoryAtPoint, getCategoryContainer }}>
+        <NotesDndContext.Provider
+            value={{ registerCategory, getCategoryAtPoint, getCategoryContainer, registerBoard, boardRef }}
+        >
             {children}
         </NotesDndContext.Provider>
     )

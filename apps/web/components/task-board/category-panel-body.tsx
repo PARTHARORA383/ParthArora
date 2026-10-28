@@ -35,7 +35,7 @@ export function CategoryPanelBody({ category }: { category: Category }) {
     const { mutateAsync: reorderNote } = useReorderNote()
     const { mutateAsync: updateTask } = useUpdateTask()
     const { mutateAsync: createTask } = useCreateTask()
-    const { getCategoryAtPoint, getCategoryContainer } = useNotesDnd()
+    const { getCategoryAtPoint, getCategoryContainer, boardRef } = useNotesDnd()
 
     // Live reorder preview while a drag is in progress: how far (in px) each
     // *other* note should visually shift to make room, keyed by note id.
@@ -255,6 +255,7 @@ export function CategoryPanelBody({ category }: { category: Category }) {
                         title={note.title}
                         tasks={note.tasks}
                         draggable
+                        dragConstraints={boardRef}
                         onTitleChange={(title) => handleTitleChange(note.id, title)}
                         onTaskToggle={(taskId, done) => handleToggleTask(note.id, taskId, done)}
                         onTaskTitleChange={(taskId, title) => handleTaskTitleChange(note.id, taskId, title)}

@@ -6,6 +6,7 @@ import { CollapsiblePanel, CollapsiblePanels } from "@/components/task-board/col
 import { CategoryPanelHeader } from "@/components/task-board/category-panel-header";
 import { CategoryPanelBody } from "@/components/task-board/category-panel-body";
 import { CategoryDropZone } from "@/components/task-board/category-drop-zone";
+import { BoardContainer } from "@/components/task-board/board-container";
 import { NotesDndProvider } from "@/components/task-board/notes-dnd-context";
 import { useBoardStore } from "@/lib/store/board-store";
 import { useCategories } from "@/lib/axios/query/category";
@@ -24,7 +25,7 @@ export default function TaskBoardPage() {
             <div className="flex h-screen flex-col">
                 <TaskHeader heading="Task Board" />
 
-                <div className="flex-1 overflow-hidden">
+                <BoardContainer className="flex-1 overflow-hidden">
                     <CollapsiblePanels>
                         {categories.map((category) => (
                             <CollapsiblePanel
@@ -45,7 +46,7 @@ export default function TaskBoardPage() {
                             </CollapsiblePanel>
                         ))}
                     </CollapsiblePanels>
-                </div>
+                </BoardContainer>
             </div>
         </NotesDndProvider>
     );
