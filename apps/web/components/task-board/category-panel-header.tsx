@@ -55,13 +55,12 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
         // scrolls. The panel's own collapse chevron only renders while
         // collapsed (this header isn't visible then), so there's no need to
         // reserve space for it here.
-        <div className="group/header flex shrink-0 items-start justify-between gap-2 border-y bg-muted px-4 py-1.5">
+        <div className="group/header flex shrink-0 items-center justify-between gap-2 border-y bg-muted px-4 py-1.5">
             <EditableText
                 value={category.title}
                 onChange={handleTitleChange}
                 variant="plain"
-                multiline
-                className="min-w-0 flex-1 break-words text-sm font-medium text-muted-foreground"
+                className="flex-1 truncate whitespace-nowrap text-sm font-medium text-muted-foreground"
                 aria-label="Category title"
             />
 
