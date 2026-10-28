@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import type { ComponentProps } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import type { ChangeEvent, ComponentProps, FocusEvent, KeyboardEvent } from "react"
 import { cn } from "@/lib/utils"
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback"
 
@@ -18,10 +18,12 @@ const SIZES = {
 
 export type EditableTextSize = keyof typeof SIZES
 
-export type EditableTextProps = Omit<
+type CommonProps = Omit<
     ComponentProps<"input">,
-    "value" | "onChange" | "size" | "className"
-> & {
+    "value" | "onChange" | "size" | "className" | "onFocus" | "onBlur" | "onKeyDown"
+>
+
+export type EditableTextProps = CommonProps & {
     /** Last committed value (e.g. from the server/store). */
     value: string
     /** Called with the trimmed value, debounced while typing and flushed on blur/Enter. */
@@ -34,6 +36,16 @@ export type EditableTextProps = Omit<
     className?: string
     /** Skip committing empty strings and fall back to the last value instead. */
     allowEmpty?: boolean
+    /**
+     * Renders a height-auto-growing textarea that wraps instead of an
+     * `<input>`, which can only scroll sideways. Enter still commits (no
+     * newlines) unless `allowNewline` is set.
+     */
+    multiline?: boolean
+    allowNewline?: boolean
+    onFocus?: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void
+    onBlur?: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void
+    onKeyDown?: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void
 }
 
 export function EditableText({
@@ -44,6 +56,8 @@ export function EditableText({
     variant = "card",
     className,
     allowEmpty = false,
+    multiline = false,
+    allowNewline = false,
     onFocus,
     onBlur,
     onKeyDown,
@@ -51,6 +65,7 @@ export function EditableText({
 }: EditableTextProps) {
     const [draft, setDraft] = useState(value)
     const editingRef = useRef(false)
+    const elementRef = useRef<HTMLTextAreaElement | null>(null)
 
     const { debounced, flush, cancel } = useDebouncedCallback(onChange, debounceMs)
 
@@ -59,6 +74,14 @@ export function EditableText({
     useEffect(() => {
         if (!editingRef.current) setDraft(value)
     }, [value])
+
+    // Grows the textarea to fit its content instead of scrolling internally.
+    useLayoutEffect(() => {
+        const el = elementRef.current
+        if (!el) return
+        el.style.height = "auto"
+        el.style.height = `${el.scrollHeight}px`
+    }, [draft, multiline])
 
     const scheduleCommit = (next: string) => {
         const trimmed = next.trim()
@@ -78,47 +101,76 @@ export function EditableText({
         setDraft(value)
     }
 
+    const handleFocus = (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        editingRef.current = true
+        onFocus?.(event)
+    }
+
+    const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const next = event.target.value
+        setDraft(next)
+        scheduleCommit(next)
+    }
+
+    const handleBlur = (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        editingRef.current = false
+        const trimmed = draft.trim()
+        if (trimmed && trimmed !== value) {
+            flush(trimmed)
+        } else if (!trimmed && !allowEmpty) {
+            revert()
+        } else {
+            cancel()
+        }
+        onBlur?.(event)
+    }
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        if (event.key === "Enter" && !(multiline && allowNewline)) {
+            event.preventDefault()
+            event.currentTarget.blur()
+        }
+        if (event.key === "Escape") {
+            revert()
+            event.currentTarget.blur()
+        }
+        onKeyDown?.(event)
+    }
+
+    const sharedClassName = cn(
+        "min-w-0 resize-none border-none bg-transparent font-medium tracking-[-0.01em] text-neutral-800 outline-none transition-shadow duration-300 placeholder:text-neutral-400 dark:text-neutral-100 dark:placeholder:text-neutral-500",
+        // The card look is a fake button, so it keeps a focus ring for
+        // accessibility. Plain text has nothing to ring around.
+        variant === "card" && "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        variant === "card" && [CARD, SIZES[size]],
+        className,
+    )
+
+    if (multiline) {
+        return (
+            <textarea
+                {...(props as ComponentProps<"textarea">)}
+                ref={elementRef}
+                rows={1}
+                value={draft}
+                onFocus={handleFocus}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                onKeyDown={handleKeyDown}
+                className={cn(sharedClassName, "overflow-hidden whitespace-pre-wrap break-words")}
+            />
+        )
+    }
+
     return (
         <input
             {...props}
             value={draft}
-            onFocus={(event) => {
-                editingRef.current = true
-                onFocus?.(event)
-            }}
-            onChange={(event) => {
-                const next = event.target.value
-                setDraft(next)
-                scheduleCommit(next)
-            }}
-            onBlur={(event) => {
-                editingRef.current = false
-                const trimmed = draft.trim()
-                if (trimmed && trimmed !== value) {
-                    flush(trimmed)
-                } else if (!trimmed && !allowEmpty) {
-                    revert()
-                } else {
-                    cancel()
-                }
-                onBlur?.(event)
-            }}
-            onKeyDown={(event) => {
-                if (event.key === "Enter") event.currentTarget.blur()
-                if (event.key === "Escape") {
-                    revert()
-                    event.currentTarget.blur()
-                }
-                onKeyDown?.(event)
-            }}
-            className={cn(
-                "min-w-0 border-none bg-transparent font-medium tracking-[-0.01em] text-neutral-800 outline-none transition-shadow duration-300 placeholder:text-neutral-400 dark:text-neutral-100 dark:placeholder:text-neutral-500",
-                // The card look is a fake button, so it keeps a focus ring for
-                // accessibility. Plain text has nothing to ring around.
-                variant === "card" && "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                variant === "card" && [CARD, SIZES[size]],
-                className,
-            )}
+            onFocus={handleFocus}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            onKeyDown={handleKeyDown}
+            className={sharedClassName}
         />
     )
 }

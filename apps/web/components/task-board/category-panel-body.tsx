@@ -1,13 +1,11 @@
 "use client"
 
-import { useEffect } from "react"
-import { Plus } from "lucide-react"
+import { useEffect, useRef } from "react"
 import { useBoardStore } from "@/lib/store/board-store"
-import { useNotes } from "@/lib/axios/query/notes"
-import { updateNote } from "@/lib/axios/notes"
-import { createTask, updateTask as updateTaskApi } from "@/lib/axios/tasks"
-import { useAddNote } from "@/hooks/use-add-note"
-import { NoteBlock } from "@/components/task-board/note-block"
+import { useNotes, useUpdateNote, useDeleteNote } from "@/lib/axios/query/notes"
+import { useCreateTask, useUpdateTask } from "@/lib/axios/query/tasks"
+import { Notes } from "@/components/notes"
+import type { NotesTask } from "@/components/notes"
 import type { Category } from "@/lib/axios/types/category"
 import type { NoteWithTasks } from "@/lib/axios/types/notes"
 
@@ -20,11 +18,27 @@ export function CategoryPanelBody({ category }: { category: Category }) {
     const notes = useBoardStore((state) => state.notesByCategoryId[category.id] ?? EMPTY_NOTES)
     const setNotesForCategory = useBoardStore((state) => state.setNotesForCategory)
     const updateNoteInStore = useBoardStore((state) => state.updateNote)
-    const addTask = useBoardStore((state) => state.addTask)
+    const removeNoteInStore = useBoardStore((state) => state.removeNote)
+    const addNoteInStore = useBoardStore((state) => state.addNote)
+    const addTaskInStore = useBoardStore((state) => state.addTask)
     const updateTaskInStore = useBoardStore((state) => state.updateTask)
 
     const { data } = useNotes(category.id)
-    const { addNote: handleAddNote, isCreating: isCreatingNote } = useAddNote(category)
+    const { mutateAsync: updateNote } = useUpdateNote()
+    const { mutateAsync: deleteNote } = useDeleteNote()
+    const { mutateAsync: updateTask } = useUpdateTask()
+    const { mutateAsync: createTask } = useCreateTask()
+
+    // Notes creates a task with a local-only id the instant Enter is
+    // pressed, before this has a title to create it with server-side (and
+    // before it even knows whether the row will get one — Backspace on a
+    // still-empty row removes it again with nothing ever persisted). Local
+    // ids waiting on their first real title live in `unsavedTaskIds`; once
+    // created, `pendingTaskIds` maps that local id to the real one, since
+    // Notes keeps using the local id for every toggle/rename after.
+    const unsavedTaskIds = useRef(new Set<string>())
+    const pendingTaskIds = useRef(new Map<string, string>())
+    const resolveTaskId = (taskId: string) => pendingTaskIds.current.get(taskId) ?? taskId
 
     useEffect(() => {
         if (data) setNotesForCategory(category.id, data)
@@ -34,50 +48,94 @@ export function CategoryPanelBody({ category }: { category: Category }) {
         updateNoteInStore(category.id, noteId, { title })
 
         try {
-            await updateNote(noteId, { title })
+            await updateNote({ id: noteId, input: { title } })
         } catch {
             // Request failed: leave the optimistic value as is; a refetch would
             // correct it if the save actually failed server-side.
         }
     }
 
-    const handleAddTask = async (noteId: string) => {
-        const task = await createTask({ noteId, title: "New Task" })
-        addTask(category.id, noteId, task)
-    }
-
     const handleToggleTask = async (noteId: string, taskId: string, done: boolean) => {
-        updateTaskInStore(category.id, noteId, taskId, { done })
+        const id = resolveTaskId(taskId)
+        updateTaskInStore(category.id, noteId, id, { done })
 
         try {
-            await updateTaskApi(taskId, { done })
+            await updateTask({ id, input: { done } })
         } catch {
             // Request failed: flip it back.
-            updateTaskInStore(category.id, noteId, taskId, { done: !done })
+            updateTaskInStore(category.id, noteId, id, { done: !done })
         }
+    }
+
+    const handleDeleteNote = async (note: NoteWithTasks) => {
+        removeNoteInStore(category.id, note.id)
+
+        try {
+            await deleteNote(note.id)
+        } catch {
+            // Request failed: put it back.
+            addNoteInStore(note)
+        }
+    }
+
+    const handleTaskTitleChange = async (noteId: string, taskId: string, title: string) => {
+        // First real title for a row that only exists locally so far: this is
+        // the moment it actually gets created server-side (the API won't
+        // accept an empty title, so it couldn't happen any earlier).
+        if (unsavedTaskIds.current.has(taskId)) {
+            unsavedTaskIds.current.delete(taskId)
+            try {
+                const task = await createTask({ noteId, title })
+                pendingTaskIds.current.set(taskId, task.id)
+                addTaskInStore(category.id, noteId, task)
+            } catch {
+                // Creation failed: the row stays local-only, so later edits to
+                // it will keep failing quietly until the note is reloaded.
+            }
+            return
+        }
+
+        const id = resolveTaskId(taskId)
+        updateTaskInStore(category.id, noteId, id, { title })
+
+        try {
+            await updateTask({ id, input: { title } })
+        } catch {
+            // Request failed: leave the optimistic value as is; a refetch would
+            // correct it if the save actually failed server-side.
+        }
+    }
+
+    // Notes has already inserted `newTask` (a local-only id, empty title)
+    // and focused it by the time this runs. Nothing to persist yet — there's
+    // no title, and the row may still be deleted empty via Backspace before
+    // it ever gets one.
+    const handleTaskEnter = (newTask: NotesTask) => {
+        unsavedTaskIds.current.add(newTask.id)
+    }
+
+    const handleTaskBack = (taskId: string) => {
+        // Never got a title, so it was never created server-side either —
+        // nothing to clean up remotely.
+        unsavedTaskIds.current.delete(taskId)
     }
 
     return (
         <div className="grid grid-cols-1 gap-3">
             {notes.map((note) => (
-                <NoteBlock
+                <Notes
                     key={note.id}
-                    note={note}
+                    id={note.id}
+                    title={note.title}
+                    tasks={note.tasks}
                     onTitleChange={(title) => handleTitleChange(note.id, title)}
-                    onAddTask={() => handleAddTask(note.id)}
-                    onToggleTask={(taskId, done) => handleToggleTask(note.id, taskId, done)}
+                    onTaskToggle={(taskId, done) => handleToggleTask(note.id, taskId, done)}
+                    onTaskTitleChange={(taskId, title) => handleTaskTitleChange(note.id, taskId, title)}
+                    onTaskEnter={handleTaskEnter}
+                    onTaskBack={(taskId) => handleTaskBack(taskId)}
+                    onDelete={() => handleDeleteNote(note)}
                 />
             ))}
-
-            <button
-                type="button"
-                onClick={handleAddNote}
-                disabled={isCreatingNote}
-                aria-label="Add note"
-                className="flex aspect-square w-full items-center justify-center rounded-2xl border border-dashed text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
-            >
-                <Plus className="size-5" />
-            </button>
         </div>
     )
 }

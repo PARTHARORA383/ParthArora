@@ -15,7 +15,7 @@ import {
     TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useCollapsiblePanel } from "./collapsible-panel"
-import { updateCategory, deleteCategory } from "@/lib/axios/category"
+import { useUpdateCategory, useDeleteCategory } from "@/lib/axios/query/category"
 import { useBoardStore } from "@/lib/store/board-store"
 import { useAddNote } from "@/hooks/use-add-note"
 import type { Category } from "@/lib/axios/types/category"
@@ -25,12 +25,14 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
     const removeCategory = useBoardStore((state) => state.removeCategory)
     const { isCollapsed, expand, collapse } = useCollapsiblePanel()
     const { addNote, isCreating: isCreatingNote } = useAddNote(category)
+    const { mutateAsync: updateCategory } = useUpdateCategory()
+    const { mutateAsync: deleteCategory } = useDeleteCategory()
 
     const handleTitleChange = async (title: string) => {
         updateCategoryInStore(category.id, { title })
 
         try {
-            await updateCategory(category.id, { title })
+            await updateCategory({ id: category.id, input: { title } })
         } catch {
             // Request failed: fall back to what the server last had.
             updateCategoryInStore(category.id, { title: category.title })
