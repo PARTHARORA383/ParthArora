@@ -50,6 +50,8 @@ export type NotesProps = {
      */
     dragConstraints?: MotionDivProps["dragConstraints"]
     onDragStart?: MotionDivProps["onDragStart"]
+    /** Fires continuously while dragging — e.g. to live-preview a reorder. */
+    onDrag?: MotionDivProps["onDrag"]
     onDragEnd?: MotionDivProps["onDragEnd"]
     className?: string
 }
@@ -75,6 +77,7 @@ export function Notes({
     draggable = false,
     dragConstraints,
     onDragStart,
+    onDrag,
     onDragEnd,
     className,
 }: NotesProps) {
@@ -160,9 +163,15 @@ export function Notes({
                 className,
             )}
             drag={draggable}
+            // Position-only layout animation: lets the *other* notes glide
+            // smoothly into place when a drag reorders them, without fighting
+            // the actively-dragged instance's own drag-driven position.
+            layout={draggable ? "position" : undefined}
+            transition={{ type: "spring", stiffness: 500, damping: 40 }}
             // Motion never starts the drag itself on a press — handlePointerDown
             // above does, and only after the hold delay — so cursor/hover stay
-            // whatever the content underneath would normally show.
+            // whatever the content underneath would normally show. The grab
+            // icon (passed to NotesHeader below) bypasses the hold entirely.
             dragListener={false}
             dragControls={dragControls}
             dragConstraints={dragConstraints}
@@ -173,6 +182,7 @@ export function Notes({
                 setIsDragging(true)
                 onDragStart?.(event, info)
             }}
+            onDrag={onDrag}
             onDragEnd={(event, info) => {
                 setIsDragging(false)
                 onDragEnd?.(event, info)
@@ -182,7 +192,12 @@ export function Notes({
             onPointerUp={cancelHold}
             onPointerLeave={cancelHold}
         >
-            <NotesHeader title={title} onTitleChange={handleTitleChange} onDelete={onDelete} />
+            <NotesHeader
+                title={title}
+                onTitleChange={handleTitleChange}
+                onDelete={onDelete}
+                onGrabPointerDown={draggable ? (event) => dragControls.start(event) : undefined}
+            />
 
             <NotesBody
                 key={id}

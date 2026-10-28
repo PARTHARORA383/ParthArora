@@ -37,7 +37,7 @@ export default function TaskBoardPage() {
                                     <CategoryPanelHeader category={category} />
                                     <CategoryDropZone
                                         categoryId={category.id}
-                                        className="min-h-0 flex-1 overflow-auto p-4"
+                                        className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-4"
                                     >
                                         <CategoryPanelBody category={category} />
                                     </CategoryDropZone>

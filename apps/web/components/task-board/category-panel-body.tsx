@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useBoardStore } from "@/lib/store/board-store"
 import { useNotes, useUpdateNote, useDeleteNote, useReorderNote } from "@/lib/axios/query/notes"
 import { useCreateTask, useUpdateTask } from "@/lib/axios/query/tasks"
@@ -14,6 +14,11 @@ import type { NoteWithTasks } from "@/lib/axios/types/notes"
 // zustand selector return a new value each time, which useSyncExternalStore
 // treats as a change forever (infinite re-render loop).
 const EMPTY_NOTES: NoteWithTasks[] = []
+
+// Matches the `gap-3` on the notes grid below (0.75rem @ the default 16px
+// root font size) — added to a note's height to get how far a sibling needs
+// to shift to fully swap places with it.
+const NOTE_GAP_PX = 12
 
 export function CategoryPanelBody({ category }: { category: Category }) {
     const notes = useBoardStore((state) => state.notesByCategoryId[category.id] ?? EMPTY_NOTES)
@@ -31,6 +36,18 @@ export function CategoryPanelBody({ category }: { category: Category }) {
     const { mutateAsync: updateTask } = useUpdateTask()
     const { mutateAsync: createTask } = useCreateTask()
     const { getCategoryAtPoint, getCategoryContainer } = useNotesDnd()
+
+    // Live reorder preview while a drag is in progress: how far (in px) each
+    // *other* note should visually shift to make room, keyed by note id.
+    // The dragged note's own DOM slot is never reordered during the drag —
+    // Motion already floats it above everything via its drag transform, and
+    // physically moving its wrapper to a new sibling index mid-gesture (by
+    // reordering the rendered array) breaks Motion's active drag session
+    // (it never fires onDragEnd again). So siblings are shifted in place
+    // with a plain CSS transform instead, and only the real list order
+    // changes, once, on drop.
+    const [dragShift, setDragShift] = useState<Record<string, number>>({})
+    const dragNoteHeight = useRef(0)
 
     // Notes creates a task with a local-only id the instant Enter is
     // pressed, before this has a title to create it with server-side (and
@@ -129,6 +146,57 @@ export function CategoryPanelBody({ category }: { category: Category }) {
     // product's own rule) moves it to the new category first before ever
     // calling reorder, so reorder always runs scoped to the note's *current*
     // category.
+    // Figures out where the dragged note currently sits among its siblings
+    // (within `container`, excluding the dragged note itself) based on the
+    // live pointer position, by comparing it against each sibling's vertical
+    // midpoint.
+    const getInsertIndex = (container: HTMLElement, noteId: string, dropY: number) => {
+        const siblingEls = Array.from(container.querySelectorAll<HTMLElement>("[data-note-id]")).filter(
+            (el) => el.dataset.noteId !== noteId,
+        )
+        const foundIndex = siblingEls.findIndex((el) => {
+            const rect = el.getBoundingClientRect()
+            return dropY < rect.top + rect.height / 2
+        })
+        return foundIndex === -1 ? siblingEls.length : foundIndex
+    }
+
+    // Fires continuously while dragging. Same-category only: a cross-category
+    // hover clears any shift, since the drop target there is a different
+    // list the dragged note was never part of. Recomputes where the note
+    // would land if dropped right now and nudges the siblings between its
+    // old slot and that point out of the way.
+    const handleNoteDrag = (note: NoteWithTasks, point: { x: number; y: number }) => {
+        const dropX = point.x - window.scrollX
+        const dropY = point.y - window.scrollY
+        if (getCategoryAtPoint(dropX, dropY) !== category.id) {
+            setDragShift({})
+            return
+        }
+
+        const container = getCategoryContainer(category.id)
+        if (!container) return
+
+        const insertIndex = getInsertIndex(container, note.id, dropY)
+        const originalIndex = sortedNotes.findIndex((candidate) => candidate.id === note.id)
+        const siblings = sortedNotes.filter((candidate) => candidate.id !== note.id)
+        const shiftDistance = dragNoteHeight.current + NOTE_GAP_PX
+
+        const nextShift: Record<string, number> = {}
+        if (insertIndex > originalIndex) {
+            for (let i = originalIndex; i < insertIndex; i++) nextShift[siblings[i].id] = -shiftDistance
+        } else if (insertIndex < originalIndex) {
+            for (let i = insertIndex; i < originalIndex; i++) nextShift[siblings[i].id] = shiftDistance
+        }
+        setDragShift(nextShift)
+    }
+
+    const handleNoteDragStart = (note: NoteWithTasks) => {
+        const container = getCategoryContainer(category.id)
+        const el = container?.querySelector<HTMLElement>(`[data-note-id="${note.id}"]`)
+        dragNoteHeight.current = el?.getBoundingClientRect().height ?? 0
+    }
+
     const handleNoteDragEnd = async (note: NoteWithTasks, point: { x: number; y: number }) => {
         const dropX = point.x - window.scrollX
         const dropY = point.y - window.scrollY
@@ -140,21 +208,14 @@ export function CategoryPanelBody({ category }: { category: Category }) {
             ?.filter((candidate) => candidate.id !== note.id)
             .sort((a, b) => a.position - b.position) ?? []
 
-        const container = getCategoryContainer(targetCategoryId)
         let insertIndex = targetNotes.length
-        if (container) {
-            const siblingEls = Array.from(container.querySelectorAll<HTMLElement>("[data-note-id]")).filter(
-                (el) => el.dataset.noteId !== note.id,
-            )
-            const foundIndex = siblingEls.findIndex((el) => {
-                const rect = el.getBoundingClientRect()
-                return dropY < rect.top + rect.height / 2
-            })
-            if (foundIndex !== -1) insertIndex = foundIndex
-        }
+        const container = getCategoryContainer(targetCategoryId)
+        if (container) insertIndex = getInsertIndex(container, note.id, dropY)
 
         const prevPosition = targetNotes[insertIndex - 1]?.position
         const nextPosition = targetNotes[insertIndex]?.position
+
+        setDragShift({})
 
         try {
             if (targetCategoryId !== category.id) {
@@ -176,7 +237,12 @@ export function CategoryPanelBody({ category }: { category: Category }) {
     return (
         <div className="grid grid-cols-1 gap-3">
             {sortedNotes.map((note) => (
-                <div key={note.id} data-note-id={note.id}>
+                <div
+                    key={note.id}
+                    data-note-id={note.id}
+                    className="transition-transform duration-200 ease-out"
+                    style={{ transform: dragShift[note.id] ? `translateY(${dragShift[note.id]}px)` : undefined }}
+                >
                     <Notes
                         // Motion doesn't reset a dropped drag's offset on its
                         // own — without a position in the key, the note would
@@ -195,6 +261,8 @@ export function CategoryPanelBody({ category }: { category: Category }) {
                         onTaskEnter={handleTaskEnter}
                         onTaskBack={(taskId) => handleTaskBack(taskId)}
                         onDelete={() => handleDeleteNote(note)}
+                        onDragStart={() => handleNoteDragStart(note)}
+                        onDrag={(_event, info) => handleNoteDrag(note, info.point)}
                         onDragEnd={(_event, info) => handleNoteDragEnd(note, info.point)}
                     />
                 </div>
