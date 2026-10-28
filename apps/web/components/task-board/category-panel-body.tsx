@@ -1,11 +1,12 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect } from "react"
 import { Plus } from "lucide-react"
 import { useBoardStore } from "@/lib/store/board-store"
 import { useNotes } from "@/lib/axios/query/notes"
-import { createNote, updateNote } from "@/lib/axios/notes"
+import { updateNote } from "@/lib/axios/notes"
 import { createTask, updateTask as updateTaskApi } from "@/lib/axios/tasks"
+import { useAddNote } from "@/hooks/use-add-note"
 import { NoteBlock } from "@/components/task-board/note-block"
 import type { Category } from "@/lib/axios/types/category"
 import type { NoteWithTasks } from "@/lib/axios/types/notes"
@@ -18,32 +19,16 @@ const EMPTY_NOTES: NoteWithTasks[] = []
 export function CategoryPanelBody({ category }: { category: Category }) {
     const notes = useBoardStore((state) => state.notesByCategoryId[category.id] ?? EMPTY_NOTES)
     const setNotesForCategory = useBoardStore((state) => state.setNotesForCategory)
-    const addNote = useBoardStore((state) => state.addNote)
     const updateNoteInStore = useBoardStore((state) => state.updateNote)
     const addTask = useBoardStore((state) => state.addTask)
     const updateTaskInStore = useBoardStore((state) => state.updateTask)
 
     const { data } = useNotes(category.id)
-    const [isCreatingNote, setIsCreatingNote] = useState(false)
+    const { addNote: handleAddNote, isCreating: isCreatingNote } = useAddNote(category)
 
     useEffect(() => {
         if (data) setNotesForCategory(category.id, data)
     }, [data, category.id, setNotesForCategory])
-
-    const handleAddNote = async () => {
-        setIsCreatingNote(true)
-        try {
-            const maxPosition = notes.reduce((max, note) => Math.max(max, note.position), 0)
-            const note = await createNote({
-                categoryId: category.id,
-                title: "New Note",
-                position: maxPosition + 1,
-            })
-            addNote({ ...note, tasks: [] })
-        } finally {
-            setIsCreatingNote(false)
-        }
-    }
 
     const handleTitleChange = async (noteId: string, title: string) => {
         updateNoteInStore(category.id, noteId, { title })

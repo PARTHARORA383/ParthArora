@@ -12,8 +12,8 @@ export function PageShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex justify-center">
       <main
         className={cn(
-          "w-full px-6",
-          isFullWidth ? "max-w-none pt-6 pb-16" : "max-w-[40rem] py-16",
+          "w-full",
+          isFullWidth ? "max-w-none" : "max-w-[40rem] px-6 py-16",
         )}
       >
         <div>{children}</div>

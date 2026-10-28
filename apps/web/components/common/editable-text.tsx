@@ -113,7 +113,9 @@ export function EditableText({
             }}
             className={cn(
                 "min-w-0 border-none bg-transparent font-medium tracking-[-0.01em] text-neutral-800 outline-none transition-shadow duration-300 placeholder:text-neutral-400 dark:text-neutral-100 dark:placeholder:text-neutral-500",
-                "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+                // The card look is a fake button, so it keeps a focus ring for
+                // accessibility. Plain text has nothing to ring around.
+                variant === "card" && "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
                 variant === "card" && [CARD, SIZES[size]],
                 className,
             )}

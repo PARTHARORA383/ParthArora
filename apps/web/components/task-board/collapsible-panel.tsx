@@ -195,7 +195,13 @@ function CollapsiblePanel({
       collapsible
       collapsedSize={COLLAPSED_WIDTH}
       elementRef={elementRef}
-      className={cn("relative flex flex-col overflow-hidden", className)}
+      className={cn(
+        "relative flex flex-col overflow-hidden",
+        // Matches the open header's own background, so the collapsed rail
+        // reads as the same bar rather than switching to the page background.
+        isCollapsed && "bg-muted",
+        className,
+      )}
     >
       {/* Only shown while collapsed: the header's own "..." menu covers
           collapsing an open panel, so this rail icon is just the way back

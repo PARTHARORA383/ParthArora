@@ -18,10 +18,10 @@ export default function TaskBoardPage() {
     }, [data, setCategories]);
 
     return (
-        <div className="px-4 space-y-8">
+        <div className="flex h-screen flex-col">
             <TaskHeader heading="Task Board" />
 
-            <div className="h-[600px] rounded-xl border">
+            <div className="flex-1 overflow-hidden">
                 <CollapsiblePanels>
                     {categories.map((category) => (
                         <CollapsiblePanel
@@ -30,9 +30,11 @@ export default function TaskBoardPage() {
                             minSize="15%"
                             collapsible
                         >
-                            <div className="flex flex-col gap-4 p-4">
+                            <div className="flex h-full flex-col">
                                 <CategoryPanelHeader category={category} />
-                                <CategoryPanelBody category={category} />
+                                <div className="min-h-0 flex-1 overflow-auto p-4">
+                                    <CategoryPanelBody category={category} />
+                                </div>
                             </div>
                         </CollapsiblePanel>
                     ))}

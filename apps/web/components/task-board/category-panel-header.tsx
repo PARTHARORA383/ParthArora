@@ -1,6 +1,6 @@
 "use client"
 
-import { Ellipsis, Trash2 } from "lucide-react"
+import { Ellipsis, PanelLeftClose, PanelLeftOpen, Plus, Trash2 } from "lucide-react"
 import { EditableText } from "@/components/common/editable-text"
 import {
     DropdownMenu,
@@ -8,15 +8,23 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { useCollapsiblePanel } from "./collapsible-panel"
 import { updateCategory, deleteCategory } from "@/lib/axios/category"
 import { useBoardStore } from "@/lib/store/board-store"
+import { useAddNote } from "@/hooks/use-add-note"
 import type { Category } from "@/lib/axios/types/category"
 
 export function CategoryPanelHeader({ category }: { category: Category }) {
     const updateCategoryInStore = useBoardStore((state) => state.updateCategory)
     const removeCategory = useBoardStore((state) => state.removeCategory)
     const { isCollapsed, expand, collapse } = useCollapsiblePanel()
+    const { addNote, isCreating: isCreatingNote } = useAddNote(category)
 
     const handleTitleChange = async (title: string) => {
         updateCategoryInStore(category.id, { title })
@@ -41,39 +49,64 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
     }
 
     return (
-        // pr-10 keeps this row clear of the panel's own collapse chevron,
-        // which sits absolutely positioned at top-2 right-2.
-        <div className="group/header flex items-center justify-between gap-2 pr-10">
+        // shrink-0 keeps this pinned at its own height while the body below
+        // scrolls. The panel's own collapse chevron only renders while
+        // collapsed (this header isn't visible then), so there's no need to
+        // reserve space for it here.
+        <div className="group/header flex shrink-0 items-center justify-between gap-2 border-y bg-muted px-4 py-1.5">
             <EditableText
                 value={category.title}
                 onChange={handleTitleChange}
-                size="sm"
-                className="flex-1 truncate"
+                variant="plain"
+                className="flex-1 truncate whitespace-nowrap text-sm font-medium text-muted-foreground"
                 aria-label="Category title"
             />
 
-            <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover/header:opacity-100">
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <button
-                            type="button"
-                            aria-label="More"
-                            className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                        >
-                            <Ellipsis className="size-4" />
-                        </button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                        <DropdownMenuItem onSelect={() => (isCollapsed ? expand() : collapse())}>
-                            {isCollapsed ? "Open" : "Collapse"}
-                        </DropdownMenuItem>
-                        <DropdownMenuItem variant="destructive" onSelect={handleDelete}>
-                            <Trash2 />
-                            Delete
-                        </DropdownMenuItem>
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div>
+            <TooltipProvider>
+                <div className="flex shrink-0 items-center gap-1">
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <button
+                                type="button"
+                                onClick={addNote}
+                                disabled={isCreatingNote}
+                                aria-label="Add note"
+                                className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted-foreground/10 hover:text-foreground disabled:opacity-50"
+                            >
+                                <Plus className="size-4" />
+                            </button>
+                        </TooltipTrigger>
+                        <TooltipContent>Add note</TooltipContent>
+                    </Tooltip>
+
+                    <DropdownMenu>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <DropdownMenuTrigger asChild>
+                                    <button
+                                        type="button"
+                                        aria-label="More"
+                                        className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted-foreground/10 hover:text-foreground"
+                                    >
+                                        <Ellipsis className="size-4" />
+                                    </button>
+                                </DropdownMenuTrigger>
+                            </TooltipTrigger>
+                            <TooltipContent>More</TooltipContent>
+                        </Tooltip>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem onSelect={() => (isCollapsed ? expand() : collapse())}>
+                                {isCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+                                {isCollapsed ? "Open" : "Collapse"}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem variant="destructive" onSelect={handleDelete}>
+                                <Trash2 />
+                                Delete
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </TooltipProvider>
         </div>
     )
 }
