@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import { useDroppable } from "@dnd-kit/core"
-import { categoryDroppableId } from "./notes-dnd-context"
+import { categoryDroppableId } from "../notes/notes-dnd-context"
 
 /**
  * Registers its own element as a category's drop target — needed so a note

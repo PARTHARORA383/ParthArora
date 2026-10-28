@@ -16,7 +16,7 @@ import {
 } from "@dnd-kit/core"
 import { useBoardStore } from "@/lib/store/board-store"
 import { useUpdateNote, useReorderNote } from "@/lib/axios/query/notes"
-import { Notes } from "@/components/notes"
+import { Notes } from "./notes"
 import type { NoteWithTasks } from "@/lib/axios/types/notes"
 
 // The whole board, which a dragged note is kept inside (it can move between

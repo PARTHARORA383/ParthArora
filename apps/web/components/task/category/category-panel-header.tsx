@@ -14,7 +14,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { useCollapsiblePanel } from "./collapsible-panel"
+import { useCollapsiblePanel } from "../collapsible-panel"
 import { useUpdateCategory, useDeleteCategory } from "@/lib/axios/query/category"
 import { useBoardStore } from "@/lib/store/board-store"
 import { useAddNote } from "@/hooks/use-add-note"

@@ -2,8 +2,8 @@
 
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
-import { Notes } from "@/components/notes"
-import type { NotesProps } from "@/components/notes"
+import { Notes } from "./notes"
+import type { NotesProps } from "./notes"
 
 type SortableNoteCardProps = Omit<NotesProps, "dragHandleProps"> & {
     categoryId: string

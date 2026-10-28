@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { TaskHeader } from "@/components/task-board/task-header";
-import { CollapsiblePanel, CollapsiblePanels } from "@/components/task-board/collapsible-panel";
-import { CategoryPanelHeader } from "@/components/task-board/category-panel-header";
-import { CategoryPanelBody } from "@/components/task-board/category-panel-body";
-import { CategoryDropZone } from "@/components/task-board/category-drop-zone";
-import { BOARD_AREA_ATTRIBUTE, NotesDndProvider } from "@/components/task-board/notes-dnd-context";
+import { TaskHeader } from "@/components/task/task-header";
+import { CollapsiblePanel, CollapsiblePanels } from "@/components/task/collapsible-panel";
+import { CategoryPanelHeader } from "@/components/task/category/category-panel-header";
+import { CategoryPanelBody } from "@/components/task/category/category-panel-body";
+import { CategoryDropZone } from "@/components/task/category/category-drop-zone";
+import { BOARD_AREA_ATTRIBUTE, NotesDndProvider } from "@/components/task/notes/notes-dnd-context";
 import { useBoardStore } from "@/lib/store/board-store";
 import { useCategories } from "@/lib/axios/query/category";
 
