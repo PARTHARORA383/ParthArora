@@ -10,5 +10,8 @@ export type { NotesBodyProps } from "./notes-body"
 export { NotesText } from "./notes-text"
 export type { NotesTextProps, NotesTextHandle } from "./notes-text"
 
+export { NotesMarkdown } from "./notes-markdown"
+export type { NotesMarkdownProps } from "./notes-markdown"
+
 export { NotesTaskList, NotesTaskItem, NotesTaskCheck } from "./notes-task-list"
 export type { NotesTask, NotesTaskListProps, NotesTaskItemProps } from "./notes-task-list"

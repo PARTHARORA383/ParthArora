@@ -2,32 +2,9 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from "react"
 import type { ChangeEvent, FocusEvent, KeyboardEvent } from "react"
-import ReactMarkdown from "react-markdown"
 import { cn } from "@/lib/utils"
 import { useNotesDebounce } from "./use-notes-debounce"
-
-// Renders bold/italic/links/lists/code inline, without the block-level
-// margins ReactMarkdown normally adds — these are short note/task lines,
-// not articles.
-const MARKDOWN_COMPONENTS = {
-    p: ({ ...props }) => <span {...props} />,
-    ul: ({ ...props }) => <span className="block pl-4" {...props} />,
-    ol: ({ ...props }) => <span className="block pl-4" {...props} />,
-    li: ({ ...props }) => <span className="block" {...props} />,
-    a: ({ ...props }) => (
-        <a
-            {...props}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline underline-offset-2"
-            onClick={(event) => event.stopPropagation()}
-        />
-    ),
-    code: ({ ...props }) => (
-        // Solid fill, not a translucent overlay.
-        <code className="rounded bg-[#E8DA8A] px-1 py-0.5 text-[0.9em]" {...props} />
-    ),
-}
+import { NotesMarkdown } from "./notes-markdown"
 
 export type NotesTextHandle = {
     /** Enters edit mode and focuses the field — e.g. to jump to a sibling row. */
@@ -208,13 +185,7 @@ export const NotesText = forwardRef<NotesTextHandle, NotesTextProps>(function No
                 )}
                 aria-label={rest["aria-label"]}
             >
-                {isEmpty ? (
-                    placeholder ?? ""
-                ) : markdown ? (
-                    <ReactMarkdown components={MARKDOWN_COMPONENTS}>{value}</ReactMarkdown>
-                ) : (
-                    value
-                )}
+                {isEmpty ? placeholder ?? "" : markdown ? <NotesMarkdown value={value} /> : value}
             </div>
         )
     }
