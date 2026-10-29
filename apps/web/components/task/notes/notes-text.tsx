@@ -139,7 +139,17 @@ export const NotesText = forwardRef<NotesTextHandle, NotesTextProps>(function No
         if (trimmed && trimmed !== value) {
             flush(trimmed)
         } else if (!trimmed && !allowEmpty) {
-            revert()
+            // Had real committed content before, now cleared: leaving the
+            // field this way is the same "delete this row" signal as
+            // Backspace-while-already-empty, not a typo to silently revert.
+            // Only reverts when there was never anything to delete (a
+            // never-typed-into placeholder row losing focus).
+            if (value.trim() && onBack) {
+                cancel()
+                onBack()
+            } else {
+                revert()
+            }
         } else {
             cancel()
         }

@@ -278,8 +278,15 @@ export function NotesTaskList({
         const index = current.findIndex((task) => task.id === taskId)
         // The very first row has nothing to merge back into — it stays put
         // (empty) rather than disappearing, so the note always keeps at
-        // least one row to type into.
-        if (index <= 0) return
+        // least one row to type into. Committed to "" locally (not through
+        // `rename`/`onTaskTitleChange` — an empty title is never persisted)
+        // rather than left untouched, so NotesText's own "resync from value"
+        // effect doesn't see its old title again and revert the row's
+        // display right back to it.
+        if (index <= 0) {
+            commit((prev) => prev.map((task) => (task.id === taskId ? { ...task, title: "" } : task)))
+            return
+        }
 
         const previous = current[index - 1]
         // Unlike a freshly-added row, the previous one is already mounted —
