@@ -146,6 +146,7 @@ export function NotesTaskItem({
                 onEnter={onEnter}
                 onBack={onBack}
                 placeholder={placeholder}
+                formattingToolbar
                 multiline
                 aria-label="Task title"
                 // "items-start" above keeps the circle pinned to the first line;
