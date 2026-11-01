@@ -14,7 +14,8 @@ function validateBody(schema: ZodSchema) {
                 ApiError.badRequest('Validation failed').send(res)
                 return
             }
-            next(err)
+            console.error(err)
+            ApiError.internal().send(res)
         }
     }
 }
