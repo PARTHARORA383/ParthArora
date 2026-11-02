@@ -28,6 +28,12 @@ jobs:
           npm ci
           npm run build --workspace=api
 
+      - name: Run database migrations
+        working-directory: apps/api
+        run: npm run db:migrate
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+
       - name: Assemble standalone deploy package for apps/api
         run: |
           mkdir -p deploy
