@@ -22,7 +22,6 @@ app.use("/notes", notesRoutes);
 app.use("/tasks", tasksRoutes);
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  console.error(err);
   const error = err instanceof ApiError ? err : ApiError.internal();
   error.send(res);
 });

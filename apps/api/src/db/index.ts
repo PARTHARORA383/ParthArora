@@ -6,8 +6,6 @@ if (!process.env.DATABASE_URL) {
   throw new Error("DATABASE_URL is not set")
 }
 
-const client = postgres(process.env.DATABASE_URL, {
-  ssl: process.env.DATABASE_SSL === "true" ? "require" : undefined,
-})
+const client = postgres(process.env.DATABASE_URL)
 
 export const db = drizzle(client, { schema })
