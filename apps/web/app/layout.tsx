@@ -3,7 +3,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { PageShell } from "@/components/page-shell";
-import QueryProvider from "@/lib/axios/query/query-provider";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -36,11 +35,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans  `}
       >
-        <QueryProvider>
-          <ThemeProvider>
-            <PageShell>{children}</PageShell>
-          </ThemeProvider>
-        </QueryProvider>
+        <ThemeProvider>
+          <PageShell>{children}</PageShell>
+        </ThemeProvider>
       </body>
     </html>
   );
