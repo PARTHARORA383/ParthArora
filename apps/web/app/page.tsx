@@ -1,3 +1,5 @@
+"use client";
+
 import {
   AnimatedCard,
   AnimatedCardBody,
@@ -7,36 +9,86 @@ import {
 } from "@/components/animated-card";
 import { Navbar } from "@/components/navbar";
 import { Quote } from "@/components/qoute";
+import { VideoPlayer } from "@/components/video-player";
 
-import { IconTooltip } from "@/components/icon-tooltip";
+import { ArrowUpRight, Briefcase, GitBranch } from "lucide-react";
+import { motion } from "motion/react";
+import { useState } from "react";
 
-import { Globe, Github, Twitter } from "lucide-react";
+const CRAFT_PAGE_SIZE = 4;
+
+const craftVideos = [
+  {
+    title: "Interactive Carousal",
+    src: "/videos/craft1.mp4",
+    href: "https://usefork.dev/docs/carousal01",
+  },
+  {
+    title: "Hold To Delete",
+    src: "/videos/craft2.mp4",
+    href: "https://usefork.dev/docs/cool-buttons",
+  },
+  {
+    title: "Parallax Images",
+    src: "/videos/craft3.mp4",
+    href: "https://usefork.dev/docs/parallax-images",
+  },
+  {
+    title: "Side Navigation",
+    src: "/videos/craft4.mp4",
+    href: "https://usefork.dev/docs/side-navigation",
+  },
+  {
+    title: "Stopwatch",
+    src: "/videos/craft6.mp4",
+    href: "https://usefork.dev/docs/stopwatch",
+  },
+  {
+    title: "Hover Marquee ",
+    src: "/videos/craft7.mp4",
+    href: "https://usefork.dev/docs/text-hover-marquee",
+  },
+  {
+    title: "Save Toggle",
+    src: "/videos/craft8.mp4",
+    href: "https://usefork.dev/docs/save-toggle",
+  },
+  {
+    title: "Flip Card",
+    src: "/videos/craft9.mp4",
+    href: "https://usefork.dev/docs/flip-card-hover",
+  },
+];
+
+const contacts = [
+  {
+    label: "partharora3068@gmail.com",
+    type: "mailto",
+    href: "mailto:partharora.dev@gmail.com",
+  },
+  {
+    label: "@partharora9128",
+    type: "x.com",
+    href: "https://x.com/partharora9128",
+  },
+  {
+    label: "Partharora383",
+    type: "Github",
+    href: "https://github.com/PARTHARORA383",
+  },
+];
+
 export default function HomePage() {
-  const icon = (
-    <svg
-      aria-label="Arrow Top Right Icon"
-      fill="none"
-      height="24"
-      role="graphics-symbol"
-      viewBox="0 0 24 24"
-      width="24"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-      className="mr-0.5 size-4.5 text-gray-1000 transition-colors duration-200 ease-out group-hover:text-gray-1200 scale-x-[-1]"
-    >
-      <path
-        d="M9.70711 4.70711C10.0976 4.31658 10.0976 3.68342 9.70711 3.29289C9.31658 2.90237 8.68342 2.90237 8.29289 3.29289L3.29289 8.29289C2.90237 8.68342 2.90237 9.31658 3.29289 9.70711L8.29289 14.7071C8.68342 15.0976 9.31658 15.0976 9.70711 14.7071C10.0976 14.3166 10.0976 13.6834 9.70711 13.2929L6.41421 10H10.4C12.0967 10 13.309 10.0008 14.2594 10.0784C15.198 10.1551 15.7927 10.3018 16.27 10.545C17.2108 11.0243 17.9757 11.7892 18.455 12.73C18.6982 13.2073 18.8449 13.802 18.9216 14.7406C18.9992 15.691 19 16.9033 19 18.6V20C19 20.5523 19.4477 21 20 21C20.5523 21 21 20.5523 21 20V18.5556C21 16.913 21 15.6191 20.9149 14.5778C20.8281 13.5154 20.6478 12.6283 20.237 11.8221C19.5659 10.5049 18.4951 9.43407 17.1779 8.76295C16.3717 8.35217 15.4846 8.17186 14.4222 8.08507C13.3809 7.99999 12.087 7.99999 10.4444 8L6.41421 8L9.70711 4.70711Z"
-        fill="currentColor"
-      ></path>
-    </svg>
-  );
+  const [visibleCraftCount, setVisibleCraftCount] = useState(CRAFT_PAGE_SIZE);
+  const visibleCraftVideos = craftVideos.slice(0, visibleCraftCount);
+  const hasMoreCraftVideos = visibleCraftCount < craftVideos.length;
 
   return (
     <div>
       <div className="w-full mx-auto py-10 ">
-        <Navbar />
+
         {/* Intro */}
-        <div className="space-y-2 pt-16 px-4">
+        <div id="home" className="space-y-2 pt-16 px-4 scroll-mt-20">
           <h1 className="text-lg lg:text-xl">
             {" "}
             Parth Arora -{" "}
@@ -51,26 +103,10 @@ export default function HomePage() {
             <span className="text-foreground/80 font-medium">typeScript</span>,
             and obsess over the interactions that make software feel alive.
           </p>
-
-          {/*<div className="flex items-center">
-            <IconTooltip
-              icon={<Twitter size={16} className="opacity-60 cursor-pointer" />}
-              text="Twitter"
-              href="#"
-              position="bottom"
-            />
-
-            <IconTooltip
-              icon={<Github size={16} className="opacity-60 cursor-pointer" />}
-              text="Github"
-              href="#"
-              position="bottom"
-            />
-          </div>*/}
         </div>
 
         {/* Projects */}
-        <div className="mt-8">
+        {/* <div className="mt-8">
           <h1 className="text-base lg:text-lg font-medium mb-2 px-4">
             Projects
           </h1>
@@ -98,90 +134,83 @@ export default function HomePage() {
 
             <AnimatedCardDate />
           </AnimatedCard>
-        </div>
+        </div> */}
+
+        {/* Craft */}
+        {/* <div id="craft" className="mt-8 space-y-1 scroll-mt-20">
+          <h1 className="text-base lg:text-lg font-medium px-4 mb-2">
+            Craft
+          </h1>
+
+          <div className="grid grid-cols-2 gap-6 px-4">
+            {visibleCraftVideos.map((video, index) => (
+              <VideoPlayer
+                key={index}
+                src={video.src}
+                title={video.title}
+                href={video.href}
+              />
+            ))}
+          </div>
+
+          {hasMoreCraftVideos && (
+            <div className="px-4 pt-2">
+              <button
+                onClick={() =>
+                  setVisibleCraftCount((count) => count + CRAFT_PAGE_SIZE)
+                }
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              >
+                See more
+              </button>
+            </div>
+          )}
+        </div> */}
 
         {/* Work */}
-        <div className="mt-8 space-y-1">
-          <h1 className="text-base lg:text-lg font-medium px-4 mb-2 ">Work</h1>
+        <div id="work" className="mt-8 px-4 space-y-2 scroll-mt-20">
+          <h1 className="flex items-center gap-2 text-base lg:text-lg font-medium">
+            <Briefcase size={18} className="opacity-80" />
+            Experience
+          </h1>
 
-          <AnimatedCard href="/work" height={240}>
-            <AnimatedCardBody>
-              <AnimatedCardHeader>
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-1">
-                  <span className="text-foreground/70 text-[15px] lg:text-[17px]">
-                    <span className="text-foreground">
-                      ThoughtSol Infotech –{" "}
-                    </span>
-                    Frontend Developer
-                  </span>
+          <p className="text-foreground/70 text-sm lg:text-base">
+            Founding Engineer building AI-powered products — from HR
+            assistants to real-time voice platforms.
+          </p>
 
-                  <span className=" hidden md:block text-muted-foreground text-[15px] whitespace-nowrap">
-                    Currently
-                  </span>
-                </div>
-              </AnimatedCardHeader>
-              <AnimatedCardDescription className="hidden md:block">
-                <ul className="list-disc pl-5 space-y-2 mt-3">
-                  <li>
-                    Architected and developed the frontend for an AI-powered
-                    avatar chatbot platform, enabling real-time interaction
-                    between users and AI avatars.
-                  </li>
+          <a
+            href="/experience"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            View full experience
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
+        </div>
 
-                  <li>
-                    Implemented WebRTC-based live streaming to support
-                    low-latency avatar video communication and seamless
-                    real-time responses.
-                  </li>
+        {/* Open Source Contributions */}
+        <div id="open-source" className="mt-8 px-4 space-y-2 scroll-mt-20">
+          <h1 className="flex items-center gap-2 text-base lg:text-lg font-medium">
+            <GitBranch size={18} className="opacity-80" />
+            Open Source Contributions
+          </h1>
 
-                  <li>
-                    Designed and built a modern chat interface for interacting
-                    with AI avatars, focusing on smooth message rendering,
-                    usability, and responsiveness.
-                  </li>
-                </ul>
-              </AnimatedCardDescription>
-            </AnimatedCardBody>
-          </AnimatedCard>
+          <p className="text-foreground/70 text-sm lg:text-base">
+            Contributing to Team Shiksha's RSVP platform — from feature
+            builds to SEO.
+          </p>
 
-          <AnimatedCard href="/work" height={200}>
-            <AnimatedCardBody>
-              <AnimatedCardHeader>
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full gap-1">
-                  <span className="text-foreground/70 text-[15px] lg:text-[17px]">
-                    <span className="text-foreground ">Team Shiksha – </span>
-                    Contributer (RSVP)
-                  </span>
-
-                  <span className=" hidden md:block text-muted-foreground text-[15px] whitespace-nowrap">
-                    Currently
-                  </span>
-                </div>
-              </AnimatedCardHeader>
-
-              <AnimatedCardDescription className="hidden md:block">
-                <ul className="list-disc pl-4 space-y-2 mt-3">
-                  <li>
-                    Revamped the{" "}
-                    <span className="font-medium">Create Event</span> and{" "}
-                    <span className="font-medium">Edit Event</span> pages.
-                  </li>
-                  <li>
-                    Took the feature from{" "}
-                    <span className="font-medium">design to development</span>,
-                    improving the UI structure and user experience.
-                  </li>
-                  <li>
-                    Currently working on SEO optimization for the RSVP website
-                  </li>
-                </ul>
-              </AnimatedCardDescription>
-            </AnimatedCardBody>
-          </AnimatedCard>
+          <a
+            href="/experience"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            View full experience
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </a>
         </div>
 
         {/* Articles */}
-        <div className="mt-8 mb-4 ">
+        {/* <div className="mt-8 mb-4 ">
           <h1 className="text-base lg:text-lg font-medium px-4 mb-2">
             Articles
           </h1>
@@ -206,7 +235,38 @@ export default function HomePage() {
               </AnimatedCardDescription>
             </AnimatedCardBody>
           </AnimatedCard>
+        </div> */}
+
+        {/* Contact */}
+        <div id="contact" className="mt-8 mb-4 px-4 scroll-mt-20">
+          <h1 className="text-base lg:text-lg font-medium mb-2">Contact</h1>
+
+          <p className="text-foreground/70 mb-6">
+            Good ideas deserve good conversations — feel free to reach out.
+          </p>
+
+          {/* <div className="space-y-6">
+            {contacts.map((item, i) => (
+              <motion.a
+                initial={{ filter: "blur(2px)" }}
+                animate={{ filter: "blur(0px)" }}
+                transition={{ duration: 0.35, ease: "easeOut" }}
+                key={i}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex items-center gap-4"
+              >
+                <span className="text-[16px]">{item.label}</span>
+                <span className="text-muted-foreground text-sm">
+                  {item.type}
+                </span>
+                <ArrowUpRight className="w-4 h-4 text-foreground/40 group-hover:text-foreground transition" />
+              </motion.a>
+            ))}
+          </div> */}
         </div>
+
         <Quote />
       </div>
     </div>
