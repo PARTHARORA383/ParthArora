@@ -112,9 +112,16 @@ export default function ExperiencePage() {
           <WorkCardDescription>
             <div className="space-y-6">
               <div className="space-y-2">
-                <p className="text-base font-medium text-foreground">
+                <a
+                  href="/experience/hr-assist"
+                  className="group inline-flex items-center gap-1.5 text-base font-medium text-foreground hover:text-foreground/80 transition-colors"
+                >
                   HR-Assist Portal
-                </p>
+                  <ArrowUpRight
+                    size={14}
+                    className="opacity-50 group-hover:opacity-80 transition-opacity"
+                  />
+                </a>
                 <ul className="list-[circle] pl-5 space-y-3 text-base marker:text-muted-foreground">
                   <li>
                     Built a{" "}
