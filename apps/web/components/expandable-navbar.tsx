@@ -13,6 +13,7 @@ import {
   Monitor,
   Mail,
   ArrowUpRight,
+  ListTodo,
 } from "lucide-react";
 import { createPortal } from "react-dom";
 import { ExpandableCardContext } from "@/components/expandable-card-context";
@@ -101,6 +102,11 @@ export function ExpandableLayout({
             onSelect: () => goTo("/experience#team-shiksha"),
           },
           { name: "Craft", icon: Code, onSelect: () => goTo("/craft") },
+          {
+            name: "Tasks",
+            icon: ListTodo,
+            onSelect: () => goTo("/task-board"),
+          },
         ],
       },
       {
