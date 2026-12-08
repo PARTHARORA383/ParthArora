@@ -15,19 +15,8 @@ export const notesTable = pgTable("notes", {
     .references(() => categoriesTable.id),
   title: text("title").notNull(),
   position: doublePrecision("position").notNull(),
-  deadline: timestamp("deadline"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-})
-
-export const tasksTable = pgTable("tasks", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  noteId: uuid("note_id")
-    .notNull()
-    .references(() => notesTable.id),
-  title: text("title").notNull(),
-  position: doublePrecision("position").notNull(),
   done: boolean("done").notNull().default(false),
+  content: text("content"),
   deadline: timestamp("deadline"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),

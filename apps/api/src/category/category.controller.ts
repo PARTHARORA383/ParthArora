@@ -1,4 +1,5 @@
-import type { Request, Response, NextFunction } from "express"
+import type { Context } from "hono"
+import type { AppEnv } from "../common/types/app.js"
 import ApiResponse from "../common/utils/response.js"
 import ApiError from "../common/utils/error.js"
 import CategoryService from "./category.service.js"
@@ -6,41 +7,41 @@ import type { categoryInput, updateCategoryInput } from "./category.types.js"
 
 const CategoryController = {
 
-    getCategories: async (_req: Request, res: Response, next: NextFunction) => {
+    getCategories: async (c: Context<AppEnv>) => {
         try {
             const categories = await CategoryService.getCategories()
-            ApiResponse.success(res, categories, 'Categories fetched successfully')
+            return ApiResponse.success(c, categories, 'Categories fetched successfully')
         } catch (err) {
-            next(err instanceof ApiError ? err : ApiError.internal())
+            throw err instanceof ApiError ? err : ApiError.internal()
         }
     }
     ,
-    createCategory: async (req: Request, res: Response, next: NextFunction) => {
+    createCategory: async (c: Context<AppEnv>) => {
         try {
-            const category = await CategoryService.createCategory(req.body as categoryInput)
-            ApiResponse.created(res, category, 'Category created successfully')
+            const category = await CategoryService.createCategory(c.get('validatedBody') as categoryInput)
+            return ApiResponse.created(c, category, 'Category created successfully')
         } catch (err) {
-            next(err instanceof ApiError ? err : ApiError.internal())
+            throw err instanceof ApiError ? err : ApiError.internal()
         }
     }
     ,
-    updateCategory: async (req: Request, res: Response, next: NextFunction) => {
+    updateCategory: async (c: Context<AppEnv>) => {
         try {
-            const id = String(req.params.id)
-            const category = await CategoryService.updateCategory(id, req.body as updateCategoryInput)
-            ApiResponse.success(res, category, 'Category updated successfully')
+            const id = c.req.param('id') as string
+            const category = await CategoryService.updateCategory(id, c.get('validatedBody') as updateCategoryInput)
+            return ApiResponse.success(c, category, 'Category updated successfully')
         } catch (err) {
-            next(err instanceof ApiError ? err : ApiError.internal())
+            throw err instanceof ApiError ? err : ApiError.internal()
         }
     }
     ,
-    deleteCategory: async (req: Request, res: Response, next: NextFunction) => {
+    deleteCategory: async (c: Context<AppEnv>) => {
         try {
-            const id = String(req.params.id)
+            const id = c.req.param('id') as string
             const category = await CategoryService.deleteCategory(id)
-            ApiResponse.success(res, category, 'Category deleted successfully')
+            return ApiResponse.success(c, category, 'Category deleted successfully')
         } catch (err) {
-            next(err instanceof ApiError ? err : ApiError.internal())
+            throw err instanceof ApiError ? err : ApiError.internal()
         }
     }
 

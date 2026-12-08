@@ -1,9 +1,10 @@
-import { Router } from 'express'
+import { Hono } from 'hono'
+import type { AppEnv } from '../common/types/app.js'
 import NotesController from './notes.controller.js'
 import validateBody from '../common/middleware/validate.js'
 import { createNoteSchema, updateNoteSchema, reorderNoteSchema } from './notes.types.js'
 
-const router = Router()
+const router = new Hono<AppEnv>()
 
 router.get('/:categoryId', NotesController.getNotesByCategory)
 router.post('/', validateBody(createNoteSchema), NotesController.createNote)

@@ -24,6 +24,9 @@ apps/api/dist
 # turborepo
 .turbo
 
+# wrangler
+.wrangler
+
 # misc
 .DS_Store
 *.pem

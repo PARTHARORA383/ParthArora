@@ -1,20 +1,18 @@
-import type { Request, Response, NextFunction } from "express";
+import type { Context, Next } from "hono";
 import { ZodError, type ZodSchema } from "zod";
 import ApiError from "../utils/error.js";
 
-
-
 function validateBody(schema: ZodSchema) {
-    return (req: Request, res: Response, next: NextFunction) => {
+    return async (c: Context, next: Next) => {
         try {
-            req.body = schema.parse(req.body)
-            next()
+            const body = await c.req.json();
+            c.set("validatedBody", schema.parse(body));
+            await next();
         } catch (err) {
             if (err instanceof ZodError) {
-                ApiError.badRequest('Validation failed').send(res)
-                return
+                return ApiError.badRequest('Validation failed').send(c);
             }
-            next(err)
+            throw err;
         }
     }
 }

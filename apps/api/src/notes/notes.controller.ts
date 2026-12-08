@@ -1,4 +1,5 @@
-import type { Request, Response, NextFunction } from "express"
+import type { Context } from "hono"
+import type { AppEnv } from "../common/types/app.js"
 import ApiResponse from "../common/utils/response.js"
 import ApiError from "../common/utils/error.js"
 import NotesService from "./notes.service.js"
@@ -6,52 +7,52 @@ import type { createNoteInput, updateNoteInput, reorderNoteInput } from "./notes
 
 const NotesController = {
 
-    getNotesByCategory: async (req: Request, res: Response, next: NextFunction) => {
+    getNotesByCategory: async (c: Context<AppEnv>) => {
         try {
-            const categoryId = String(req.params.categoryId)
+            const categoryId = c.req.param('categoryId') as string
             const notes = await NotesService.getNotesByCategory(categoryId)
-            ApiResponse.success(res, notes, 'Notes fetched successfully')
+            return ApiResponse.success(c, notes, 'Notes fetched successfully')
         } catch (err) {
-            next(err instanceof ApiError ? err : ApiError.internal())
+            throw err instanceof ApiError ? err : ApiError.internal()
         }
     }
     ,
-    createNote: async (req: Request, res: Response, next: NextFunction) => {
+    createNote: async (c: Context<AppEnv>) => {
         try {
-            const note = await NotesService.createNote(req.body as createNoteInput)
-            ApiResponse.created(res, note, 'Note created successfully')
+            const note = await NotesService.createNote(c.get('validatedBody') as createNoteInput)
+            return ApiResponse.created(c, note, 'Note created successfully')
         } catch (err) {
-            next(err instanceof ApiError ? err : ApiError.internal())
+            throw err instanceof ApiError ? err : ApiError.internal()
         }
     }
     ,
-    updateNote: async (req: Request, res: Response, next: NextFunction) => {
+    updateNote: async (c: Context<AppEnv>) => {
         try {
-            const id = String(req.params.id)
-            const note = await NotesService.updateNote(id, req.body as updateNoteInput)
-            ApiResponse.success(res, note, 'Note updated successfully')
+            const id = c.req.param('id') as string
+            const note = await NotesService.updateNote(id, c.get('validatedBody') as updateNoteInput)
+            return ApiResponse.success(c, note, 'Note updated successfully')
         } catch (err) {
-            next(err instanceof ApiError ? err : ApiError.internal())
+            throw err instanceof ApiError ? err : ApiError.internal()
         }
     }
     ,
-    deleteNote: async (req: Request, res: Response, next: NextFunction) => {
+    deleteNote: async (c: Context<AppEnv>) => {
         try {
-            const id = String(req.params.id)
+            const id = c.req.param('id') as string
             const note = await NotesService.deleteNote(id)
-            ApiResponse.success(res, note, 'Note deleted successfully')
+            return ApiResponse.success(c, note, 'Note deleted successfully')
         } catch (err) {
-            next(err instanceof ApiError ? err : ApiError.internal())
+            throw err instanceof ApiError ? err : ApiError.internal()
         }
     }
     ,
-    reorderNote: async (req: Request, res: Response, next: NextFunction) => {
+    reorderNote: async (c: Context<AppEnv>) => {
         try {
-            const id = String(req.params.id)
-            const note = await NotesService.reorderNote(id, req.body as reorderNoteInput)
-            ApiResponse.success(res, note, 'Note reordered successfully')
+            const id = c.req.param('id') as string
+            const note = await NotesService.reorderNote(id, c.get('validatedBody') as reorderNoteInput)
+            return ApiResponse.success(c, note, 'Note reordered successfully')
         } catch (err) {
-            next(err instanceof ApiError ? err : ApiError.internal())
+            throw err instanceof ApiError ? err : ApiError.internal()
         }
     }
 

@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "parth-arora-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2024-11-01",
+  // drizzle/postgres currently connect over raw TCP, which Workers can only
+  // reach through a Hyperdrive binding (not wired up yet) — until then,
+  // `wrangler dev`/`deploy` will boot but every DB-backed route will fail.
+  "compatibility_flags": ["nodejs_compat"]
+}

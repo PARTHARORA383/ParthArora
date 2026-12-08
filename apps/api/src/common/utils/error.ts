@@ -1,4 +1,5 @@
-import type { Response } from 'express'
+import type { Context } from 'hono'
+import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
 class ApiError extends Error {
   status: number
@@ -17,12 +18,12 @@ class ApiError extends Error {
     Error.captureStackTrace(this, this.constructor)
   }
 
-  send(res: Response) {
-    res.status(this.status).json({
+  send(c: Context) {
+    return c.json({
       success: false,
       message: this.message,
       errors: this.errors,
-    })
+    }, this.status as ContentfulStatusCode)
   }
 
   static badRequest(message: string = 'bad request', errors: unknown[] = []) {

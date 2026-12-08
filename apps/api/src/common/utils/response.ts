@@ -1,4 +1,5 @@
-import type { Response } from 'express'
+import type { Context } from 'hono'
+import type { ContentfulStatusCode } from 'hono/utils/http-status'
 
 class ApiResponse {
   status: number
@@ -11,20 +12,20 @@ class ApiResponse {
     this.message = message
   }
 
-  send(res: Response) {
-    res.status(this.status).json({
+  send(c: Context) {
+    return c.json({
       success: true,
       message: this.message,
       data: this.data,
-    })
+    }, this.status as ContentfulStatusCode)
   }
 
-  static success(res: Response, data: unknown, message: string = 'ok') {
-    return new ApiResponse(200, data, message).send(res)
+  static success(c: Context, data: unknown, message: string = 'ok') {
+    return new ApiResponse(200, data, message).send(c)
   }
 
-  static created(res: Response, data: unknown, message: string = 'created') {
-    return new ApiResponse(201, data, message).send(res)
+  static created(c: Context, data: unknown, message: string = 'created') {
+    return new ApiResponse(201, data, message).send(c)
   }
 }
 
