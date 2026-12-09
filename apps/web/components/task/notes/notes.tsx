@@ -10,9 +10,11 @@ export type NotesProps = {
     id: string
     title: string
     content: string
+    deadline?: string | null
     /** All optional: wire these up only if a host app needs to persist changes. */
     onTitleChange?: (title: string) => void
     onContentChange?: (content: string) => void
+    onDeadlineChange?: (deadline: string | null) => void
     onDelete?: () => void
     /**
      * Spread onto the grab handle button — e.g. a drag-and-drop library's own
@@ -35,8 +37,10 @@ export function Notes({
     id,
     title: initialTitle,
     content,
+    deadline,
     onTitleChange,
     onContentChange,
+    onDeadlineChange,
     onDelete,
     dragHandleProps,
     className,
@@ -68,6 +72,8 @@ export function Notes({
             <NotesHeader
                 title={title}
                 onTitleChange={handleTitleChange}
+                deadline={deadline}
+                onDeadlineChange={onDeadlineChange}
                 onDelete={onDelete}
                 dragHandleProps={dragHandleProps}
             />

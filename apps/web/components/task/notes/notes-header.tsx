@@ -2,13 +2,18 @@
 
 import { useEffect, useState } from "react"
 import type { ChangeEvent, FocusEvent, KeyboardEvent } from "react"
-import { GripVertical, Trash2 } from "lucide-react"
+import { CalendarIcon, GripVertical, Trash2 } from "lucide-react"
+import { Calendar } from "ui/components/calendar"
+import { Popover, PopoverContent, PopoverTrigger } from "ui/components/popover"
 import { cn } from "@/lib/utils"
 import { useNotesDebounce } from "./use-notes-debounce"
 
 export type NotesHeaderProps = {
     title: string
     onTitleChange: (title: string) => void
+    /** Omit to render the date button with no deadline affordance. */
+    deadline?: string | null
+    onDeadlineChange?: (deadline: string | null) => void
     /** Omit to render the title with no delete affordance. */
     onDelete?: () => void
     /** Spread onto the grab handle button. Omit to render with no grab handle. */
@@ -16,7 +21,15 @@ export type NotesHeaderProps = {
     className?: string
 }
 
-export function NotesHeader({ title, onTitleChange, onDelete, dragHandleProps, className }: NotesHeaderProps) {
+export function NotesHeader({
+    title,
+    onTitleChange,
+    deadline,
+    onDeadlineChange,
+    onDelete,
+    dragHandleProps,
+    className,
+}: NotesHeaderProps) {
     const hasActions = Boolean(onDelete || dragHandleProps)
 
     const [draft, setDraft] = useState(title)
@@ -110,33 +123,59 @@ export function NotesHeader({ title, onTitleChange, onDelete, dragHandleProps, c
                 </div>
             )}
 
-            {hasActions && (
-                <div className="flex shrink-0 items-center gap-1 opacity-0 transition-opacity group-hover/notes:opacity-100">
-                    {onDelete && (
-                        <button
-                            type="button"
-                            onClick={onDelete}
-                            aria-label="Delete note"
-                            // Solid hover fill (not a translucent black overlay),
-                            // tuned to sit on the note's own light yellow background.
-                            className="flex size-7 items-center justify-center rounded-md text-neutral-500 hover:bg-[#E8DA8A] hover:text-neutral-800"
-                        >
-                            <Trash2 className="size-4" />
-                        </button>
-                    )}
+            <div className="flex shrink-0 items-center gap-1">
+                {onDeadlineChange && (
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <button
+                                type="button"
+                                aria-label={deadline ? "Change deadline" : "Set deadline"}
+                                className={cn(
+                                    "flex size-7 items-center justify-center rounded-md hover:bg-[#E8DA8A] hover:text-neutral-800",
+                                    deadline ? "text-neutral-700" : "text-neutral-500",
+                                )}
+                            >
+                                <CalendarIcon className="size-4" />
+                            </button>
+                        </PopoverTrigger>
+                        <PopoverContent align="end" className="w-auto p-0">
+                            <Calendar
+                                mode="single"
+                                selected={deadline ? new Date(deadline) : undefined}
+                                onSelect={(date) => onDeadlineChange(date ? date.toISOString() : null)}
+                            />
+                        </PopoverContent>
+                    </Popover>
+                )}
 
-                    {dragHandleProps && (
-                        <button
-                            type="button"
-                            {...dragHandleProps}
-                            aria-label="Drag note"
-                            className="flex size-7 touch-none cursor-grab items-center justify-center rounded-md text-neutral-500 hover:bg-[#E8DA8A] hover:text-neutral-800 active:cursor-grabbing"
-                        >
-                            <GripVertical className="size-4" />
-                        </button>
-                    )}
-                </div>
-            )}
+                {hasActions && (
+                    <div className="flex items-center gap-1 opacity-0 transition-opacity group-hover/notes:opacity-100">
+                        {onDelete && (
+                            <button
+                                type="button"
+                                onClick={onDelete}
+                                aria-label="Delete note"
+                                // Solid hover fill (not a translucent black overlay),
+                                // tuned to sit on the note's own light yellow background.
+                                className="flex size-7 items-center justify-center rounded-md text-neutral-500 hover:bg-[#E8DA8A] hover:text-neutral-800"
+                            >
+                                <Trash2 className="size-4" />
+                            </button>
+                        )}
+
+                        {dragHandleProps && (
+                            <button
+                                type="button"
+                                {...dragHandleProps}
+                                aria-label="Drag note"
+                                className="flex size-7 touch-none cursor-grab items-center justify-center rounded-md text-neutral-500 hover:bg-[#E8DA8A] hover:text-neutral-800 active:cursor-grabbing"
+                            >
+                                <GripVertical className="size-4" />
+                            </button>
+                        )}
+                    </div>
+                )}
+            </div>
         </div>
     )
 }

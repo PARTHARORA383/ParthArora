@@ -55,6 +55,18 @@ export function CategoryPanelBody({ category }: { category: Category }) {
         persistContent(noteId, content)
     }
 
+    const handleDeadlineChange = async (noteId: string, deadline: string | null) => {
+        const previous = notes.find((note) => note.id === noteId)?.deadline ?? null
+        updateNoteInStore(category.id, noteId, { deadline })
+
+        try {
+            await updateNote({ id: noteId, input: { deadline } })
+        } catch {
+            // Request failed: put the previous value back.
+            updateNoteInStore(category.id, noteId, { deadline: previous })
+        }
+    }
+
     const handleDeleteNote = async (note: Note) => {
         removeNoteInStore(category.id, note.id)
 
@@ -76,8 +88,10 @@ export function CategoryPanelBody({ category }: { category: Category }) {
                         id={note.id}
                         title={note.title}
                         content={note.content ?? ""}
+                        deadline={note.deadline}
                         onTitleChange={(title) => handleTitleChange(note.id, title)}
                         onContentChange={(content) => handleContentChange(note.id, content)}
+                        onDeadlineChange={(deadline) => handleDeadlineChange(note.id, deadline)}
                         onDelete={() => handleDeleteNote(note)}
                     />
                 ))}
