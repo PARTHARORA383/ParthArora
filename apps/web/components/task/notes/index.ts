@@ -6,6 +6,3 @@ export type { NotesHeaderProps } from "./notes-header"
 
 export { NotesBody } from "./notes-body"
 export type { NotesBodyProps } from "./notes-body"
-
-export { NotesText } from "./notes-text"
-export type { NotesTextProps, NotesTextHandle } from "./notes-text"
