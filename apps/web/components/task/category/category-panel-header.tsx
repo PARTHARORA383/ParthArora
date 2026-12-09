@@ -7,13 +7,13 @@ import {
     DropdownMenuContent,
     DropdownMenuItem,
     DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "ui/components/dropdown-menu"
 import {
     Tooltip,
     TooltipContent,
     TooltipProvider,
     TooltipTrigger,
-} from "@/components/ui/tooltip"
+} from "ui/components/tooltip"
 import { useCollapsiblePanel } from "../collapsible-panel"
 import { useUpdateCategory, useDeleteCategory } from "@/lib/axios/query/category"
 import { useBoardStore } from "@/lib/store/board-store"

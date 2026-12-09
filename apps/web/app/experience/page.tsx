@@ -11,7 +11,7 @@ import {
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
-} from "@/components/ui/accordion";
+} from "ui/components/accordion";
 import { IconTooltip } from "@/components/icon-tooltip";
 import { TechPill } from "@/components/tech-pill";
 import { NavigationBack } from "@/components/navigation-back-button";

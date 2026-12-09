@@ -98,14 +98,14 @@ import {
   type CodeOptionsMultipleThemes,
   codeToHtml,
 } from "shiki";
-import { Button } from "@/components/ui/button";
+import { Button } from "ui/components/button";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
+} from "ui/components/select";
 import { cn } from "@/lib/utils";
 
 export type { BundledLanguage } from "shiki";

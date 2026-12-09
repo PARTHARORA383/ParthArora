@@ -7,8 +7,8 @@ import {
     TooltipContent,
     TooltipProvider,
     TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { Button } from "@/components/ui/button"
+} from "ui/components/tooltip"
+import { Button } from "ui/components/button"
 
 type IconProps = Omit<React.ComponentProps<typeof Button>, "children"> & {
     icon: LucideIcon

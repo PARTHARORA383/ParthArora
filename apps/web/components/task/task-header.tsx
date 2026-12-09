@@ -1,7 +1,7 @@
 "use client"
 
 import { Plus } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Button } from "ui/components/button"
 import { useCreateCategory } from "@/lib/axios/query/category"
 import { useBoardStore } from "@/lib/store/board-store"
 
