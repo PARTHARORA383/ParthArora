@@ -24,7 +24,6 @@ export function NotesHeader({ title, onTitleChange, onDelete, dragHandleProps, c
             <NotesText
                 value={title}
                 onChange={onTitleChange}
-                markdown={false}
                 placeholder="Untitled"
                 aria-label="Note title"
                 className="min-w-0 flex-1 truncate text-sm font-medium text-neutral-900"

@@ -4,7 +4,6 @@ import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, us
 import type { ChangeEvent, FocusEvent, KeyboardEvent } from "react"
 import { cn } from "@/lib/utils"
 import { useNotesDebounce } from "./use-notes-debounce"
-import { NotesMarkdown } from "./notes-markdown"
 
 export type NotesTextHandle = {
     /** Enters edit mode and focuses the field — e.g. to jump to a sibling row. */
@@ -24,8 +23,6 @@ export type NotesTextProps = {
     className?: string
     /** Skip committing empty strings and fall back to the last value instead. */
     allowEmpty?: boolean
-    /** Set false to edit/display plain text with no markdown parsing. */
-    markdown?: boolean
     /**
      * Fired when Enter is pressed (which commits and blurs first, instead of
      * inserting a newline even in multiline mode). A host uses this to, say,
@@ -46,7 +43,6 @@ export const NotesText = forwardRef<NotesTextHandle, NotesTextProps>(function No
         placeholder,
         className,
         allowEmpty = false,
-        markdown = true,
         onEnter,
         onBack,
         ...rest
@@ -187,7 +183,7 @@ export const NotesText = forwardRef<NotesTextHandle, NotesTextProps>(function No
                 )}
                 aria-label={rest["aria-label"]}
             >
-                {isEmpty ? placeholder ?? "" : markdown ? <NotesMarkdown value={value} /> : value}
+                {isEmpty ? placeholder ?? "" : value}
             </div>
         )
     }
