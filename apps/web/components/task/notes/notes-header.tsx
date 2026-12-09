@@ -87,6 +87,13 @@ export function NotesHeader({
 
     const titleClassName = "min-w-0 flex-1 truncate text-sm font-medium text-neutral-900"
 
+    const selectedDate = deadline ? new Date(deadline) : undefined
+    const formattedDeadline = selectedDate?.toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+    })
+
     return (
         // Hover is driven by the ancestor Notes card's `group/notes`, so the
         // actions show when hovering anywhere on the note, not just here.
@@ -131,17 +138,23 @@ export function NotesHeader({
                                 type="button"
                                 aria-label={deadline ? "Change deadline" : "Set deadline"}
                                 className={cn(
-                                    "flex size-7 items-center justify-center rounded-md hover:bg-[#E8DA8A] hover:text-neutral-800",
+                                    "flex h-7 items-center gap-1 rounded-md px-1.5 hover:bg-[#E8DA8A] hover:text-neutral-800",
                                     deadline ? "text-neutral-700" : "text-neutral-500",
                                 )}
                             >
-                                <CalendarIcon className="size-4" />
+                                <CalendarIcon className="size-4 shrink-0" />
+                                {formattedDeadline && (
+                                    <span className="text-xs whitespace-nowrap">Due: {formattedDeadline}</span>
+                                )}
                             </button>
                         </PopoverTrigger>
                         <PopoverContent align="end" className="w-auto p-0">
+                            <div className="border-b px-3 py-2 text-sm font-medium text-neutral-800">
+                                {formattedDeadline ? `Date selected: ${formattedDeadline}` : "No date selected"}
+                            </div>
                             <Calendar
                                 mode="single"
-                                selected={deadline ? new Date(deadline) : undefined}
+                                selected={selectedDate}
                                 onSelect={(date) => onDeadlineChange(date ? date.toISOString() : null)}
                             />
                         </PopoverContent>
