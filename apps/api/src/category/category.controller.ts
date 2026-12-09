@@ -9,7 +9,7 @@ const CategoryController = {
 
     getCategories: async (c: Context<AppEnv>) => {
         try {
-            const categories = await CategoryService.getCategories()
+            const categories = await CategoryService.getCategories(c.get('db'))
             return ApiResponse.success(c, categories, 'Categories fetched successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()
@@ -18,7 +18,7 @@ const CategoryController = {
     ,
     createCategory: async (c: Context<AppEnv>) => {
         try {
-            const category = await CategoryService.createCategory(c.get('validatedBody') as categoryInput)
+            const category = await CategoryService.createCategory(c.get('db'), c.get('validatedBody') as categoryInput)
             return ApiResponse.created(c, category, 'Category created successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()
@@ -28,7 +28,7 @@ const CategoryController = {
     updateCategory: async (c: Context<AppEnv>) => {
         try {
             const id = c.req.param('id') as string
-            const category = await CategoryService.updateCategory(id, c.get('validatedBody') as updateCategoryInput)
+            const category = await CategoryService.updateCategory(c.get('db'), id, c.get('validatedBody') as updateCategoryInput)
             return ApiResponse.success(c, category, 'Category updated successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()
@@ -38,7 +38,7 @@ const CategoryController = {
     deleteCategory: async (c: Context<AppEnv>) => {
         try {
             const id = c.req.param('id') as string
-            const category = await CategoryService.deleteCategory(id)
+            const category = await CategoryService.deleteCategory(c.get('db'), id)
             return ApiResponse.success(c, category, 'Category deleted successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()

@@ -1,16 +1,16 @@
 import ApiError from "../common/utils/error.js"
-import { db } from "../db/index.js"
 import { categoriesTable } from "../db/schema.js"
 import { type categoryInput, type updateCategoryInput } from "./category.types.js"
 import { eq } from "drizzle-orm"
+import type { Db } from "../db/index.js"
 
 const CategoryService = {
 
-    getCategories: async () => {
+    getCategories: async (db: Db) => {
         return db.select().from(categoriesTable)
     }
     ,
-    createCategory: async (input: categoryInput) => {
+    createCategory: async (db: Db, input: categoryInput) => {
         const { title, position } = input
 
         const [newCategory] = await db.insert(categoriesTable).values({
@@ -25,7 +25,7 @@ const CategoryService = {
         return newCategory
     }
     ,
-    updateCategory: async (id: string, input: updateCategoryInput) => {
+    updateCategory: async (db: Db, id: string, input: updateCategoryInput) => {
         const [existing] = await db.select().from(categoriesTable).where(eq(categoriesTable.id, id))
 
         if (!existing) {
@@ -44,7 +44,7 @@ const CategoryService = {
         return updatedCategory
     }
     ,
-    deleteCategory: async (id: string) => {
+    deleteCategory: async (db: Db, id: string) => {
         const [existing] = await db.select().from(categoriesTable).where(eq(categoriesTable.id, id))
 
         if (!existing) {

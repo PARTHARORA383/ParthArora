@@ -10,7 +10,7 @@ const NotesController = {
     getNotesByCategory: async (c: Context<AppEnv>) => {
         try {
             const categoryId = c.req.param('categoryId') as string
-            const notes = await NotesService.getNotesByCategory(categoryId)
+            const notes = await NotesService.getNotesByCategory(c.get('db'), categoryId)
             return ApiResponse.success(c, notes, 'Notes fetched successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()
@@ -19,7 +19,7 @@ const NotesController = {
     ,
     createNote: async (c: Context<AppEnv>) => {
         try {
-            const note = await NotesService.createNote(c.get('validatedBody') as createNoteInput)
+            const note = await NotesService.createNote(c.get('db'), c.get('validatedBody') as createNoteInput)
             return ApiResponse.created(c, note, 'Note created successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()
@@ -29,7 +29,7 @@ const NotesController = {
     updateNote: async (c: Context<AppEnv>) => {
         try {
             const id = c.req.param('id') as string
-            const note = await NotesService.updateNote(id, c.get('validatedBody') as updateNoteInput)
+            const note = await NotesService.updateNote(c.get('db'), id, c.get('validatedBody') as updateNoteInput)
             return ApiResponse.success(c, note, 'Note updated successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()
@@ -39,7 +39,7 @@ const NotesController = {
     deleteNote: async (c: Context<AppEnv>) => {
         try {
             const id = c.req.param('id') as string
-            const note = await NotesService.deleteNote(id)
+            const note = await NotesService.deleteNote(c.get('db'), id)
             return ApiResponse.success(c, note, 'Note deleted successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()
@@ -49,7 +49,7 @@ const NotesController = {
     reorderNote: async (c: Context<AppEnv>) => {
         try {
             const id = c.req.param('id') as string
-            const note = await NotesService.reorderNote(id, c.get('validatedBody') as reorderNoteInput)
+            const note = await NotesService.reorderNote(c.get('db'), id, c.get('validatedBody') as reorderNoteInput)
             return ApiResponse.success(c, note, 'Note reordered successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()

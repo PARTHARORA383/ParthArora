@@ -3,8 +3,15 @@
   "name": "parth-arora-api",
   "main": "src/worker.ts",
   "compatibility_date": "2024-11-01",
-  // drizzle/postgres currently connect over raw TCP, which Workers can only
-  // reach through a Hyperdrive binding (not wired up yet) — until then,
-  // `wrangler dev`/`deploy` will boot but every DB-backed route will fail.
-  "compatibility_flags": ["nodejs_compat"]
+  "compatibility_flags": ["nodejs_compat"],
+
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      // Replace with the real Hyperdrive id before deploying (`wrangler hyperdrive create`).
+      "id": "YOUR_HYPERDRIVE_ID",
+      // Only used by `wrangler dev` to emulate Hyperdrive locally — matches docker-compose.yml's local Postgres.
+      "localConnectionString": "postgres://postgres:postgres@localhost:5433/app"
+    }
+  ]
 }
