@@ -1,21 +1,11 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { ExpandableLayout } from "@/components/expandable-navbar";
-import { cn } from "@/lib/utils";
 
 export function PageShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
-  const isFullWidth = pathname?.startsWith("/task-board") ?? false;
-
   return (
     <div className="min-h-screen flex justify-center">
-      <main
-        className={cn(
-          "w-full",
-          isFullWidth ? "max-w-none" : "max-w-[45rem] px-6 py-16",
-        )}
-      >
+      <main className="w-full max-w-[45rem] px-6 py-16">
         <div>{children}</div>
         <ExpandableLayout className="fixed top-5 left-1/2 -translate-x-1/2 border-0 z-50 bg-foreground dark:bg-muted3" />
       </main>

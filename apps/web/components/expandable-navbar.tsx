@@ -85,6 +85,13 @@ export function ExpandableLayout({
     router.push(href);
   };
 
+  // Tasks lives in its own app/origin now, so it's a real navigation
+  // (same tab, full page load) rather than a client-side route push.
+  const goToExternal = (href: string) => {
+    setIsOpen(false);
+    window.location.href = href;
+  };
+
   const sections: Section[] = useMemo(
     () => [
       {
@@ -105,7 +112,8 @@ export function ExpandableLayout({
           {
             name: "Tasks",
             icon: ListTodo,
-            onSelect: () => goTo("/task-board"),
+            onSelect: () =>
+              goToExternal(process.env.NEXT_PUBLIC_TASKS_URL ?? "https://task.partharora.in"),
           },
         ],
       },

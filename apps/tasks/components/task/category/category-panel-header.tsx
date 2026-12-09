@@ -1,7 +1,7 @@
 "use client"
 
 import { Ellipsis, PanelLeftClose, PanelLeftOpen, Plus, Trash2 } from "lucide-react"
-import { EditableText } from "@/components/common/editable-text"
+import { EditableText } from "@/components/editable-text"
 import {
     DropdownMenu,
     DropdownMenuContent,

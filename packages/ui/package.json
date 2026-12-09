@@ -6,7 +6,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./editor": "./src/editor/index.tsx",
-    "./components/*": "./src/components/*.tsx"
+    "./components/*": "./src/components/*.tsx",
+    "./theme.css": "./src/theme.css",
+    "./theme-provider": "./src/theme-provider.tsx"
   },
   "scripts": {
     "lint": "eslint ."
@@ -30,6 +32,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "lucide-react": "^0.576.0",
+    "next-themes": "^0.4.6",
     "radix-ui": "^1.4.3",
     "react-day-picker": "^10.0.2",
     "react-resizable-panels": "^4.15.0",

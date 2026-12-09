@@ -9,13 +9,8 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@dnd-kit/core": "^6.3.1",
-    "@dnd-kit/sortable": "^10.0.0",
-    "@dnd-kit/utilities": "^3.2.2",
     "@radix-ui/react-use-controllable-state": "^1.2.2",
     "@shikijs/transformers": "^4.0.1",
-    "@tanstack/react-query": "^5.105.0",
-    "axios": "^1.20.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.576.0",
     "motion": "^12.35.0",
@@ -24,11 +19,9 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-icons": "5.5.0",
-    "react-resizable-panels": "^4.15.0",
     "shiki": "^4.0.1",
     "tailwind-merge": "^3.5.0",
-    "ui": "*",
-    "zustand": "^5.0.16"
+    "ui": "*"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

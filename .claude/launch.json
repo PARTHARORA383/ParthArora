@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev", "--workspace=web"],
       "port": 3000
+    },
+    {
+      "name": "tasks",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--workspace=tasks"],
+      "port": 3001
     }
   ]
 }
