@@ -13,18 +13,30 @@ const NotesService = {
     // All notes under one category, in position order. Scoped to a single
     // category, rather than every category at once, so this can take
     // pagination later without changing shape.
-    getNotesByCategory: async (db: Db, categoryId: string) => {
+    getNotesByCategory: async (
+        db: Db,
+        categoryId: string,
+        { limit, offset }: { limit?: number; offset?: number } = {},
+    ) => {
         const [category] = await db.select().from(categoriesTable).where(eq(categoriesTable.id, categoryId))
 
         if (!category) {
             throw ApiError.notFound("Category not found")
         }
 
-        return db
+        const query = db
             .select()
             .from(notesTable)
             .where(eq(notesTable.categoryId, categoryId))
             .orderBy(asc(notesTable.position))
+
+        // No `limit` sent: unpaginated, same shape as before this param
+        // existed. `offset` only makes sense paired with a `limit`, so it's
+        // ignored without one rather than silently skipping that many rows
+        // of an otherwise-full response.
+        if (limit === undefined) return query
+
+        return query.limit(limit).offset(offset ?? 0)
     }
     ,
     createNote: async (db: Db, input: createNoteInput) => {
