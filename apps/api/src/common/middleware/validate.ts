@@ -17,4 +17,19 @@ function validateBody(schema: ZodSchema) {
     }
 }
 
+function validateQuery(schema: ZodSchema) {
+    return async (c: Context, next: Next) => {
+        try {
+            c.set("validatedQuery", schema.parse(c.req.query()));
+            await next();
+        } catch (err) {
+            if (err instanceof ZodError) {
+                return ApiError.badRequest('Validation failed').send(c);
+            }
+            throw err;
+        }
+    }
+}
+
 export default validateBody;
+export { validateQuery };

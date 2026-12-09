@@ -23,18 +23,29 @@ const reorderNoteSchema = z.object({
     nextPosition: z.number().optional(),
 })
 
+// Query string values always arrive as strings — coerce before checking
+// they're non-negative integers, so a bad value (negative, decimal,
+// non-numeric) is rejected at the route, before the controller ever runs.
+const getNotesQuerySchema = z.object({
+    limit: z.coerce.number().int().nonnegative().optional(),
+    offset: z.coerce.number().int().nonnegative().optional(),
+})
+
 type createNoteInput = z.infer<typeof createNoteSchema>
 type updateNoteInput = z.infer<typeof updateNoteSchema>
 type reorderNoteInput = z.infer<typeof reorderNoteSchema>
+type getNotesQueryInput = z.infer<typeof getNotesQuerySchema>
 
 export {
     createNoteSchema,
     updateNoteSchema,
     reorderNoteSchema,
+    getNotesQuerySchema,
 }
 
 export type {
     createNoteInput,
     updateNoteInput,
     reorderNoteInput,
+    getNotesQueryInput,
 }

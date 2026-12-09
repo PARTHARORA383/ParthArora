@@ -3,26 +3,14 @@ import type { AppEnv } from "../common/types/app.js"
 import ApiResponse from "../common/utils/response.js"
 import ApiError from "../common/utils/error.js"
 import NotesService from "./notes.service.js"
-import type { createNoteInput, updateNoteInput, reorderNoteInput } from "./notes.types.js"
-
-// `undefined` (param omitted) is left alone; anything else must be a
-// non-negative integer, or the request is malformed.
-function parsePositiveInt(value: string | undefined) {
-    if (value === undefined) return undefined
-    const parsed = Number(value)
-    if (!Number.isInteger(parsed) || parsed < 0) {
-        throw ApiError.badRequest("limit/offset must be non-negative integers")
-    }
-    return parsed
-}
+import type { createNoteInput, updateNoteInput, reorderNoteInput, getNotesQueryInput } from "./notes.types.js"
 
 const NotesController = {
 
     getNotesByCategory: async (c: Context<AppEnv>) => {
         try {
             const categoryId = c.req.param('categoryId') as string
-            const limit = parsePositiveInt(c.req.query('limit'))
-            const offset = parsePositiveInt(c.req.query('offset'))
+            const { limit, offset } = c.get('validatedQuery') as getNotesQueryInput
             const notes = await NotesService.getNotesByCategory(c.get('db'), categoryId, { limit, offset })
             return ApiResponse.success(c, notes, 'Notes fetched successfully')
         } catch (err) {

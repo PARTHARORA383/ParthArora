@@ -9,6 +9,7 @@ export type AppEnv = {
     Bindings: Bindings;
     Variables: {
         validatedBody: unknown;
+        validatedQuery: unknown;
         db: Db;
     };
 };
