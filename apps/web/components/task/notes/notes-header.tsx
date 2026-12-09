@@ -87,8 +87,23 @@ export function NotesHeader({
 
     const titleClassName = "min-w-0 flex-1 truncate text-sm font-medium text-neutral-900"
 
+    // Yesterday and earlier are disabled — today itself stays pickable, so
+    // this must be midnight today, not the current moment.
+    const startOfToday = new Date()
+    startOfToday.setHours(0, 0, 0, 0)
+
     const selectedDate = deadline ? new Date(deadline) : undefined
     const formattedDeadline = selectedDate?.toLocaleDateString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+    })
+
+    // Calendar/popover show today as the default pick when nothing's been
+    // set yet, but the "Due: ..." badge only ever reflects a real, committed
+    // deadline — so this stays separate from `formattedDeadline` above.
+    const calendarDate = selectedDate ?? startOfToday
+    const formattedCalendarDate = calendarDate.toLocaleDateString(undefined, {
         month: "short",
         day: "numeric",
         year: "numeric",
@@ -150,12 +165,14 @@ export function NotesHeader({
                         </PopoverTrigger>
                         <PopoverContent align="end" className="w-auto p-0">
                             <div className="border-b px-3 py-2 text-sm font-medium text-neutral-800">
-                                {formattedDeadline ? `Date selected: ${formattedDeadline}` : "No date selected"}
+                                Date selected: {formattedCalendarDate}
                             </div>
                             <Calendar
                                 mode="single"
-                                selected={selectedDate}
-                                onSelect={(date) => onDeadlineChange(date ? date.toISOString() : null)}
+                                required
+                                selected={calendarDate}
+                                onSelect={(date) => onDeadlineChange(date.toISOString())}
+                                disabled={{ before: startOfToday }}
                             />
                         </PopoverContent>
                     </Popover>
