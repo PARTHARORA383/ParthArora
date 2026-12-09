@@ -1,20 +1,27 @@
 "use client"
 
+import { Editor } from "ui/editor"
 import { cn } from "@/lib/utils"
-import { NotesTaskList } from "./notes-task-list"
-import type { NotesTask, NotesTaskListProps } from "./notes-task-list"
 
-export type { NotesTask }
-
-export type NotesBodyProps = NotesTaskListProps & {
+export type NotesBodyProps = {
+    content?: string
+    onChange?: (content: string) => void
+    placeholder?: string
     className?: string
 }
 
-/** Grows with its tasks — no fixed/aspect height, no internal scroll. */
-export function NotesBody({ className, ...taskListProps }: NotesBodyProps) {
+/** Grows with its content — no fixed/aspect height, no internal scroll. */
+export function NotesBody({ content, onChange, placeholder = "Add a task", className }: NotesBodyProps) {
     return (
         <div className={cn("flex flex-col", className)}>
-            <NotesTaskList {...taskListProps} />
+            <Editor
+                content={content}
+                onChange={onChange}
+                config={{
+                    placeholder,
+                    features: { headings: false, tables: false, dragHandle: false },
+                }}
+            />
         </div>
     )
 }

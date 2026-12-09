@@ -16,7 +16,7 @@ export function useAddNote(category: Category) {
             title: "New Note",
             position: maxPosition + 1,
         })
-        addNoteToStore({ ...note, tasks: [] })
+        addNoteToStore(note)
     }
 
     return { addNote, isCreating }

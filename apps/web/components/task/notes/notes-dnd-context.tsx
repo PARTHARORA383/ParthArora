@@ -17,7 +17,7 @@ import {
 import { useBoardStore } from "@/lib/store/board-store"
 import { useUpdateNote, useReorderNote } from "@/lib/axios/query/notes"
 import { Notes } from "./notes"
-import type { NoteWithTasks } from "@/lib/axios/types/notes"
+import type { Note } from "@/lib/axios/types/notes"
 
 // The whole board, which a dragged note is kept inside (it can move between
 // categories, but never render outside the board itself).
@@ -28,7 +28,7 @@ export const categoryDroppableId = (categoryId: string) => `${CATEGORY_DROPPABLE
 const categoryIdFromDroppable = (id: string) =>
     id.startsWith(CATEGORY_DROPPABLE_PREFIX) ? id.slice(CATEGORY_DROPPABLE_PREFIX.length) : null
 
-function findNote(notesByCategoryId: Record<string, NoteWithTasks[]>, noteId: string) {
+function findNote(notesByCategoryId: Record<string, Note[]>, noteId: string) {
     for (const categoryId in notesByCategoryId) {
         const note = notesByCategoryId[categoryId]?.find((candidate) => candidate.id === noteId)
         if (note) return { note, categoryId }
@@ -54,7 +54,7 @@ const restrictToBoard: Modifier = ({ transform, draggingNodeRect }) => {
 }
 
 export function NotesDndProvider({ children }: { children: ReactNode }) {
-    const [activeNote, setActiveNote] = useState<NoteWithTasks | null>(null)
+    const [activeNote, setActiveNote] = useState<Note | null>(null)
     const moveNote = useBoardStore((state) => state.moveNote)
     const updateNoteInStore = useBoardStore((state) => state.updateNote)
     const { mutateAsync: updateNote } = useUpdateNote()
@@ -185,7 +185,7 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
             <DragOverlay dropAnimation={null}>
                 {activeNote && (
                     <div className="rotate-2 scale-[1.03] cursor-grabbing shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)]">
-                        <Notes id={activeNote.id} title={activeNote.title} tasks={activeNote.tasks} />
+                        <Notes id={activeNote.id} title={activeNote.title} content={activeNote.content ?? ""} />
                     </div>
                 )}
             </DragOverlay>
