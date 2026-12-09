@@ -5,8 +5,6 @@ import type { ChangeEvent, FocusEvent, KeyboardEvent } from "react"
 import { cn } from "@/lib/utils"
 import { useNotesDebounce } from "./use-notes-debounce"
 import { NotesMarkdown } from "./notes-markdown"
-import { NotesFormattingToolbar } from "./notes-formatting-toolbar"
-import { getCaretCoordinates } from "./get-caret-coordinates"
 
 export type NotesTextHandle = {
     /** Enters edit mode and focuses the field — e.g. to jump to a sibling row. */
@@ -36,12 +34,6 @@ export type NotesTextProps = {
     onEnter?: () => void
     /** Fired when Backspace is pressed while the field is already empty. */
     onBack?: () => void
-    /**
-     * Shows a small floating Bold/Italic/Code toolbar over the current text
-     * selection while editing — not every formatting option markdown (or
-     * this app's renderer) supports, just these three for now.
-     */
-    formattingToolbar?: boolean
     "aria-label"?: string
 }
 
@@ -57,14 +49,12 @@ export const NotesText = forwardRef<NotesTextHandle, NotesTextProps>(function No
         markdown = true,
         onEnter,
         onBack,
-        formattingToolbar = false,
         ...rest
     },
     ref,
 ) {
     const [draft, setDraft] = useState(value)
     const [isEditing, setIsEditing] = useState(false)
-    const [toolbarPos, setToolbarPos] = useState<{ top: number; left: number } | null>(null)
     const elRef = useRef<HTMLTextAreaElement | null>(null)
 
     const { debounced, flush, cancel } = useNotesDebounce(onChange, debounceMs)
@@ -144,7 +134,6 @@ export const NotesText = forwardRef<NotesTextHandle, NotesTextProps>(function No
     }
 
     const stopEditing = (event: FocusEvent<HTMLTextAreaElement>) => {
-        setToolbarPos(null)
         commitAndBlur(event.currentTarget)
     }
 
@@ -152,42 +141,6 @@ export const NotesText = forwardRef<NotesTextHandle, NotesTextProps>(function No
         const next = event.target.value
         setDraft(next)
         scheduleCommit(next)
-    }
-
-    // Fires on every selection change, mouse or keyboard — shows the
-    // formatting toolbar, anchored just above wherever the selection starts,
-    // while there's an actual (non-collapsed) range selected.
-    const updateToolbarPosition = () => {
-        if (!formattingToolbar) return
-        const el = elRef.current
-        if (!el || el.selectionStart === el.selectionEnd) {
-            setToolbarPos(null)
-            return
-        }
-        const rect = el.getBoundingClientRect()
-        const caret = getCaretCoordinates(el, el.selectionStart)
-        setToolbarPos({ top: rect.top + caret.top, left: rect.left + caret.left })
-    }
-
-    // Wraps the selected text in markdown syntax (toggling it isn't
-    // supported — this always adds markers, even onto already-formatted
-    // text). Collapses the cursor to just after the result and dismisses the
-    // toolbar immediately after, rather than leaving the markers-and-all
-    // result selected: that would make it one more click away from wrapping
-    // its own markers again (and again), producing garbled, nested markdown.
-    // Formatting the same text twice now takes a deliberate new selection.
-    const applyFormat = (marker: string) => {
-        const el = elRef.current
-        if (!el || el.selectionStart === el.selectionEnd) return
-        const { selectionStart, selectionEnd } = el
-        const selected = draft.slice(selectionStart, selectionEnd)
-        const replacement = `${marker}${selected}${marker}`
-        el.setRangeText(replacement, selectionStart, selectionEnd, "end")
-
-        const next = el.value
-        setDraft(next)
-        scheduleCommit(next)
-        setToolbarPos(null)
     }
 
     const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -240,35 +193,23 @@ export const NotesText = forwardRef<NotesTextHandle, NotesTextProps>(function No
     }
 
     return (
-        <>
-            <textarea
-                ref={elRef}
-                autoFocus
-                rows={1}
-                value={draft}
-                placeholder={placeholder}
-                onChange={handleChange}
-                onBlur={stopEditing}
-                onKeyDown={handleKeyDown}
-                onSelect={updateToolbarPosition}
-                className={cn(
-                    "min-w-0 resize-none border-none bg-transparent p-0 outline-none placeholder:text-neutral-400",
-                    !multiline && "overflow-hidden whitespace-nowrap",
-                    multiline && "overflow-hidden whitespace-pre-wrap break-words",
-                    className,
-                )}
-                aria-label={rest["aria-label"]}
-            />
-
-            {toolbarPos && (
-                <NotesFormattingToolbar
-                    style={{ top: toolbarPos.top - 40, left: toolbarPos.left }}
-                    onBold={() => applyFormat("**")}
-                    onItalic={() => applyFormat("_")}
-                    onCode={() => applyFormat("`")}
-                />
+        <textarea
+            ref={elRef}
+            autoFocus
+            rows={1}
+            value={draft}
+            placeholder={placeholder}
+            onChange={handleChange}
+            onBlur={stopEditing}
+            onKeyDown={handleKeyDown}
+            className={cn(
+                "min-w-0 resize-none border-none bg-transparent p-0 outline-none placeholder:text-neutral-400",
+                !multiline && "overflow-hidden whitespace-nowrap",
+                multiline && "overflow-hidden whitespace-pre-wrap break-words",
+                className,
             )}
-        </>
+            aria-label={rest["aria-label"]}
+        />
     )
 })
 
