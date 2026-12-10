@@ -8,8 +8,7 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
-      // Replace with the real Hyperdrive id before deploying (`wrangler hyperdrive create`).
-      "id": "YOUR_HYPERDRIVE_ID",
+      "id": "a5d7efdd8e2043a7b958af75dbd7f312",
       // Only used by `wrangler dev` to emulate Hyperdrive locally — matches docker-compose.yml's local Postgres.
       "localConnectionString": "postgres://postgres:postgres@localhost:5433/app"
     }
