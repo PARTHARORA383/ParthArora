@@ -85,7 +85,7 @@ export function NotesHeader({
         }
     }
 
-    const titleClassName = "min-w-0 flex-1 truncate text-sm font-medium text-neutral-900"
+    const titleClassName = "min-w-0 flex-1 truncate text-sm font-semibold text-foreground"
 
     // Yesterday and earlier are disabled — today itself stays pickable, so
     // this must be midnight today, not the current moment.
@@ -124,7 +124,7 @@ export function NotesHeader({
                     onKeyDown={handleKeyDown}
                     className={cn(
                         titleClassName,
-                        "resize-none overflow-hidden whitespace-nowrap border-none bg-transparent p-0 outline-none placeholder:text-neutral-400",
+                        "resize-none overflow-hidden whitespace-nowrap border-none bg-transparent p-0 outline-none placeholder:text-muted-foreground",
                     )}
                     aria-label="Note title"
                 />
@@ -137,7 +137,7 @@ export function NotesHeader({
                     className={cn(
                         titleClassName,
                         "cursor-text whitespace-pre-wrap break-words outline-none",
-                        !title.trim() && "text-neutral-400 select-none",
+                        !title.trim() && "text-muted-foreground select-none",
                     )}
                     aria-label="Note title"
                 >
@@ -153,8 +153,8 @@ export function NotesHeader({
                                 type="button"
                                 aria-label={deadline ? "Change deadline" : "Set deadline"}
                                 className={cn(
-                                    "flex h-7 items-center gap-1 rounded-md px-1.5 hover:bg-[#E8DA8A] hover:text-neutral-800",
-                                    deadline ? "text-neutral-700" : "text-neutral-500",
+                                    "flex h-7 items-center gap-1 rounded-md px-1.5 hover:bg-accent hover:text-accent-foreground",
+                                    deadline ? "text-foreground" : "text-muted-foreground",
                                 )}
                             >
                                 <CalendarIcon className="size-4 shrink-0" />
@@ -164,7 +164,7 @@ export function NotesHeader({
                             </button>
                         </PopoverTrigger>
                         <PopoverContent align="end" className="w-auto p-0">
-                            <div className="border-b px-3 py-2 text-sm font-medium text-neutral-800">
+                            <div className="border-b px-3 py-2 text-sm font-medium text-foreground">
                                 Date selected: {formattedCalendarDate}
                             </div>
                             <Calendar
@@ -185,9 +185,7 @@ export function NotesHeader({
                                 type="button"
                                 onClick={onDelete}
                                 aria-label="Delete note"
-                                // Solid hover fill (not a translucent black overlay),
-                                // tuned to sit on the note's own light yellow background.
-                                className="flex size-7 items-center justify-center rounded-md text-neutral-500 hover:bg-[#E8DA8A] hover:text-neutral-800"
+                                className="flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-accent-foreground"
                             >
                                 <Trash2 className="size-4" />
                             </button>

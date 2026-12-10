@@ -1,6 +1,6 @@
 "use client"
 
-import { Ellipsis, PanelLeftClose, PanelLeftOpen, Plus, Trash2 } from "lucide-react"
+import { Ellipsis, Plus, Trash2 } from "lucide-react"
 import { EditableText } from "@/components/editable-text"
 import {
     DropdownMenu,
@@ -14,7 +14,6 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "ui/components/tooltip"
-import { useCollapsiblePanel } from "../collapsible-panel"
 import { useUpdateCategory, useDeleteCategory } from "@/lib/axios/query/category"
 import { useBoardStore } from "@/lib/store/board-store"
 import { useAddNote } from "@/hooks/use-add-note"
@@ -23,7 +22,6 @@ import type { Category } from "@/lib/axios/types/category"
 export function CategoryPanelHeader({ category }: { category: Category }) {
     const updateCategoryInStore = useBoardStore((state) => state.updateCategory)
     const removeCategory = useBoardStore((state) => state.removeCategory)
-    const { isCollapsed, expand, collapse } = useCollapsiblePanel()
     const { addNote, isCreating: isCreatingNote } = useAddNote(category)
     const { mutateAsync: updateCategory } = useUpdateCategory()
     const { mutateAsync: deleteCategory } = useDeleteCategory()
@@ -51,16 +49,13 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
     }
 
     return (
-        // shrink-0 keeps this pinned at its own height while the body below
-        // scrolls. The panel's own collapse chevron only renders while
-        // collapsed (this header isn't visible then), so there's no need to
-        // reserve space for it here.
-        <div className="group/header flex shrink-0 items-center justify-between gap-2 border-y bg-muted px-4 py-1.5">
+        // shrink-0 keeps this pinned at its own height while the body below scrolls.
+        <div className="group/header flex shrink-0 items-center justify-between gap-2 px-4 py-1.5">
             <EditableText
                 value={category.title}
                 onChange={handleTitleChange}
                 variant="plain"
-                className="flex-1 truncate whitespace-nowrap text-sm font-medium text-muted-foreground"
+                className="flex-1 truncate whitespace-nowrap text-base font-medium text-foreground"
                 aria-label="Category title"
             />
 
@@ -97,10 +92,6 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
                             <TooltipContent>More</TooltipContent>
                         </Tooltip>
                         <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={() => (isCollapsed ? expand() : collapse())}>
-                                {isCollapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
-                                {isCollapsed ? "Open" : "Collapse"}
-                            </DropdownMenuItem>
                             <DropdownMenuItem variant="destructive" onSelect={handleDelete}>
                                 <Trash2 />
                                 Delete
