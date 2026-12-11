@@ -185,7 +185,7 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
             <DragOverlay dropAnimation={null}>
                 {activeNote && (
                     <div className="rotate-2 scale-[1.03] cursor-grabbing shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)]">
-                        <Notes id={activeNote.id} title={activeNote.title} content={activeNote.content ?? ""} />
+                        <Notes id={activeNote.id} title={activeNote.title} content={activeNote.content} />
                     </div>
                 )}
             </DragOverlay>

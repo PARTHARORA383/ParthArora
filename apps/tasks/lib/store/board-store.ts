@@ -7,6 +7,10 @@ type BoardState = {
     // Notes are fetched per category (GET /notes/:categoryId), so they're
     // kept grouped by categoryId rather than one flat list.
     notesByCategoryId: Record<string, Note[]>
+    // The note the sheet is open for, if any. A "new" note is created via
+    // the API first (so it has a real id) and then opened here like any
+    // other — the sheet itself only ever edits/updates, never creates.
+    noteEditor: Note | null
 
     setCategories: (categories: Category[]) => void
     addCategory: (category: Category) => void
@@ -22,11 +26,15 @@ type BoardState = {
     // may be the same array it's already in). The array's order IS the
     // display order; only a drop computes real `position` values from it.
     moveNote: (fromCategoryId: string, toCategoryId: string, noteId: string, toIndex: number) => void
+
+    openNoteEditor: (note: Note) => void
+    closeNoteEditor: () => void
 }
 
 export const useBoardStore = create<BoardState>((set) => ({
     categories: [],
     notesByCategoryId: {},
+    noteEditor: null,
 
     setCategories: (categories) => set({ categories }),
 
@@ -108,4 +116,7 @@ export const useBoardStore = create<BoardState>((set) => ({
                 },
             }
         }),
+
+    openNoteEditor: (note) => set({ noteEditor: note }),
+    closeNoteEditor: () => set({ noteEditor: null }),
 }))

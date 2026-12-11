@@ -15,16 +15,37 @@ import {
     TooltipTrigger,
 } from "ui/components/tooltip"
 import { useUpdateCategory, useDeleteCategory } from "@/lib/axios/query/category"
+import { useCreateNote } from "@/lib/axios/query/notes"
 import { useBoardStore } from "@/lib/store/board-store"
-import { useAddNote } from "@/hooks/use-add-note"
 import type { Category } from "@/lib/axios/types/category"
+
+// Stable reference: a fresh `?? []` fallback on every render makes the
+// zustand selector return a new value each time, which useSyncExternalStore
+// treats as a change forever (infinite re-render loop).
+const EMPTY_NOTES: never[] = []
 
 export function CategoryPanelHeader({ category }: { category: Category }) {
     const updateCategoryInStore = useBoardStore((state) => state.updateCategory)
     const removeCategory = useBoardStore((state) => state.removeCategory)
-    const { addNote, isCreating: isCreatingNote } = useAddNote(category)
+    const notes = useBoardStore((state) => state.notesByCategoryId[category.id] ?? EMPTY_NOTES)
+    const addNoteInStore = useBoardStore((state) => state.addNote)
+    const openNoteEditor = useBoardStore((state) => state.openNoteEditor)
     const { mutateAsync: updateCategory } = useUpdateCategory()
     const { mutateAsync: deleteCategory } = useDeleteCategory()
+    const { mutateAsync: createNote, isPending: isCreatingNote } = useCreateNote()
+
+    // Creates the note right away (so the sheet it opens only ever has to
+    // update, never create) and leaves the sheet open on it for editing.
+    const handleAddNote = async () => {
+        const maxPosition = notes.reduce((max, note) => Math.max(max, note.position), 0)
+        const note = await createNote({
+            categoryId: category.id,
+            title: "Untitled",
+            position: maxPosition + 1,
+        })
+        addNoteInStore(note)
+        openNoteEditor(note)
+    }
 
     const handleTitleChange = async (title: string) => {
         updateCategoryInStore(category.id, { title })
@@ -65,7 +86,7 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
                         <TooltipTrigger asChild>
                             <button
                                 type="button"
-                                onClick={addNote}
+                                onClick={handleAddNote}
                                 disabled={isCreatingNote}
                                 aria-label="Add note"
                                 className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted-foreground/10 hover:text-foreground disabled:opacity-50"

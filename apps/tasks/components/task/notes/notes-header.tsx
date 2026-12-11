@@ -1,19 +1,19 @@
 "use client"
 
-import { useEffect, useState } from "react"
-import type { ChangeEvent, FocusEvent, KeyboardEvent } from "react"
 import { CalendarIcon, GripVertical, Trash2 } from "lucide-react"
 import { Calendar } from "ui/components/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "ui/components/popover"
+import { Checkbox } from "ui/components/checkbox"
 import { cn } from "@/lib/utils"
-import { useNotesDebounce } from "./use-notes-debounce"
 
 export type NotesHeaderProps = {
     title: string
-    onTitleChange: (title: string) => void
     /** Omit to render the date button with no deadline affordance. */
     deadline?: string | null
     onDeadlineChange?: (deadline: string | null) => void
+    /** Omit to render with no checkbox. */
+    done?: boolean
+    onDoneChange?: (done: boolean) => void
     /** Omit to render the title with no delete affordance. */
     onDelete?: () => void
     /** Spread onto the grab handle button. Omit to render with no grab handle. */
@@ -23,69 +23,15 @@ export type NotesHeaderProps = {
 
 export function NotesHeader({
     title,
-    onTitleChange,
     deadline,
     onDeadlineChange,
+    done,
+    onDoneChange,
     onDelete,
     dragHandleProps,
     className,
 }: NotesHeaderProps) {
     const hasActions = Boolean(onDelete || dragHandleProps)
-
-    const [draft, setDraft] = useState(title)
-    const [isEditing, setIsEditing] = useState(false)
-
-    const { debounced, flush, cancel } = useNotesDebounce(onTitleChange, 600)
-
-    // Stay in sync with external updates, but never clobber active typing.
-    useEffect(() => {
-        if (!isEditing) setDraft(title)
-    }, [title, isEditing])
-
-    const scheduleCommit = (next: string) => {
-        const trimmed = next.trim()
-        if (!trimmed || trimmed === title) {
-            cancel()
-            return
-        }
-        debounced(trimmed)
-    }
-
-    const revert = () => {
-        cancel()
-        setDraft(title)
-    }
-
-    const startEditing = () => setIsEditing(true)
-
-    const commitAndBlur = (currentTarget: HTMLTextAreaElement) => {
-        setIsEditing(false)
-        const trimmed = draft.trim()
-        if (trimmed && trimmed !== title) flush(trimmed)
-        else revert()
-        currentTarget.blur()
-    }
-
-    const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
-        const next = event.target.value
-        setDraft(next)
-        scheduleCommit(next)
-    }
-
-    const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-        // Enter always commits — it never inserts a newline.
-        if (event.key === "Enter") {
-            event.preventDefault()
-            if (draft.trim()) commitAndBlur(event.currentTarget)
-            return
-        }
-        if (event.key === "Escape") {
-            revert()
-            event.currentTarget.blur()
-        }
-    }
-
-    const titleClassName = "min-w-0 flex-1 truncate text-sm font-semibold text-foreground"
 
     // Yesterday and earlier are disabled — today itself stays pickable, so
     // this must be midnight today, not the current moment.
@@ -112,40 +58,32 @@ export function NotesHeader({
     return (
         // Hover is driven by the ancestor Notes card's `group/notes`, so the
         // actions show when hovering anywhere on the note, not just here.
-        <div className={cn("flex items-start gap-1", className)}>
-            {isEditing ? (
-                <textarea
-                    autoFocus
-                    rows={1}
-                    value={draft}
-                    placeholder="Untitled"
-                    onChange={handleChange}
-                    onBlur={(event: FocusEvent<HTMLTextAreaElement>) => commitAndBlur(event.currentTarget)}
-                    onKeyDown={handleKeyDown}
-                    className={cn(
-                        titleClassName,
-                        "resize-none overflow-hidden whitespace-nowrap border-none bg-transparent p-0 outline-none placeholder:text-muted-foreground",
-                    )}
-                    aria-label="Note title"
+        <div className={cn("flex items-start gap-2", className)}>
+            {onDoneChange && (
+                <Checkbox
+                    checked={done}
+                    onCheckedChange={(checked) => onDoneChange(checked === true)}
+                    onClick={(event) => event.stopPropagation()}
+                    aria-label="Mark done"
+                    className="mt-0.5"
                 />
-            ) : (
-                <div
-                    role="textbox"
-                    tabIndex={0}
-                    onClick={startEditing}
-                    onFocus={startEditing}
-                    className={cn(
-                        titleClassName,
-                        "cursor-text whitespace-pre-wrap break-words outline-none",
-                        !title.trim() && "text-muted-foreground select-none",
-                    )}
-                    aria-label="Note title"
-                >
-                    {title.trim() ? title : "Untitled"}
-                </div>
             )}
 
-            <div className="flex shrink-0 items-center gap-1">
+            <div
+                className={cn(
+                    "min-w-0 flex-1 truncate text-sm font-semibold text-foreground",
+                    !title.trim() && "text-muted-foreground",
+                )}
+            >
+                {title.trim() ? title : "Untitled"}
+            </div>
+
+            {/* The card itself opens the editor sheet on click — these controls act
+                on the note directly, so clicks here must never bubble up to that. */}
+            <div
+                className="flex shrink-0 items-center gap-1"
+                onClick={(event) => event.stopPropagation()}
+            >
                 {onDeadlineChange && (
                     <Popover>
                         <PopoverTrigger asChild>

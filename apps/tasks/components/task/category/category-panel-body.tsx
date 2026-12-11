@@ -4,7 +4,6 @@ import { useEffect } from "react"
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { useBoardStore } from "@/lib/store/board-store"
 import { useNotes, useUpdateNote, useDeleteNote } from "@/lib/axios/query/notes"
-import { useNotesDebounce } from "../notes/use-notes-debounce"
 import { SortableNoteCard } from "../notes/sortable-note-card"
 import type { Category } from "@/lib/axios/types/category"
 import type { Note } from "@/lib/axios/types/notes"
@@ -23,37 +22,15 @@ export function CategoryPanelBody({ category }: { category: Category }) {
     const updateNoteInStore = useBoardStore((state) => state.updateNote)
     const removeNoteInStore = useBoardStore((state) => state.removeNote)
     const addNoteInStore = useBoardStore((state) => state.addNote)
+    const openNoteEditor = useBoardStore((state) => state.openNoteEditor)
 
     const { data } = useNotes(category.id)
     const { mutateAsync: updateNote } = useUpdateNote()
     const { mutateAsync: deleteNote } = useDeleteNote()
 
-    // Every keystroke in the editor fires onChange — persist that on a
-    // delay rather than on every single one.
-    const { debounced: persistContent } = useNotesDebounce(
-        (noteId: string, content: string) => void updateNote({ id: noteId, input: { content } }),
-        500,
-    )
-
     useEffect(() => {
         if (data) setNotesForCategory(category.id, data)
     }, [data, category.id, setNotesForCategory])
-
-    const handleTitleChange = async (noteId: string, title: string) => {
-        updateNoteInStore(category.id, noteId, { title })
-
-        try {
-            await updateNote({ id: noteId, input: { title } })
-        } catch {
-            // Request failed: leave the optimistic value as is; a refetch would
-            // correct it if the save actually failed server-side.
-        }
-    }
-
-    const handleContentChange = (noteId: string, content: string) => {
-        updateNoteInStore(category.id, noteId, { content })
-        persistContent(noteId, content)
-    }
 
     const handleDeadlineChange = async (noteId: string, deadline: string | null) => {
         const previous = notes.find((note) => note.id === noteId)?.deadline ?? null
@@ -78,6 +55,18 @@ export function CategoryPanelBody({ category }: { category: Category }) {
         }
     }
 
+    const handleDoneChange = async (noteId: string, done: boolean) => {
+        const previous = notes.find((note) => note.id === noteId)?.done ?? false
+        updateNoteInStore(category.id, noteId, { done })
+
+        try {
+            await updateNote({ id: noteId, input: { done } })
+        } catch {
+            // Request failed: put the previous value back.
+            updateNoteInStore(category.id, noteId, { done: previous })
+        }
+    }
+
     return (
         <SortableContext items={notes.map((note) => note.id)} strategy={verticalListSortingStrategy}>
             <div className="grid grid-cols-1 gap-3">
@@ -87,11 +76,12 @@ export function CategoryPanelBody({ category }: { category: Category }) {
                         categoryId={category.id}
                         id={note.id}
                         title={note.title}
-                        content={note.content ?? ""}
+                        content={note.content}
                         deadline={note.deadline}
-                        onTitleChange={(title) => handleTitleChange(note.id, title)}
-                        onContentChange={(content) => handleContentChange(note.id, content)}
+                        done={note.done}
+                        onOpen={() => openNoteEditor(note)}
                         onDeadlineChange={(deadline) => handleDeadlineChange(note.id, deadline)}
+                        onDoneChange={(done) => handleDoneChange(note.id, done)}
                         onDelete={() => handleDeleteNote(note)}
                     />
                 ))}
