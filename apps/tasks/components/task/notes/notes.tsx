@@ -1,6 +1,7 @@
 "use client"
 
 import { cn } from "@/lib/utils"
+import { NoteDoneLabel, useDoneStage } from "./note-done-check"
 import { NotesHeader } from "./notes-header"
 
 export type NotesProps = {
@@ -8,11 +9,8 @@ export type NotesProps = {
     title: string
     /** Rich-text HTML — only used here to derive a short plain-text preview. */
     content?: string | null
-    deadline?: string | null
-    onDeadlineChange?: (deadline: string | null) => void
     done?: boolean
     onDoneChange?: (done: boolean) => void
-    onDelete?: () => void
     /** Opens the note editor sheet for this note — the card itself is just a header + preview. */
     onOpen?: () => void
     /**
@@ -35,23 +33,16 @@ function toPlainText(html: string) {
 }
 
 /**
- * A note card: header (checkbox, title, due date, actions) plus a short
- * plain-text preview of the body. The body itself is written and saved in
- * the NoteEditorSheet, not here — clicking the card opens that sheet.
+ * A note card: header (checkbox, title, drag handle) plus a short plain-text
+ * preview of the body. The body itself is written and saved in the
+ * NoteEditorSheet, not here — clicking the card opens that sheet.
  */
-export function Notes({
-    title,
-    content,
-    deadline,
-    onDeadlineChange,
-    done,
-    onDoneChange,
-    onDelete,
-    onOpen,
-    dragHandleProps,
-    className,
-}: NotesProps) {
+export function Notes({ title, content, done, onDoneChange, onOpen, dragHandleProps, className }: NotesProps) {
     const preview = content ? toPlainText(content) : ""
+    // Lifted here (rather than one instance each in the header and the
+    // preview) so the title and the description strike through off the same
+    // animation instead of drifting out of sync.
+    const stage = useDoneStage(done ?? false)
 
     return (
         <div
@@ -70,18 +61,24 @@ export function Notes({
                 className,
             )}
         >
-            <NotesHeader
-                title={title}
-                deadline={deadline}
-                onDeadlineChange={onDeadlineChange}
-                done={done}
-                onDoneChange={onDoneChange}
-                onDelete={onDelete}
-                dragHandleProps={dragHandleProps}
-            />
+            <NotesHeader title={title} done={done} onDoneChange={onDoneChange} stage={stage} dragHandleProps={dragHandleProps} />
 
-            <p className={cn("line-clamp-3 text-sm text-muted-foreground", !preview && "italic")}>
-                {preview || "No description"}
+            {/* max-h-12 (2 lines at text-base's 1.5rem line-height) + overflow
+                hidden clamps to 2 lines without -webkit-line-clamp, which
+                would make the strikethrough's background paint once across
+                the whole block instead of once per wrapped line. */}
+            <p className={cn("max-h-12 overflow-hidden text-base text-muted-foreground", !preview && "italic")}>
+                <NoteDoneLabel
+                    struck={stage.struck}
+                    // The title already carries the flick — repeating it here
+                    // would shake the same card twice for one toggle.
+                    nudging={false}
+                    onStruck={stage.onStruck}
+                    onFlicked={() => {}}
+                    className="break-words"
+                >
+                    {preview || "No description"}
+                </NoteDoneLabel>
             </p>
         </div>
     )
