@@ -9,7 +9,8 @@ const CategoryController = {
 
     getCategories: async (c: Context<AppEnv>) => {
         try {
-            const categories = await CategoryService.getCategories(c.get('db'))
+            const userId = c.get('user').id
+            const categories = await CategoryService.getCategories(c.get('db'), userId)
             return ApiResponse.success(c, categories, 'Categories fetched successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()
@@ -18,7 +19,12 @@ const CategoryController = {
     ,
     createCategory: async (c: Context<AppEnv>) => {
         try {
-            const category = await CategoryService.createCategory(c.get('db'), c.get('validatedBody') as categoryInput)
+            const userId = c.get('user').id
+            const category = await CategoryService.createCategory(
+                c.get('db'),
+                userId,
+                c.get('validatedBody') as categoryInput,
+            )
             return ApiResponse.created(c, category, 'Category created successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()
@@ -27,8 +33,14 @@ const CategoryController = {
     ,
     updateCategory: async (c: Context<AppEnv>) => {
         try {
+            const userId = c.get('user').id
             const id = c.req.param('id') as string
-            const category = await CategoryService.updateCategory(c.get('db'), id, c.get('validatedBody') as updateCategoryInput)
+            const category = await CategoryService.updateCategory(
+                c.get('db'),
+                userId,
+                id,
+                c.get('validatedBody') as updateCategoryInput,
+            )
             return ApiResponse.success(c, category, 'Category updated successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()
@@ -37,8 +49,9 @@ const CategoryController = {
     ,
     deleteCategory: async (c: Context<AppEnv>) => {
         try {
+            const userId = c.get('user').id
             const id = c.req.param('id') as string
-            const category = await CategoryService.deleteCategory(c.get('db'), id)
+            const category = await CategoryService.deleteCategory(c.get('db'), userId, id)
             return ApiResponse.success(c, category, 'Category deleted successfully')
         } catch (err) {
             throw err instanceof ApiError ? err : ApiError.internal()

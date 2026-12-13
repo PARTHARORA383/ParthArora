@@ -1,14 +1,31 @@
 "use client"
 
-import { Plus } from "lucide-react"
+import { useState } from "react"
+import { useRouter } from "next/navigation"
+import { LogOut, Plus } from "lucide-react"
 import { Button } from "ui/components/button"
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger,
+} from "ui/components/dropdown-menu"
+import { authClient } from "@/lib/auth-client"
 import { useCreateCategory } from "@/lib/axios/query/category"
+import { queryClient } from "@/lib/axios/query/query-client"
 import { useBoardStore } from "@/lib/store/board-store"
+import { ThemeToggle } from "@/components/task/theme-toggle"
 
 export function TaskHeader({ heading }: { heading: string }) {
+    const router = useRouter()
+    const { data: session } = authClient.useSession()
     const categories = useBoardStore((state) => state.categories)
     const addCategory = useBoardStore((state) => state.addCategory)
+    const resetBoard = useBoardStore((state) => state.resetBoard)
     const { mutateAsync: createCategory, isPending: isCreating } = useCreateCategory()
+    const [isSigningOut, setIsSigningOut] = useState(false)
 
     const handleAddCategory = async () => {
         const maxPosition = categories.reduce(
@@ -22,13 +39,71 @@ export function TaskHeader({ heading }: { heading: string }) {
         addCategory(category)
     }
 
+    const handleLogout = async () => {
+        setIsSigningOut(true)
+        try {
+            await authClient.signOut()
+        } finally {
+            resetBoard()
+            queryClient.clear()
+            router.replace("/login")
+        }
+    }
+
+    const user = session?.user
+    const initials = (user?.name || user?.email || "U")
+        .trim()
+        .slice(0, 2)
+        .toUpperCase()
+
     return (
         <div className="flex items-center justify-between px-4 py-3">
             <h1 className="text-xl font-medium">{heading}</h1>
-            <Button onClick={handleAddCategory} disabled={isCreating} size="sm">
-                <Plus />
-                Add Category
-            </Button>
+            <div className="flex items-center gap-2">
+                <ThemeToggle />
+                <Button onClick={handleAddCategory} disabled={isCreating} size="sm">
+                    <Plus />
+                    Add Category
+                </Button>
+                {user && (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="gap-2"
+                                aria-label="Account menu"
+                            >
+                                <span className="flex size-5 items-center justify-center rounded-full bg-muted text-[10px] font-semibold">
+                                    {initials}
+                                </span>
+                                <span className="hidden max-w-32 truncate sm:inline">
+                                    {user.name || user.email}
+                                </span>
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuLabel className="font-normal">
+                                <div className="flex flex-col space-y-0.5">
+                                    <p className="text-sm font-medium leading-none">{user.name}</p>
+                                    <p className="text-xs text-muted-foreground leading-none">
+                                        {user.email}
+                                    </p>
+                                </div>
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                                variant="destructive"
+                                disabled={isSigningOut}
+                                onSelect={handleLogout}
+                            >
+                                <LogOut />
+                                {isSigningOut ? "Signing out..." : "Sign out"}
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
+            </div>
         </div>
     )
 }

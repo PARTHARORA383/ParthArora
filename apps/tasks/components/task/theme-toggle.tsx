@@ -1,0 +1,36 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { useTheme } from "next-themes"
+import { Moon, Sun } from "lucide-react"
+import { Button } from "ui/components/button"
+
+export function ThemeToggle() {
+  // resolvedTheme, not theme: defaultTheme is "system", so theme is literally
+  // "system" until a user picks one, which would never match "dark" below even
+  // when the system preference already renders dark.
+  const { resolvedTheme, setTheme } = useTheme()
+  const [mounted, setMounted] = useState(false)
+
+  // Avoids a hydration mismatch: the server doesn't know the stored theme yet.
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+
+  if (!mounted) {
+    return <Button variant="outline" size="icon" disabled aria-hidden />
+  }
+
+  const isDark = resolvedTheme === "dark"
+
+  return (
+    <Button
+      variant="outline"
+      size="icon"
+      onClick={() => setTheme(isDark ? "light" : "dark")}
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+    >
+      {isDark ? <Sun /> : <Moon />}
+    </Button>
+  )
+}

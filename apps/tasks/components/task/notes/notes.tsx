@@ -1,21 +1,18 @@
 "use client"
 
-import { useEffect, useState } from "react"
 import { cn } from "@/lib/utils"
+import { NoteDoneLabel, useDoneStage } from "./note-done-check"
 import { NotesHeader } from "./notes-header"
-import { NotesBody } from "./notes-body"
 
 export type NotesProps = {
-    /** Seed values — state lives inside this component from then on, no store required. */
     id: string
     title: string
-    content: string
-    deadline?: string | null
-    /** All optional: wire these up only if a host app needs to persist changes. */
-    onTitleChange?: (title: string) => void
-    onContentChange?: (content: string) => void
-    onDeadlineChange?: (deadline: string | null) => void
-    onDelete?: () => void
+    /** Rich-text HTML — only used here to derive a short plain-text preview. */
+    content?: string | null
+    done?: boolean
+    onDoneChange?: (done: boolean) => void
+    /** Opens the note editor sheet for this note — the card itself is just a header + preview. */
+    onOpen?: () => void
     /**
      * Spread onto the grab handle button — e.g. a drag-and-drop library's own
      * attributes and event listeners. This component doesn't do any dragging
@@ -26,59 +23,63 @@ export type NotesProps = {
     className?: string
 }
 
+// The editor stores rich text as HTML — strip tags down to a plain-text
+// preview rather than rendering it (which would run arbitrary markup).
+function toPlainText(html: string) {
+    return html
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+}
+
 /**
- * A self-contained sticky note: title + a rich-text body. Owns its own title
- * state (the body's own content lives inside the Editor) so it can be
- * dropped into any project — a host only needs to pass the initial
- * `id`/`title`/`content` and, optionally, listen for changes to persist them
- * somewhere.
+ * A note card: header (checkbox, title, drag handle) plus a short plain-text
+ * preview of the body. The body itself is written and saved in the
+ * NoteEditorSheet, not here — clicking the card opens that sheet.
  */
-export function Notes({
-    id,
-    title: initialTitle,
-    content,
-    deadline,
-    onTitleChange,
-    onContentChange,
-    onDeadlineChange,
-    onDelete,
-    dragHandleProps,
-    className,
-}: NotesProps) {
-    const [title, setTitle] = useState(initialTitle)
-
-    // A different note was loaded (new `id`): resync from the fresh seed.
-    useEffect(() => {
-        setTitle(initialTitle)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [id])
-
-    const handleTitleChange = (value: string) => {
-        setTitle(value)
-        onTitleChange?.(value)
-    }
+export function Notes({ title, content, done, onDoneChange, onOpen, dragHandleProps, className }: NotesProps) {
+    const preview = content ? toPlainText(content) : ""
+    // Lifted here (rather than one instance each in the header and the
+    // preview) so the title and the description strike through off the same
+    // animation instead of drifting out of sync.
+    const stage = useDoneStage(done ?? false)
 
     return (
         <div
+            role={onOpen ? "button" : undefined}
+            tabIndex={onOpen ? 0 : undefined}
+            onClick={onOpen}
+            onKeyDown={(event) => {
+                if (onOpen && (event.key === "Enter" || event.key === " ")) {
+                    event.preventDefault()
+                    onOpen()
+                }
+            }}
             className={cn(
-                // min-h, not aspect-square: a near-square floor for an empty
-                // note, but it still grows past that with its content. A fixed
-                // solid light yellow in both themes — a sticky note, not a
-                // dark-mode-aware surface.
-                "group/notes relative flex w-full min-h-52 flex-col gap-3 rounded-md bg-[#FFF3B0] p-3 pb-6",
+                "group/notes relative flex min-h-36 w-full flex-col gap-2 rounded-lg border bg-card p-3 text-card-foreground",
+                onOpen && "cursor-pointer",
                 className,
             )}
         >
-            <NotesHeader
-                title={title}
-                onTitleChange={handleTitleChange}
-                deadline={deadline}
-                onDeadlineChange={onDeadlineChange}
-                onDelete={onDelete}
-                dragHandleProps={dragHandleProps}
-            />
+            <NotesHeader title={title} done={done} onDoneChange={onDoneChange} stage={stage} dragHandleProps={dragHandleProps} />
 
-            <NotesBody key={id} content={content} onChange={onContentChange} />
+            {/* max-h-12 (2 lines at text-base's 1.5rem line-height) + overflow
+                hidden clamps to 2 lines without -webkit-line-clamp, which
+                would make the strikethrough's background paint once across
+                the whole block instead of once per wrapped line. */}
+            <p className={cn("max-h-12 overflow-hidden text-base text-muted-foreground", !preview && "italic")}>
+                <NoteDoneLabel
+                    struck={stage.struck}
+                    // The title already carries the flick — repeating it here
+                    // would shake the same card twice for one toggle.
+                    nudging={false}
+                    onStruck={stage.onStruck}
+                    onFlicked={() => {}}
+                    className="break-words"
+                >
+                    {preview || "No description"}
+                </NoteDoneLabel>
+            </p>
         </div>
     )
 }
