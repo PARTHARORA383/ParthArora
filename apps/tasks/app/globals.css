@@ -3,3 +3,11 @@
 @import "shadcn/tailwind.css";
 @import "ui/theme.css";
 @source "../../../packages/ui/src/**/*.{ts,tsx}";
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

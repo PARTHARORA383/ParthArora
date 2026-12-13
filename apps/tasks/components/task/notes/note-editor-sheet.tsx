@@ -10,8 +10,6 @@ import { useBoardStore } from "@/lib/store/board-store"
 import { useUpdateNote } from "@/lib/axios/query/notes"
 import type { Note } from "@/lib/axios/types/notes"
 
-const PANEL_WIDTH = "420px"
-
 /**
  * The note editor panel: a permanent sibling of the board (not an overlay),
  * so the two sit side by side on screen with no overlap. Collapses to zero
@@ -41,13 +39,17 @@ export function NoteEditorSheet() {
 
     return (
         <div
-            style={{ width: open ? PANEL_WIDTH : "0px" }}
-            className="h-full shrink-0 overflow-hidden transition-[width] duration-300 ease-out will-change-[width]"
+            className={cn(
+                "h-full shrink-0 overflow-hidden transition-[width] duration-300 ease-out will-change-[width]",
+                open
+                    ? "w-xs xl:w-sm 2xl:w-md 3xl:w-lg"
+                    : "w-0",
+            )}
             onTransitionEnd={(event) => {
                 if (event.propertyName === "width" && !open) setRenderedNote(null)
             }}
         >
-            <div style={{ width: PANEL_WIDTH }} className="mr-3 h-full overflow-hidden border-l bg-background">
+            <div className="mr-3 h-full w-xs overflow-hidden border-l bg-background xl:w-sm 2xl:w-md 3xl:w-lg">
                 {/* Keyed by note id: a fresh key per note remounts the panel, so its
                     title/content state starts from the right value synchronously
                     instead of via an effect that would run a render too late for

@@ -20,6 +20,7 @@ export function SortableNoteCard({ categoryId, ...notesProps }: SortableNoteCard
         <div
             ref={setNodeRef}
             data-note-id={notesProps.id}
+            className = "no-scrollbar"
             style={{
                 transform: CSS.Transform.toString(transform),
                 transition,
