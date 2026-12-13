@@ -1,6 +1,6 @@
 import ApiError from "../common/utils/error.js"
 import { categoriesTable, notesTable } from "../db/schema.js"
-import { asc, eq } from "drizzle-orm"
+import { and, asc, eq } from "drizzle-orm"
 import type { createNoteInput, updateNoteInput, reorderNoteInput } from "./notes.types.js"
 import type { Db } from "../db/index.js"
 
@@ -8,17 +8,36 @@ const POSITION_MAP = 1024
 const CREATE_POSITION_GAP = 50
 const MIN_GAP = 1
 
+async function findOwnedCategory(db: Db, userId: string, categoryId: string) {
+    const [category] = await db
+        .select()
+        .from(categoriesTable)
+        .where(and(eq(categoriesTable.id, categoryId), eq(categoriesTable.userId, userId)))
+
+    return category ?? null
+}
+
+async function findOwnedNote(db: Db, userId: string, noteId: string) {
+    const [row] = await db
+        .select({ note: notesTable })
+        .from(notesTable)
+        .innerJoin(categoriesTable, eq(notesTable.categoryId, categoriesTable.id))
+        .where(and(eq(notesTable.id, noteId), eq(categoriesTable.userId, userId)))
+
+    return row?.note ?? null
+}
+
 const NotesService = {
 
     // All notes under one category, in position order. Scoped to a single
-    // category, rather than every category at once, so this can take
-    // pagination later without changing shape.
+    // category owned by the authenticated user.
     getNotesByCategory: async (
         db: Db,
+        userId: string,
         categoryId: string,
         { limit, offset }: { limit?: number; offset?: number } = {},
     ) => {
-        const [category] = await db.select().from(categoriesTable).where(eq(categoriesTable.id, categoryId))
+        const category = await findOwnedCategory(db, userId, categoryId)
 
         if (!category) {
             throw ApiError.notFound("Category not found")
@@ -39,10 +58,10 @@ const NotesService = {
         return query.limit(limit).offset(offset ?? 0)
     }
     ,
-    createNote: async (db: Db, input: createNoteInput) => {
+    createNote: async (db: Db, userId: string, input: createNoteInput) => {
         const { categoryId, title, position, deadline, content, done } = input
 
-        const [category] = await db.select().from(categoriesTable).where(eq(categoriesTable.id, categoryId))
+        const category = await findOwnedCategory(db, userId, categoryId)
 
         if (!category) {
             throw ApiError.badRequest("Category not found")
@@ -64,15 +83,15 @@ const NotesService = {
         return note
     }
     ,
-    updateNote: async (db: Db, id: string, input: updateNoteInput) => {
-        const [existing] = await db.select().from(notesTable).where(eq(notesTable.id, id))
+    updateNote: async (db: Db, userId: string, id: string, input: updateNoteInput) => {
+        const existing = await findOwnedNote(db, userId, id)
 
         if (!existing) {
             throw ApiError.notFound("Note not found")
         }
 
         if (input.categoryId) {
-            const [category] = await db.select().from(categoriesTable).where(eq(categoriesTable.id, input.categoryId))
+            const category = await findOwnedCategory(db, userId, input.categoryId)
 
             if (!category) {
                 throw ApiError.badRequest("Category not found")
@@ -94,7 +113,7 @@ const NotesService = {
                 ...("deadline" in input ? { deadline: deadline ? new Date(deadline) : null } : {}),
                 updatedAt: new Date(),
             })
-            .where(eq(notesTable.id, id))
+            .where(and(eq(notesTable.id, id), eq(notesTable.categoryId, existing.categoryId)))
             .returning()
 
         if (!updatedNote) {
@@ -104,14 +123,14 @@ const NotesService = {
         return updatedNote
     }
     ,
-    deleteNote: async (db: Db, id: string) => {
-        const [existing] = await db.select().from(notesTable).where(eq(notesTable.id, id))
+    deleteNote: async (db: Db, userId: string, id: string) => {
+        const existing = await findOwnedNote(db, userId, id)
 
         if (!existing) {
             throw ApiError.notFound("Note not found")
         }
 
-        await db.delete(notesTable).where(eq(notesTable.id, id))
+        await db.delete(notesTable).where(and(eq(notesTable.id, id), eq(notesTable.categoryId, existing.categoryId)))
 
         return existing
     }
@@ -122,8 +141,8 @@ const NotesService = {
     // then this reorders it among its new siblings. Tries a float midpoint
     // first; when repeated drops have squeezed the gap too thin, rebalances
     // the whole category's notes with even spacing and places it there.
-    reorderNote: async (db: Db, id: string, input: reorderNoteInput) => {
-        const [note] = await db.select().from(notesTable).where(eq(notesTable.id, id))
+    reorderNote: async (db: Db, userId: string, id: string, input: reorderNoteInput) => {
+        const note = await findOwnedNote(db, userId, id)
 
         if (!note) {
             throw ApiError.notFound("Note not found")
@@ -147,7 +166,7 @@ const NotesService = {
 
         const [updatedNote] = await db.update(notesTable)
             .set({ position: newPosition, updatedAt: new Date() })
-            .where(eq(notesTable.id, id))
+            .where(and(eq(notesTable.id, id), eq(notesTable.categoryId, note.categoryId)))
             .returning()
 
         if (!updatedNote) {
@@ -189,7 +208,7 @@ async function rebalanceAndPlace(
             const position = POSITION_MAP + index * CREATE_POSITION_GAP
             const [row] = await tx.update(notesTable)
                 .set({ position, updatedAt: new Date() })
-                .where(eq(notesTable.id, orderedId))
+                .where(and(eq(notesTable.id, orderedId), eq(notesTable.categoryId, categoryId)))
                 .returning()
 
             if (orderedId === noteId) {

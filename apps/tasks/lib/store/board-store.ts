@@ -29,6 +29,7 @@ type BoardState = {
 
     openNoteEditor: (note: Note) => void
     closeNoteEditor: () => void
+    resetBoard: () => void
 }
 
 export const useBoardStore = create<BoardState>((set) => ({
@@ -119,4 +120,5 @@ export const useBoardStore = create<BoardState>((set) => ({
 
     openNoteEditor: (note) => set({ noteEditor: note }),
     closeNoteEditor: () => set({ noteEditor: null }),
+    resetBoard: () => set({ categories: [], notesByCategoryId: {}, noteEditor: null }),
 }))

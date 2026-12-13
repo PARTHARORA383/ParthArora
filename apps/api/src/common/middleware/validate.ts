@@ -1,5 +1,5 @@
 import type { Context, Next } from "hono";
-import { ZodError, type ZodSchema } from "zod";
+import z, { ZodError, type ZodSchema } from "zod";
 import ApiError from "../utils/error.js";
 
 function validateBody(schema: ZodSchema) {
@@ -31,5 +31,15 @@ function validateQuery(schema: ZodSchema) {
     }
 }
 
+function validateUuidParam(paramName: string = "id") {
+    return async (c: Context, next: Next) => {
+        const value = c.req.param(paramName);
+        if (!z.uuid().safeParse(value).success) {
+            return ApiError.badRequest(`Invalid ${paramName}`).send(c);
+        }
+        await next();
+    }
+}
+
 export default validateBody;
-export { validateQuery };
+export { validateQuery, validateUuidParam };

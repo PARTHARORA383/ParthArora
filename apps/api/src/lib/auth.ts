@@ -1,0 +1,70 @@
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
+import type { Db } from "../db/index.js";
+import { user, session, account, verification } from "../db/schema.js";
+import type { Bindings } from "../common/types/app.js";
+
+export function parseAllowedOrigins(frontendUrl: string | undefined): string[] {
+  if (!frontendUrl) return [];
+  return frontendUrl
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter((origin) => origin.length > 0 && origin !== "*");
+}
+
+export function createAuth(db: Db, env: Bindings) {
+  const isHttps = env.BETTER_AUTH_URL.startsWith("https://");
+  const trustedOrigins = parseAllowedOrigins(env.FRONTEND_URL);
+
+  return betterAuth({
+    database: drizzleAdapter(db, {
+      provider: "pg",
+      schema: {
+        user,
+        session,
+        account,
+        verification,
+      },
+    }),
+
+    secret: env.BETTER_AUTH_SECRET,
+    baseURL: env.BETTER_AUTH_URL,
+
+    trustedOrigins,
+
+    socialProviders: {
+      google: {
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+      },
+
+      github: {
+        clientId: env.GITHUB_CLIENT_ID,
+        clientSecret: env.GITHUB_CLIENT_SECRET,
+      },
+    },
+
+    account: {
+      accountLinking: {
+        enabled: true,
+        trustedProviders: ["google", "github"],
+      },
+    },
+
+    advanced: {
+      useSecureCookies: isHttps,
+      defaultCookieAttributes: {
+        httpOnly: true,
+        // Cross-origin production frontends (e.g. Vercel -> Workers) require
+        // SameSite=None + Secure; local http://localhost dev uses Lax.
+        sameSite: isHttps ? "none" : "lax",
+        secure: isHttps,
+      },
+    },
+  });
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+export type AuthSession = Auth["$Infer"]["Session"];
+export type AuthUser = AuthSession["user"];
+export type AuthSessionRecord = AuthSession["session"];

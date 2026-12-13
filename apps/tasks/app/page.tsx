@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { TaskHeader } from "@/components/task/task-header";
 import { CategoryPanelHeader } from "@/components/task/category/category-panel-header";
 import { CategoryPanelBody } from "@/components/task/category/category-panel-body";
 import { CategoryDropZone } from "@/components/task/category/category-drop-zone";
 import { BOARD_AREA_ATTRIBUTE, NotesDndProvider } from "@/components/task/notes/notes-dnd-context";
 import { NoteEditorSheet } from "@/components/task/notes/note-editor-sheet";
+import { authClient } from "@/lib/auth-client";
 import { useBoardStore } from "@/lib/store/board-store";
 import { useCategories } from "@/lib/axios/query/category";
 
-export default function TaskBoardPage() {
+function AuthenticatedBoard() {
     const categories = useBoardStore((state) => state.categories);
     const setCategories = useBoardStore((state) => state.setCategories);
     const { data } = useCategories();
@@ -34,12 +36,12 @@ export default function TaskBoardPage() {
                         {categories.map((category) => (
                             <div
                                 key={category.id}
-                                className="flex h-full w-full shrink-0 flex-col md:w-1/2 lg:w-1/3 xl:w-1/4"
+                                className="flex h-full w-full shrink-0 flex-col md:w-1/2 lg:w-1/2 xl:w-1/3 2xl:w-1/4"
                             >
                                 <CategoryPanelHeader category={category} />
                                 <CategoryDropZone
                                     categoryId={category.id}
-                                    className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden p-4"
+                                    className="min-h-0 flex-1 overflow-y-auto no-scrollbar overflow-x-hidden p-3"
                                 >
                                     <CategoryPanelBody category={category} />
                                 </CategoryDropZone>
@@ -52,4 +54,27 @@ export default function TaskBoardPage() {
             </div>
         </NotesDndProvider>
     );
+}
+
+export default function TaskBoardPage() {
+    const router = useRouter();
+    const { data: session, isPending } = authClient.useSession();
+    const resetBoard = useBoardStore((state) => state.resetBoard);
+
+    useEffect(() => {
+        if (!isPending && !session?.user) {
+            resetBoard();
+            router.replace("/login");
+        }
+    }, [isPending, session, resetBoard, router]);
+
+    if (isPending || !session?.user) {
+        return (
+            <div className="flex h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+                {isPending ? "Loading your workspace..." : "Redirecting to login..."}
+            </div>
+        );
+    }
+
+    return <AuthenticatedBoard />;
 }

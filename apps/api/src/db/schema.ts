@@ -1,23 +1,102 @@
-import { pgTable, uuid, text, doublePrecision, boolean, timestamp } from "drizzle-orm/pg-core"
+import { defineRelations } from "drizzle-orm";
+import {
+  pgTable,
+  uuid,
+  text,
+  doublePrecision,
+  boolean,
+  timestamp,
+  index,
+} from "drizzle-orm/pg-core";
+import { user, session, account, verification } from "./auth-schema.js";
 
-export const categoriesTable = pgTable("category", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  title: text("title").notNull(),
-  position: doublePrecision("position").notNull(),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-})
+export { user, session, account, verification };
 
-export const notesTable = pgTable("notes", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  categoryId: uuid("category_id")
-    .notNull()
-    .references(() => categoriesTable.id),
-  title: text("title").notNull(),
-  position: doublePrecision("position").notNull(),
-  done: boolean("done").notNull().default(false),
-  content: text("content"),
-  deadline: timestamp("deadline"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
-})
+export const categoriesTable = pgTable(
+  "category",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // Nullable in schema to allow non-destructive migration when legacy
+    // categories exist without an owner; all new categories require a userId
+    // and queries always scope by userId = authenticated user.
+    userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    position: doublePrecision("position").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [index("category_userId_idx").on(table.userId)],
+);
+
+export const notesTable = pgTable(
+  "notes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    categoryId: uuid("category_id")
+      .notNull()
+      .references(() => categoriesTable.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    position: doublePrecision("position").notNull(),
+    done: boolean("done").notNull().default(false),
+    content: text("content"),
+    deadline: timestamp("deadline"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [index("notes_categoryId_idx").on(table.categoryId)],
+);
+
+export const relations = defineRelations(
+  {
+    user,
+    session,
+    account,
+    verification,
+    categoriesTable,
+    notesTable,
+  },
+  (r) => ({
+    user: {
+      sessions: r.many.session({
+        from: r.user.id,
+        to: r.session.userId,
+      }),
+      accounts: r.many.account({
+        from: r.user.id,
+        to: r.account.userId,
+      }),
+      categories: r.many.categoriesTable({
+        from: r.user.id,
+        to: r.categoriesTable.userId,
+      }),
+    },
+    session: {
+      user: r.one.user({
+        from: r.session.userId,
+        to: r.user.id,
+      }),
+    },
+    account: {
+      user: r.one.user({
+        from: r.account.userId,
+        to: r.user.id,
+      }),
+    },
+    categoriesTable: {
+      user: r.one.user({
+        from: r.categoriesTable.userId,
+        to: r.user.id,
+      }),
+      notes: r.many.notesTable({
+        from: r.categoriesTable.id,
+        to: r.notesTable.categoryId,
+      }),
+    },
+    notesTable: {
+      category: r.one.categoriesTable({
+        from: r.notesTable.categoryId,
+        to: r.categoriesTable.id,
+      }),
+    },
+  }),
+);

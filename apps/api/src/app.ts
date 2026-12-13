@@ -2,23 +2,30 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import type { AppEnv } from "./common/types/app.js";
 import { createDb } from "./db/index.js";
+import { createAuth, parseAllowedOrigins } from "./lib/auth.js";
+
 import categoryRoutes from "./category/category.routes.js";
 import notesRoutes from "./notes/notes.routes.js";
 import ApiError from "./common/utils/error.js";
 
 const app = new Hono<AppEnv>();
 
-app.use(cors());
+app.use(
+  "*",
+  cors({
+    origin: (origin, c) => {
+      const allowedOrigins = parseAllowedOrigins(c.env.FRONTEND_URL);
+      return allowedOrigins.includes(origin) ? origin : null;
+    },
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    credentials: true,
+  })
+);
 
-app.get("/health", (c) => {
-  return c.json({ status: "ok", deployedAt: new Date().toISOString() });
-});
-
-// Hyperdrive pools connections on its end, so opening a fresh client per
-// request (rather than reusing one across invocations) is the recommended
-// pattern for both the Workers runtime and this Node fallback.
+// Create request-scoped database connection.
 app.use("*", async (c, next) => {
-  const connectionString = c.env.HYPERDRIVE?.connectionString ?? c.env.DATABASE_URL;
+  const connectionString =
+    c.env.HYPERDRIVE?.connectionString ?? c.env.DATABASE_URL;
 
   if (!connectionString) {
     throw ApiError.internal("DATABASE_URL is not set");
@@ -33,9 +40,20 @@ app.use("*", async (c, next) => {
     try {
       c.executionCtx.waitUntil(client.end());
     } catch {
+      // Local Node (@hono/node-server) does not provide an ExecutionContext.
       await client.end();
     }
   }
+});
+
+app.get("/health", (c) => {
+  return c.json({ status: "ok" });
+});
+
+// Better Auth
+app.all("/api/auth/*", (c) => {
+  const auth = createAuth(c.get("db"), c.env);
+  return auth.handler(c.req.raw);
 });
 
 app.route("/category", categoryRoutes);
