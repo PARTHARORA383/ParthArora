@@ -3,8 +3,20 @@
   "name": "parth-arora-api",
   "main": "src/worker.ts",
   "compatibility_date": "2024-11-01",
-  "compatibility_flags": ["nodejs_compat"],
-
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "vars": {
+    "BETTER_AUTH_API_KEY": "ba_q5boqwar5d3fn69n3yeofecjm859gc67",
+    "BETTER_AUTH_SECRET": "rgKMETjQr7Lgn3Up5CEAEV3RWBBSF27w4wgecf1ATmo",
+    "BETTER_AUTH_URL": "http://localhost:8000",
+    "DATABASE_SSL": "true",
+    "FRONTEND_URL": "https://tasks.partharora.in/",
+    "GITHUB_CLIENT_ID": "Ov23liElNwy1ujqQmmZC",
+    "GITHUB_CLIENT_SECRET": "9fd4a332e6b32946f7e1a5bc31be632cdc2ea3a4",
+    "GOOGLE_CLIENT_ID": "10230796364-c9rojh0s3c7lqrot3pgjclt0ft4cte68.apps.googleusercontent.com",
+    "GOOGLE_CLIENT_SECRET": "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"
+  },
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
