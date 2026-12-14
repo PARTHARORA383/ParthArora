@@ -2,8 +2,11 @@
 
 import { useEffect } from "react"
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
+import { toast } from "sonner"
 import { useBoardStore } from "@/lib/store/board-store"
-import { useNotes, useUpdateNote } from "@/lib/axios/query/notes"
+import { getApiErrorMessage } from "@/lib/axios/error"
+import { queryClient } from "@/lib/axios/query/query-client"
+import { noteKeys, useNotes, useUpdateNote } from "@/lib/axios/query/notes"
 import { SortableNoteCard } from "../notes/sortable-note-card"
 import type { Category } from "@/lib/axios/types/category"
 import type { Note } from "@/lib/axios/types/notes"
@@ -35,9 +38,11 @@ export function CategoryPanelBody({ category }: { category: Category }) {
 
         try {
             await updateNote({ id: noteId, input: { done } })
-        } catch {
+            await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(category.id) })
+        } catch (err) {
             // Request failed: put the previous value back.
             updateNoteInStore(category.id, noteId, { done: previous })
+            toast.error(getApiErrorMessage(err, "Failed to update note"))
         }
     }
 

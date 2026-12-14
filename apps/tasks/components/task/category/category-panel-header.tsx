@@ -1,6 +1,7 @@
 "use client"
 
 import { Ellipsis, Plus, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 import { EditableText } from "@/components/editable-text"
 import {
     DropdownMenu,
@@ -14,8 +15,10 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "ui/components/tooltip"
-import { useUpdateCategory, useDeleteCategory } from "@/lib/axios/query/category"
-import { useCreateNote } from "@/lib/axios/query/notes"
+import { getApiErrorMessage } from "@/lib/axios/error"
+import { queryClient } from "@/lib/axios/query/query-client"
+import { categoryKeys, useUpdateCategory, useDeleteCategory } from "@/lib/axios/query/category"
+import { noteKeys, useCreateNote } from "@/lib/axios/query/notes"
 import { useBoardStore } from "@/lib/store/board-store"
 import type { Category } from "@/lib/axios/types/category"
 
@@ -38,13 +41,18 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
     // update, never create) and leaves the sheet open on it for editing.
     const handleAddNote = async () => {
         const maxPosition = notes.reduce((max, note) => Math.max(max, note.position), 0)
-        const note = await createNote({
-            categoryId: category.id,
-            title: "Untitled",
-            position: maxPosition + 1,
-        })
-        addNoteInStore(note)
-        openNoteEditor(note)
+        try {
+            const note = await createNote({
+                categoryId: category.id,
+                title: "Untitled",
+                position: maxPosition + 1,
+            })
+            addNoteInStore(note)
+            openNoteEditor(note)
+            await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(category.id) })
+        } catch (err) {
+            toast.error(getApiErrorMessage(err, "Failed to create note"))
+        }
     }
 
     const handleTitleChange = async (title: string) => {
@@ -52,20 +60,26 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
 
         try {
             await updateCategory({ id: category.id, input: { title } })
-        } catch {
+            await queryClient.invalidateQueries({ queryKey: categoryKeys.all })
+        } catch (err) {
             // Request failed: fall back to what the server last had.
             updateCategoryInStore(category.id, { title: category.title })
+            toast.error(getApiErrorMessage(err, "Failed to update category"))
         }
     }
 
     const handleDelete = async () => {
+        const previousCategories = useBoardStore.getState().categories
+        const previousNotes = notes
         removeCategory(category.id)
 
         try {
             await deleteCategory(category.id)
-        } catch {
-            // Nothing to roll back to locally once it's removed; a refetch
-            // would bring it back if the delete actually failed server-side.
+            await queryClient.invalidateQueries({ queryKey: categoryKeys.all })
+        } catch (err) {
+            useBoardStore.getState().setCategories(previousCategories)
+            useBoardStore.getState().setNotesForCategory(category.id, previousNotes)
+            toast.error(getApiErrorMessage(err, "Failed to delete category"))
         }
     }
 
