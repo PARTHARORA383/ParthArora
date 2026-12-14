@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 import { useBoardStore } from "@/lib/store/board-store"
 import { useUpdateNote } from "@/lib/axios/query/notes"
 import type { Note } from "@/lib/axios/types/notes"
+import { Deadline } from "./deadline"
 
 /**
  * The note editor panel: a permanent sibling of the board (not an overlay),
@@ -68,18 +69,29 @@ function NoteEditorPanel({ note }: { note: Note }) {
 
     const [title, setTitle] = useState(note.title)
     const [content, setContent] = useState(note.content ?? "")
+    const [deadline, setDeadline] = useState<Date | null>(() =>
+        note.deadline ? new Date(note.deadline) : null,
+    )
 
     const handleSave = async () => {
         const trimmedTitle = title.trim() || "Untitled"
-        await updateNote({ id: note.id, input: { title: trimmedTitle, content } })
-        updateNoteInStore(note.categoryId, note.id, { title: trimmedTitle, content })
+        const deadlineIso = deadline ? deadline.toISOString() : null
+        await updateNote({
+            id: note.id,
+            input: { title: trimmedTitle, content, deadline: deadlineIso },
+        })
+        updateNoteInStore(note.categoryId, note.id, {
+            title: trimmedTitle,
+            content,
+            deadline: deadlineIso,
+        })
         closeNoteEditor()
     }
 
     return (
         <div className="flex h-full w-full flex-col">
             <TooltipProvider>
-                <div className="flex shrink-0 items-center gap-1 border-b p-2">
+                <div className="flex shrink-0 items-center justify-between gap-2 border-b p-2">
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <button
@@ -96,6 +108,8 @@ function NoteEditorPanel({ note }: { note: Note }) {
                         </TooltipTrigger>
                         <TooltipContent>Close</TooltipContent>
                     </Tooltip>
+
+                    <Deadline value={deadline} onChange={setDeadline} disabled={isSaving} />
                 </div>
             </TooltipProvider>
 
