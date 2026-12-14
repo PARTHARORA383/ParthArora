@@ -9,8 +9,7 @@ import { cn } from "@/lib/utils"
 import { useBoardStore } from "@/lib/store/board-store"
 import { useUpdateNote } from "@/lib/axios/query/notes"
 import type { Note } from "@/lib/axios/types/notes"
-
-const PANEL_WIDTH = "420px"
+import { Deadline } from "./deadline"
 
 /**
  * The note editor panel: a permanent sibling of the board (not an overlay),
@@ -41,13 +40,17 @@ export function NoteEditorSheet() {
 
     return (
         <div
-            style={{ width: open ? PANEL_WIDTH : "0px" }}
-            className="h-full shrink-0 overflow-hidden transition-[width] duration-300 ease-out will-change-[width]"
+            className={cn(
+                "h-full shrink-0 overflow-hidden transition-[width] duration-300 ease-out will-change-[width]",
+                open
+                    ? "w-xs xl:w-sm 2xl:w-md 3xl:w-lg"
+                    : "w-0",
+            )}
             onTransitionEnd={(event) => {
                 if (event.propertyName === "width" && !open) setRenderedNote(null)
             }}
         >
-            <div style={{ width: PANEL_WIDTH }} className="mr-3 h-full overflow-hidden border-l bg-background">
+            <div className="mr-3 h-full w-xs overflow-hidden border-l bg-background xl:w-sm 2xl:w-md 3xl:w-lg">
                 {/* Keyed by note id: a fresh key per note remounts the panel, so its
                     title/content state starts from the right value synchronously
                     instead of via an effect that would run a render too late for
@@ -66,18 +69,29 @@ function NoteEditorPanel({ note }: { note: Note }) {
 
     const [title, setTitle] = useState(note.title)
     const [content, setContent] = useState(note.content ?? "")
+    const [deadline, setDeadline] = useState<Date | null>(() =>
+        note.deadline ? new Date(note.deadline) : null,
+    )
 
     const handleSave = async () => {
         const trimmedTitle = title.trim() || "Untitled"
-        await updateNote({ id: note.id, input: { title: trimmedTitle, content } })
-        updateNoteInStore(note.categoryId, note.id, { title: trimmedTitle, content })
+        const deadlineIso = deadline ? deadline.toISOString() : null
+        await updateNote({
+            id: note.id,
+            input: { title: trimmedTitle, content, deadline: deadlineIso },
+        })
+        updateNoteInStore(note.categoryId, note.id, {
+            title: trimmedTitle,
+            content,
+            deadline: deadlineIso,
+        })
         closeNoteEditor()
     }
 
     return (
         <div className="flex h-full w-full flex-col">
             <TooltipProvider>
-                <div className="flex shrink-0 items-center gap-1 border-b p-2">
+                <div className="flex shrink-0 items-center justify-between gap-2 border-b p-2">
                     <Tooltip>
                         <TooltipTrigger asChild>
                             <button
@@ -94,6 +108,8 @@ function NoteEditorPanel({ note }: { note: Note }) {
                         </TooltipTrigger>
                         <TooltipContent>Close</TooltipContent>
                     </Tooltip>
+
+                    <Deadline value={deadline} onChange={setDeadline} disabled={isSaving} />
                 </div>
             </TooltipProvider>
 

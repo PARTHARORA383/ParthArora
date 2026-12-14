@@ -43,7 +43,7 @@ export function CategoryPanelBody({ category }: { category: Category }) {
 
     return (
         <SortableContext items={notes.map((note) => note.id)} strategy={verticalListSortingStrategy}>
-            <div className="grid grid-cols-1 gap-3">
+            <div className="grid grid-cols-1 gap-3 no-scrollbar">
                 {notes.map((note) => (
                     <SortableNoteCard
                         key={note.id}

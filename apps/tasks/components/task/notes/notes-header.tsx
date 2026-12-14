@@ -35,7 +35,7 @@ export function NotesHeader({ title, done = false, onDoneChange, stage, dragHand
                 hidden clamps to 2 lines without -webkit-line-clamp, which
                 would make the strikethrough's background paint once across
                 the whole block instead of once per wrapped line. */}
-            <div className={cn("min-w-0 flex-1 max-h-12 overflow-hidden text-base font-medium", !title.trim() && "text-muted-foreground")}>
+            <div className={cn("min-w-0 flex-1 line-clamp-2 overflow-hidden text-sm 2xl:text-base font-medium", !title.trim() && "text-muted-foreground")}>
                 <NoteDoneLabel
                     struck={stage.struck}
                     nudging={stage.nudging}
@@ -43,7 +43,7 @@ export function NotesHeader({ title, done = false, onDoneChange, stage, dragHand
                     onFlicked={stage.onFlicked}
                     className="break-words"
                 >
-                    {title.trim() ? title : "Untitled"}
+                    {title.trim() ? title : "Add a title"}
                 </NoteDoneLabel>
             </div>
 

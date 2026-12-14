@@ -13,7 +13,7 @@ export function parseAllowedOrigins(frontendUrl: string | undefined): string[] {
 }
 
 export function createAuth(db: Db, env: Bindings) {
-  const isHttps = env.BETTER_AUTH_URL.startsWith("https://");
+  const isHttps = env.BETTER_AUTH_URL?.startsWith("https://") ?? false;
   const trustedOrigins = parseAllowedOrigins(env.FRONTEND_URL);
 
   return betterAuth({

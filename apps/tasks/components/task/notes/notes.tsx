@@ -56,30 +56,38 @@ export function Notes({ title, content, done, onDoneChange, onOpen, dragHandlePr
                 }
             }}
             className={cn(
-                "group/notes relative flex min-h-36 w-full flex-col gap-2 rounded-lg border bg-card p-3 text-card-foreground",
+                "group/notes relative flex min-h-36 w-full flex-col gap-1    rounded-lg border bg-card p-3 text-card-foreground",
                 onOpen && "cursor-pointer",
                 className,
             )}
         >
-            <NotesHeader title={title} done={done} onDoneChange={onDoneChange} stage={stage} dragHandleProps={dragHandleProps} />
+            <NotesHeader
+                title={title}
+                done={done}
+                onDoneChange={onDoneChange}
+                stage={stage}
+                dragHandleProps={dragHandleProps}
+            />
 
-            {/* max-h-12 (2 lines at text-base's 1.5rem line-height) + overflow
-                hidden clamps to 2 lines without -webkit-line-clamp, which
-                would make the strikethrough's background paint once across
-                the whole block instead of once per wrapped line. */}
-            <p className={cn("max-h-12 overflow-hidden text-base text-muted-foreground", !preview && "italic")}>
-                <NoteDoneLabel
-                    struck={stage.struck}
-                    // The title already carries the flick — repeating it here
-                    // would shake the same card twice for one toggle.
-                    nudging={false}
-                    onStruck={stage.onStruck}
-                    onFlicked={() => {}}
-                    className="break-words"
-                >
-                    {preview || "No description"}
-                </NoteDoneLabel>
-            </p>
+            <div className={cn(
+                "min-w-0",
+                onDoneChange && "pl-8"
+            )}>
+                <p className={cn(
+                    "line-clamp-3 overflow-hidden text-sm 2xl:text-base text-muted-foreground",
+                    !preview && "italic"
+                )}>
+                    <NoteDoneLabel
+                        struck={stage.struck}
+                        nudging={false}
+                        onStruck={stage.onStruck}
+                        onFlicked={() => { }}
+                        className="break-words"
+                    >
+                        {preview || "Add a description"}
+                    </NoteDoneLabel>
+                </p>
+            </div>
         </div>
     )
 }
