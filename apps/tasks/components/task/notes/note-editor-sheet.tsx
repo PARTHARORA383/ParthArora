@@ -2,12 +2,15 @@
 
 import { useEffect, useState } from "react"
 import { ChevronsRight } from "lucide-react"
+import { toast } from "sonner"
 import { Editor } from "ui/editor"
 import { Button } from "ui/components/button"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "ui/components/tooltip"
 import { cn } from "@/lib/utils"
 import { useBoardStore } from "@/lib/store/board-store"
-import { useUpdateNote } from "@/lib/axios/query/notes"
+import { getApiErrorMessage } from "@/lib/axios/error"
+import { queryClient } from "@/lib/axios/query/query-client"
+import { noteKeys, useUpdateNote } from "@/lib/axios/query/notes"
 import type { Note } from "@/lib/axios/types/notes"
 import { Deadline } from "./deadline"
 
@@ -76,16 +79,22 @@ function NoteEditorPanel({ note }: { note: Note }) {
     const handleSave = async () => {
         const trimmedTitle = title.trim() || "Untitled"
         const deadlineIso = deadline ? deadline.toISOString() : null
-        await updateNote({
-            id: note.id,
-            input: { title: trimmedTitle, content, deadline: deadlineIso },
-        })
-        updateNoteInStore(note.categoryId, note.id, {
-            title: trimmedTitle,
-            content,
-            deadline: deadlineIso,
-        })
-        closeNoteEditor()
+        try {
+            const updated = await updateNote({
+                id: note.id,
+                input: { title: trimmedTitle, content, deadline: deadlineIso },
+            })
+            updateNoteInStore(updated.categoryId, updated.id, {
+                title: updated.title,
+                content: updated.content,
+                deadline: updated.deadline,
+                categoryId: updated.categoryId,
+            })
+            await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(updated.categoryId) })
+            closeNoteEditor()
+        } catch (err) {
+            toast.error(getApiErrorMessage(err, "Failed to update note"))
+        }
     }
 
     return (

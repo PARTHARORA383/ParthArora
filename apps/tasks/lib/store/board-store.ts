@@ -79,6 +79,10 @@ export const useBoardStore = create<BoardState>((set) => ({
                     note.id === noteId ? { ...note, ...patch } : note,
                 ),
             },
+            noteEditor:
+                state.noteEditor?.id === noteId
+                    ? { ...state.noteEditor, ...patch }
+                    : state.noteEditor,
         })),
 
     removeNote: (categoryId, noteId) =>
@@ -115,6 +119,10 @@ export const useBoardStore = create<BoardState>((set) => ({
                     [fromCategoryId]: nextFrom,
                     [toCategoryId]: nextTo,
                 },
+                noteEditor:
+                    state.noteEditor?.id === noteId
+                        ? { ...state.noteEditor, categoryId: toCategoryId }
+                        : state.noteEditor,
             }
         }),
 

@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { LogOut, Plus } from "lucide-react"
+import { toast } from "sonner"
 import { Button } from "ui/components/button"
 import {
     DropdownMenu,
@@ -13,7 +14,8 @@ import {
     DropdownMenuTrigger,
 } from "ui/components/dropdown-menu"
 import { authClient } from "@/lib/auth-client"
-import { useCreateCategory } from "@/lib/axios/query/category"
+import { getApiErrorMessage } from "@/lib/axios/error"
+import { categoryKeys, useCreateCategory } from "@/lib/axios/query/category"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { useBoardStore } from "@/lib/store/board-store"
 import { ThemeToggle } from "@/components/task/theme-toggle"
@@ -32,11 +34,16 @@ export function TaskHeader({ heading }: { heading: string }) {
             (max, category) => Math.max(max, category.position),
             0,
         )
-        const category = await createCategory({
-            title: "New Category",
-            position: maxPosition + 1,
-        })
-        addCategory(category)
+        try {
+            const category = await createCategory({
+                title: "New Category",
+                position: maxPosition + 1,
+            })
+            addCategory(category)
+            await queryClient.invalidateQueries({ queryKey: categoryKeys.all })
+        } catch (err) {
+            toast.error(getApiErrorMessage(err, "Failed to create category"))
+        }
     }
 
     const handleLogout = async () => {

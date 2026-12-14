@@ -14,8 +14,11 @@ import {
     type DragStartEvent,
     type Modifier,
 } from "@dnd-kit/core"
+import { toast } from "sonner"
 import { useBoardStore } from "@/lib/store/board-store"
-import { useUpdateNote, useReorderNote } from "@/lib/axios/query/notes"
+import { getApiErrorMessage } from "@/lib/axios/error"
+import { queryClient } from "@/lib/axios/query/query-client"
+import { noteKeys, useUpdateNote, useReorderNote } from "@/lib/axios/query/notes"
 import { Notes } from "./notes"
 import type { Note } from "@/lib/axios/types/notes"
 
@@ -110,9 +113,9 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
     async function handleDragEnd(event: DragEndEvent) {
         const { active, over } = event
         setActiveNote(null)
-        const startCategoryId = origin.current?.categoryId ?? null
+        const start = origin.current
         origin.current = null
-        if (!over || !startCategoryId) return
+        if (!over || !start) return
 
         const notesByCategoryId = useBoardStore.getState().notesByCategoryId
         const found = findNote(notesByCategoryId, String(active.id))
@@ -138,14 +141,26 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
         const nextPosition = finalNotes[finalIndex + 1]?.position
 
         try {
-            if (targetCategoryId !== startCategoryId) {
+            if (targetCategoryId !== start.categoryId) {
                 await updateNote({ id: note.id, input: { categoryId: targetCategoryId } })
             }
             const reordered = await reorderNote({ id: note.id, input: { prevPosition, nextPosition } })
-            updateNoteInStore(targetCategoryId, note.id, { position: reordered.position })
-        } catch {
-            // Request failed: leave it where the optimistic move put it; a
-            // refetch would correct it if the save actually failed server-side.
+            updateNoteInStore(targetCategoryId, note.id, {
+                position: reordered.position,
+                categoryId: reordered.categoryId,
+            })
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(targetCategoryId) }),
+                ...(targetCategoryId !== start.categoryId
+                    ? [queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(start.categoryId) })]
+                    : []),
+            ])
+        } catch (err) {
+            const latest = findNote(useBoardStore.getState().notesByCategoryId, note.id)
+            if (latest) {
+                moveNote(latest.categoryId, start.categoryId, note.id, start.index)
+            }
+            toast.error(getApiErrorMessage(err, "Failed to move note"))
         }
     }
 
