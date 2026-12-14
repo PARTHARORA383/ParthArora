@@ -6,6 +6,8 @@
   "compatibility_flags": [
     "nodejs_compat"
   ],
+  // Preserve environment variables configured in the Cloudflare Dashboard on `wrangler deploy`.
+  "keep_vars": true,
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
