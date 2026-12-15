@@ -3,6 +3,7 @@
 import * as React from "react"
 import { Node, mergeAttributes, getHTMLFromFragment, type Editor as TiptapEditor } from "@tiptap/core"
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state"
+import type { Node as PMNode } from "@tiptap/pm/model"
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react"
 import { Trash2 } from "lucide-react"
 import { cn } from "../lib/utils"
@@ -210,6 +211,36 @@ export function insertSubtaskBlock(editor: TiptapEditor, range?: { from: number;
   })
 }
 
+/**
+ * Block commands (lists, headings, quotes, code…) run from a subtask's HEADER line would
+ * pull the header out of the block and turn it into that block. Instead, when `range`
+ * sits in a header, drop the typed "/…" text, open a fresh details line right under the
+ * header, and return a range inside it: the block is then created INSIDE the subtask.
+ * Returns `range` unchanged when it isn't in a header.
+ */
+export function stepIntoSubtaskDetails(editor: TiptapEditor, range: { from: number; to: number }) {
+  const { doc } = editor.state
+  const $from = doc.resolve(range.from)
+  if ($from.depth < 2) return range
+  const block = $from.node($from.depth - 1)
+  const isHeader = block.type.name === SUBTASK_NODE_NAME && $from.index($from.depth - 1) === 0
+  if (!isHeader || $from.parent.type.name !== "paragraph") return range
+
+  const headerEnd = $from.after()
+  const removed = range.to - range.from
+  const insertAt = headerEnd - removed
+  const ok = editor
+    .chain()
+    .command(({ tr, state }) => {
+      tr.delete(range.from, range.to)
+      tr.insert(insertAt, state.schema.nodes.paragraph!.create())
+      tr.setSelection(TextSelection.near(tr.doc.resolve(insertAt + 1)))
+      return true
+    })
+    .run()
+  return ok ? { from: insertAt + 1, to: insertAt + 1 } : range
+}
+
 // ---------------------------------------------------------------------------
 // Node view
 // ---------------------------------------------------------------------------
@@ -300,6 +331,7 @@ function SubtaskView({ node, editor, updateAttributes, deleteNode, extension }: 
 // ---------------------------------------------------------------------------
 
 const idRepairKey = new PluginKey("subtaskIdRepair")
+const headerPasteKey = new PluginKey("subtaskHeaderPaste")
 
 export const Subtask = Node.create<SubtaskOptions>({
   name: SUBTASK_NODE_NAME,
@@ -440,6 +472,41 @@ export const Subtask = Node.create<SubtaskOptions>({
   addProseMirrorPlugins() {
     const name = this.name
     return [
+      // Pasting blocks (a list, heading, code…) into a subtask's TITLE keeps the subtask:
+      // the first paragraph's text goes into the title, and every other block becomes details.
+      new Plugin({
+        key: headerPasteKey,
+        props: {
+          handlePaste: (view, _event, slice) => {
+            const { state } = view
+            const { $from } = state.selection
+            if ($from.depth < 2 || $from.parent.type.name !== "paragraph") return false
+            const subtask = $from.node($from.depth - 1)
+            if (subtask.type.name !== name || $from.index($from.depth - 1) !== 0) return false
+
+            const blocks: PMNode[] = []
+            slice.content.forEach((n) => blocks.push(n))
+            // Plain text / inline-only pastes (and a lone paragraph) behave as normal.
+            if (blocks.every((n) => n.type.name === "paragraph") && blocks.length <= 1) return false
+            if (blocks.some((n) => n.type.name === name)) return false
+
+            const first = blocks[0]!
+            const inlineFromFirst = first.type.name === "paragraph" ? first.content : null
+            const details = inlineFromFirst ? blocks.slice(1) : blocks
+            if (details.length === 0 && !inlineFromFirst) return false
+
+            const tr = state.tr
+            tr.deleteSelection()
+            const at = tr.selection.from
+            if (inlineFromFirst) tr.insert(at, inlineFromFirst)
+            // Details go right after the title paragraph.
+            const headerEnd = tr.doc.resolve(tr.selection.from).after()
+            if (details.length) tr.insert(headerEnd, details)
+            view.dispatch(tr.scrollIntoView())
+            return true
+          },
+        },
+      }),
       // Every block needs a unique id. Blocks that arrive without one, or with a
       // duplicate (copy/paste, duplicate), get a fresh id so each maps to its own row.
       new Plugin({

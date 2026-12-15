@@ -100,7 +100,7 @@ export function Notes({ title, content, done, subtasks = [], onDoneChange, onSub
 
             {orderedSubtasks.length > 0 && (
                 <div className={cn(onDoneChange && "pl-8")}>
-                <ul className="space-y-1.5" aria-label="Subtasks">
+                <ul className="space-y-3" aria-label="Subtasks">
                     {orderedSubtasks.map((subtask) => (
                         <SubtaskRow
                             key={subtask.id}
@@ -141,9 +141,9 @@ function SubtaskRow({
                 filled={stage.filled}
                 onDrawn={stage.onDrawn}
                 onToggle={() => onDoneChange?.(!done)}
-                className={cn("-ml-px", !onDoneChange && "pointer-events-none")}
+                className={cn("-ml-px mt-0.5", !onDoneChange && "pointer-events-none")}
             />
-            <div className="min-w-0 flex-1 line-clamp-2 overflow-hidden text-sm leading-5 text-foreground">
+            <div className="min-w-0 flex-1 line-clamp-2 overflow-hidden text-base leading-6 text-foreground">
                 <NoteDoneLabel
                     struck={stage.struck}
                     nudging={stage.nudging}

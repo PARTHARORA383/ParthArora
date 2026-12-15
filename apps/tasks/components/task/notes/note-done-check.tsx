@@ -19,6 +19,9 @@ const STRIKE: Transition = { duration: 0.38, ease: EASE_IN_OUT }
 const NUDGE: Transition = { duration: 0.3, ease: EASE_OUT, times: FLICK_TIMES }
 const INSTANT: Transition = { duration: 0 }
 
+// The same blue as the pill buttons (Tailwind blue-600), in light and dark mode.
+const DONE_BLUE = "oklch(0.546 0.245 262.881)"
+
 // Dashes divide the circumference so the ring closes without a seam.
 const RING_R = 9
 const RING_DASH = `1 ${(2 * Math.PI * RING_R) / 11 - 1}`
@@ -146,7 +149,7 @@ export function NoteDoneCheck({
                     cx="12"
                     cy="12"
                     r="12"
-                    fill="var(--primary)"
+                    fill={DONE_BLUE}
                     style={{ transformBox: "view-box", transformOrigin: "12px 12px" }}
                     initial={false}
                     animate={{ scale: filled ? 1 : 0 }}
@@ -155,7 +158,7 @@ export function NoteDoneCheck({
                 <motion.path
                     d="M7.4 12.4 10.6 15.5 16.6 8.9"
                     fill="none"
-                    stroke="var(--primary-foreground)"
+                    stroke="#ffffff"
                     strokeWidth="2.2"
                     strokeLinecap="round"
                     strokeLinejoin="round"
