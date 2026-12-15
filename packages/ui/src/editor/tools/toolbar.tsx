@@ -4,6 +4,7 @@ import type { Editor } from "@tiptap/core"
 import { Bold, Italic, Underline, Strikethrough, Code, Link as LinkIcon } from "lucide-react"
 import { Button } from "../../components/button"
 import { cn } from "../../lib/utils"
+import { TurnIntoMenu } from "./turn-into"
 
 export type ToolbarProps = {
   editor: Editor
@@ -48,7 +49,11 @@ export function Toolbar({ editor, containerRef }: ToolbarProps) {
     }
 
     const onSelectionUpdate = () => updatePosition()
-    const onTransaction = () => forceUpdate()
+    const onTransaction = () => {
+      forceUpdate()
+      // A converted block can change height; keep the toolbar glued to the selection.
+      updatePosition()
+    }
 
     editor.on("selectionUpdate", onSelectionUpdate)
     editor.on("blur", onSelectionUpdate)
@@ -130,6 +135,8 @@ export function Toolbar({ editor, containerRef }: ToolbarProps) {
       // app's stylesheet happened to generate.
       style={{ position: "fixed", zIndex: 1000, transform: "translateX(-50%)", top: position.top, left: position.left }}
     >
+      <TurnIntoMenu editor={editor} />
+      <div className="mx-0.5 h-5 w-px bg-border" />
       {items.map(({ label, icon: Icon, isActive, onClick }) => (
         <Button
           key={label}

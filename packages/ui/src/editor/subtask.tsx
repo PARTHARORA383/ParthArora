@@ -258,6 +258,50 @@ export function insertSubtaskBlock(editor: TiptapEditor, range?: { from: number;
 }
 
 /**
+ * Turn the selected top-level blocks into subtasks (the toolbar's "Turn into → Subtask"):
+ * a paragraph/heading becomes one subtask titled with its text, a list becomes one subtask
+ * per item. Other blocks in the selection are left as they are.
+ */
+export function turnSelectionIntoSubtasks(editor: TiptapEditor): boolean {
+  const { state } = editor
+  const { from, to } = state.selection
+  const subtaskType = state.schema.nodes[SUBTASK_NODE_NAME]
+  const paragraph = state.schema.nodes.paragraph
+  if (!subtaskType || !paragraph) return false
+  const detailNames = detailNamesOf(editor)
+
+  const blocks: { node: PMNode; pos: number }[] = []
+  state.doc.nodesBetween(from, to, (node, pos, parent) => {
+    if (parent === state.doc) blocks.push({ node, pos })
+    return false
+  })
+  if (blocks.length === 0 || blocks.some(({ node }) => node.type.name === SUBTASK_NODE_NAME)) return false
+
+  let changed = false
+  const replacement: PMNode[] = []
+  for (const { node } of blocks) {
+    if (LIST_NODE_NAMES.includes(node.type.name)) {
+      replacement.push(...listToSubtasks(state.schema, node, detailNames))
+      changed = true
+    } else if (node.type.name === "paragraph" || node.type.name === "heading") {
+      const header = paragraph.create(null, node.content)
+      replacement.push(subtaskType.create({ id: crypto.randomUUID() }, [header]))
+      changed = true
+    } else {
+      replacement.push(node)
+    }
+  }
+  if (!changed) return false
+
+  const start = blocks[0]!.pos
+  const last = blocks[blocks.length - 1]!
+  const tr = state.tr.replaceWith(start, last.pos + last.node.nodeSize, replacement)
+  editor.view.dispatch(tr.scrollIntoView())
+  editor.commands.focus()
+  return true
+}
+
+/**
  * Block commands (lists, headings, quotes, code…) run from a subtask's HEADER line would
  * pull the header out of the block and turn it into that block. Instead, when `range`
  * sits in a header, drop the typed "/…" text, open a fresh details line right under the
