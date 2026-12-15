@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "ui/theme-provider";
 import QueryProvider from "@/lib/axios/query/query-provider";
 import { AppToaster } from "@/components/task/toaster";
+import { PageLoadStatus } from "@/components/task/page-load-status";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -37,6 +38,7 @@ export default function RootLayout({
           <ThemeProvider>
             {children}
             <AppToaster />
+            <PageLoadStatus />
           </ThemeProvider>
         </QueryProvider>
       </body>
