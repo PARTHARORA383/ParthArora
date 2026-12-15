@@ -194,12 +194,58 @@ export function setAllSubtasksDone(editor: TiptapEditor, done: boolean) {
   return changed
 }
 
-/** Insert an empty subtask block at the cursor (used by the slash command). */
+const LIST_NODE_NAMES = ["bulletList", "orderedList", "taskList"]
+
+/** The detail node names the subtask extension currently allows (falls back to a safe set). */
+function detailNamesOf(editor: TiptapEditor): string[] {
+  const ext = editor.extensionManager.extensions.find((e) => e.name === SUBTASK_NODE_NAME)
+  return ((ext?.options as SubtaskOptions | undefined)?.detailNodes ?? ["paragraph"]) as string[]
+}
+
+/**
+ * One subtask per list item: the item's first line becomes the title, anything else inside
+ * the item (extra paragraphs, nested lists…) becomes that subtask's details. Ticked task items
+ * become done subtasks.
+ */
+function listToSubtasks(schema: PMNode["type"]["schema"], list: PMNode, detailNames: string[]): PMNode[] {
+  const subtaskType = schema.nodes[SUBTASK_NODE_NAME]!
+  const paragraph = schema.nodes.paragraph!
+  const out: PMNode[] = []
+  list.forEach((item) => {
+    let header = paragraph.create()
+    const details: PMNode[] = []
+    item.forEach((child, _offset, index) => {
+      if (index === 0 && child.isTextblock) header = paragraph.create(null, child.content)
+      else if (detailNames.includes(child.type.name)) details.push(child)
+    })
+    out.push(subtaskType.create({ id: crypto.randomUUID(), done: Boolean(item.attrs.checked) }, [header, ...details]))
+  })
+  return out
+}
+
+/**
+ * Insert a subtask block at the cursor (used by the slash command). When the cursor is in a
+ * top-level list, the whole list is converted: one subtask per list item.
+ */
 export function insertSubtaskBlock(editor: TiptapEditor, range?: { from: number; to: number }) {
+  if (range) editor.chain().focus().deleteRange(range).run()
+
+  const { state } = editor
+  const $pos = state.doc.resolve(state.selection.from)
+  const listDepth = $pos.depth >= 1 && LIST_NODE_NAMES.includes($pos.node(1).type.name) ? 1 : 0
+  if (listDepth) {
+    const list = $pos.node(1)
+    const subtasks = listToSubtasks(state.schema, list, detailNamesOf(editor))
+    if (subtasks.length) {
+      const tr = state.tr.replaceWith($pos.before(1), $pos.after(1), subtasks)
+      editor.view.dispatch(tr.scrollIntoView())
+      editor.commands.focus()
+      return
+    }
+  }
+
   const id = crypto.randomUUID()
-  const chain = editor.chain().focus()
-  if (range) chain.deleteRange(range)
-  chain.insertContent({ type: SUBTASK_NODE_NAME, attrs: { id }, content: [{ type: "paragraph" }] }).run()
+  editor.chain().focus().insertContent({ type: SUBTASK_NODE_NAME, attrs: { id }, content: [{ type: "paragraph" }] }).run()
 
   // Put the cursor inside the new block so the user can type its title.
   editor.state.doc.descendants((node, pos) => {
@@ -471,9 +517,10 @@ export const Subtask = Node.create<SubtaskOptions>({
 
   addProseMirrorPlugins() {
     const name = this.name
+    const detailNames = this.options.detailNodes
     return [
-      // Pasting blocks (a list, heading, code…) into a subtask's TITLE keeps the subtask:
-      // the first paragraph's text goes into the title, and every other block becomes details.
+      // Pasting into a subtask's TITLE keeps the subtask: a paragraph's text joins the title,
+      // each list item becomes its own subtask, and other blocks become details.
       new Plugin({
         key: headerPasteKey,
         props: {
@@ -484,24 +531,72 @@ export const Subtask = Node.create<SubtaskOptions>({
             const subtask = $from.node($from.depth - 1)
             if (subtask.type.name !== name || $from.index($from.depth - 1) !== 0) return false
 
-            const blocks: PMNode[] = []
+            let blocks: PMNode[] = []
             slice.content.forEach((n) => blocks.push(n))
+            // Plain-text bullets ("- a", "• b", "1. c" on consecutive lines) count as a list.
+            const marker = /^\s*(?:[-*•–—▪◦]|\d+[.)])\s+/
+            const lines = blocks.filter((n) => n.type.name === "paragraph" && n.content.size > 0)
+            if (
+              blocks.length >= 2 &&
+              lines.length === blocks.length &&
+              blocks.every((n) => marker.test(n.textContent)) &&
+              state.schema.nodes.bulletList &&
+              state.schema.nodes.listItem
+            ) {
+              const { bulletList, listItem, paragraph } = state.schema.nodes
+              blocks = [
+                bulletList.create(
+                  null,
+                  blocks.map((n) => listItem.create(null, paragraph.create(null, state.schema.text(n.textContent.replace(marker, ""))))),
+                ),
+              ]
+            }
             // Plain text / inline-only pastes (and a lone paragraph) behave as normal.
             if (blocks.every((n) => n.type.name === "paragraph") && blocks.length <= 1) return false
             if (blocks.some((n) => n.type.name === name)) return false
 
             const first = blocks[0]!
-            const inlineFromFirst = first.type.name === "paragraph" ? first.content : null
-            const details = inlineFromFirst ? blocks.slice(1) : blocks
-            if (details.length === 0 && !inlineFromFirst) return false
+            const titleInline = first.type.name === "paragraph" ? first.content : null
+            const rest = titleInline ? blocks.slice(1) : blocks
+
+            // Lists become one subtask per item; other blocks become this subtask's details.
+            let newSubtasks: PMNode[] = []
+            let details: PMNode[] = []
+            for (const block of rest) {
+              if (LIST_NODE_NAMES.includes(block.type.name)) {
+                newSubtasks = newSubtasks.concat(listToSubtasks(state.schema, block, detailNames))
+              } else if (detailNames.includes(block.type.name)) {
+                details.push(block)
+              }
+            }
+            if (!titleInline && details.length === 0 && newSubtasks.length === 0) return false
 
             const tr = state.tr
             tr.deleteSelection()
-            const at = tr.selection.from
-            if (inlineFromFirst) tr.insert(at, inlineFromFirst)
-            // Details go right after the title paragraph.
+            if (titleInline) tr.insert(tr.selection.from, titleInline)
+
+            // A still-empty title takes the first pasted item, so N items give N subtasks.
+            const headerNode = tr.doc.resolve(tr.selection.from).parent
+            if (headerNode.content.size === 0 && newSubtasks.length) {
+              const takeover = newSubtasks.shift()!
+              const at = tr.selection.from
+              tr.insert(at, takeover.firstChild!.content)
+              details = [...Array.from({ length: takeover.childCount - 1 }, (_, i) => takeover.child(i + 1)), ...details]
+            }
+
             const headerEnd = tr.doc.resolve(tr.selection.from).after()
             if (details.length) tr.insert(headerEnd, details)
+
+            if (newSubtasks.length) {
+              const $now = tr.doc.resolve(tr.selection.from)
+              const subtaskEnd = $now.after($now.depth - 1)
+              tr.insert(subtaskEnd, newSubtasks)
+              // Leave the cursor at the end of the last new subtask's title.
+              const before = newSubtasks.slice(0, -1).reduce((n, node) => n + node.nodeSize, 0)
+              const last = newSubtasks[newSubtasks.length - 1]!
+              const target = subtaskEnd + before + last.firstChild!.nodeSize
+              tr.setSelection(TextSelection.near(tr.doc.resolve(target), -1))
+            }
             view.dispatch(tr.scrollIntoView())
             return true
           },
