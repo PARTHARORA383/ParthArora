@@ -13,6 +13,7 @@ import {
     type EditorProps,
 } from "ui/editor"
 import { Button } from "ui/components/button"
+import { hasInlineMarkdown, renderInlineMarkdown } from "./inline-markdown"
 import { Checkbox } from "ui/components/checkbox"
 import {
     Dialog,
@@ -165,6 +166,12 @@ function NoteEditorPanel({ note }: { note: Note }) {
     const { mutateAsync: deleteNote, isPending: isDeleting } = useDeleteNote()
 
     const [title, setTitle] = useState(note.title)
+    const [titleFocused, setTitleFocused] = useState(false)
+    const titleInputRef = useRef<HTMLInputElement>(null)
+    // Switching from the rendered title to the input: put the caret in it.
+    useEffect(() => {
+        if (titleFocused) titleInputRef.current?.focus()
+    }, [titleFocused])
     const [content, setContent] = useState(() => toEditorContent(note))
     const [deadline, setDeadline] = useState<Date | null>(() =>
         note.deadline ? new Date(note.deadline) : null,
@@ -387,17 +394,37 @@ function NoteEditorPanel({ note }: { note: Note }) {
             </TooltipProvider>
 
             <div className="flex shrink-0 items-start px-4 pt-4 pb-2">
-                <input
-                    value={title}
-                    disabled={isBusy}
-                    onChange={(event) => setTitle(event.target.value)}
-                    placeholder="Untitled"
-                    className={cn(
-                        "w-full truncate bg-transparent text-2xl font-semibold text-foreground outline-none placeholder:text-muted-foreground",
-                        done && "text-muted-foreground line-through",
-                    )}
-                    aria-label="Note title"
-                />
+                {/* While not editing, a title containing markdown shows rendered; focus swaps in the raw input. */}
+                {!titleFocused && hasInlineMarkdown(title) ? (
+                    <div
+                        role="textbox"
+                        aria-label="Note title"
+                        tabIndex={isBusy ? -1 : 0}
+                        onClick={() => !isBusy && setTitleFocused(true)}
+                        onFocus={() => !isBusy && setTitleFocused(true)}
+                        className={cn(
+                            "w-full cursor-text break-words text-2xl font-semibold text-foreground",
+                            done && "text-muted-foreground line-through",
+                        )}
+                    >
+                        {renderInlineMarkdown(title)}
+                    </div>
+                ) : (
+                    <input
+                        ref={titleInputRef}
+                        value={title}
+                        disabled={isBusy}
+                        onChange={(event) => setTitle(event.target.value)}
+                        onFocus={() => setTitleFocused(true)}
+                        onBlur={() => setTitleFocused(false)}
+                        placeholder="Untitled"
+                        className={cn(
+                            "w-full truncate bg-transparent text-2xl font-semibold text-foreground outline-none placeholder:text-muted-foreground",
+                            done && "text-muted-foreground line-through",
+                        )}
+                        aria-label="Note title"
+                    />
+                )}
             </div>
 
             <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-3">

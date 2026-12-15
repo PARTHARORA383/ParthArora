@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils"
 import type { Subtask } from "@/lib/axios/types/notes"
 import { NoteDoneCheck, NoteDoneLabel, useDoneStage } from "./note-done-check"
 import { NotesHeader } from "./notes-header"
+import { renderInlineHtml, renderInlineMarkdown } from "./inline-markdown"
 
 export type NotesProps = {
     id: string
@@ -29,8 +30,9 @@ export type NotesProps = {
     className?: string
 }
 
-// The editor stores rich text as HTML — strip tags down to a plain-text
-// preview rather than rendering it (which would run arbitrary markup).
+// The editor stores rich text as HTML. We only use this to decide whether
+// there is anything to preview; the preview itself is built as React elements
+// (renderInlineHtml), never injected as HTML.
 function toPlainText(html: string) {
     return html
         .replace(/<[^>]+>/g, " ")
@@ -81,7 +83,7 @@ export function Notes({ title, content, done, subtasks = [], onDoneChange, onSub
             {/* No description -> nothing here at all, so the title is followed
                 directly by the subtasks (or stands alone). */}
             {preview && (
-                <div className={cn("min-w-0", onDoneChange && "pl-8")}>
+                <div className={cn("-mt-1 min-w-0", onDoneChange && "pl-8")}>
                     <p className="line-clamp-2 overflow-hidden text-sm 2xl:text-base text-muted-foreground">
                         <NoteDoneLabel
                             struck={stage.struck}
@@ -90,7 +92,7 @@ export function Notes({ title, content, done, subtasks = [], onDoneChange, onSub
                             onFlicked={() => { }}
                             className="break-words"
                         >
-                            {preview}
+                            {renderInlineHtml(content ?? "")}
                         </NoteDoneLabel>
                     </p>
                 </div>
@@ -149,7 +151,7 @@ function SubtaskRow({
                     onFlicked={stage.onFlicked}
                     className="break-words"
                 >
-                    {title}
+                    {renderInlineMarkdown(title)}
                 </NoteDoneLabel>
             </div>
         </li>

@@ -3,6 +3,7 @@
 import { GripVertical, Trash2 } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "ui/components/tooltip"
 import { cn } from "@/lib/utils"
+import { renderInlineMarkdown } from "./inline-markdown"
 import { NoteDoneCheck, NoteDoneLabel, type useDoneStage } from "./note-done-check"
 
 export type NotesHeaderProps = {
@@ -46,7 +47,7 @@ export function NotesHeader({ title, done = false, onDoneChange, onDelete, stage
                     onFlicked={stage.onFlicked}
                     className="break-words"
                 >
-                    {title.trim() ? title : "Add a title"}
+                    {title.trim() ? renderInlineMarkdown(title) : "Add a title"}
                 </NoteDoneLabel>
             </div>
 
