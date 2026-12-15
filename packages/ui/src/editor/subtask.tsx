@@ -52,6 +52,12 @@ export type SubtaskOptions = {
   useDoneStage: ((done: boolean) => SubtaskDoneStage) | null
   /** The animated done circle. */
   DoneCheck: React.ComponentType<SubtaskDoneCheckProps> | null
+  /**
+   * Node types allowed under the header (its details). Every name must exist in
+   * the editor's schema. `subtask` itself is deliberately not listed, so subtasks
+   * can't nest.
+   */
+  detailNodes: string[]
 }
 
 function useInstantDoneStage(done: boolean): SubtaskDoneStage {
@@ -299,13 +305,28 @@ export const Subtask = Node.create<SubtaskOptions>({
   name: SUBTASK_NODE_NAME,
   group: "block",
   priority: 1000,
-  // Header paragraph, then free-form details. `subtask` isn't in the allowed
-  // list, so a subtask can never contain another subtask.
-  content: "paragraph (paragraph | bulletList | orderedList | blockquote)*",
+  // Header paragraph, then free-form details (see `detailNodes`).
+  content() {
+    return `paragraph (${this.options.detailNodes.join(" | ")})*`
+  },
   defining: true,
 
   addOptions() {
-    return { DeadlineControl: null, useDoneStage: null, DoneCheck: null }
+    return {
+      DeadlineControl: null,
+      useDoneStage: null,
+      DoneCheck: null,
+      detailNodes: [
+        "paragraph",
+        "heading",
+        "bulletList",
+        "orderedList",
+        "taskList",
+        "blockquote",
+        "codeBlock",
+        "horizontalRule",
+      ],
+    }
   },
 
   addAttributes() {
@@ -352,32 +373,57 @@ export const Subtask = Node.create<SubtaskOptions>({
       return null
     }
 
+    // Replace a completely empty subtask with a plain paragraph.
+    const unwrapEmptySubtask = (editor: TiptapEditor, start: number, size: number) =>
+      editor
+        .chain()
+        .command(({ tr, state }) => {
+          tr.replaceWith(start, start + size, state.schema.nodes.paragraph!.create())
+          tr.setSelection(TextSelection.near(tr.doc.resolve(start + 1)))
+          return true
+        })
+        .run()
+
     return {
-      // Enter inside the block adds a details line (default behaviour). Enter on an
-      // empty last details line ends the subtask and returns to the document.
+      // The flow:
+      //   header + Enter      -> a details line (default split)
+      //   details + Enter     -> another details line (default split)
+      //   EMPTY details line + Enter -> leave this subtask and start the next one
+      //   EMPTY subtask + Enter      -> turn it back into a normal paragraph
       Enter: ({ editor }) => {
         const found = findSubtask(editor)
         if (!found) return false
         const { $from, depth, node } = found
+        if (!editor.state.selection.empty) return false
         const isDirectChild = $from.depth === depth + 1
-        const childIndex = $from.index(depth)
-        const isEmptyLastDetail =
-          isDirectChild &&
-          childIndex > 0 &&
-          childIndex === node.childCount - 1 &&
-          $from.parent.type.name === "paragraph" &&
-          $from.parent.content.size === 0
-        if (!isEmptyLastDetail) return false
+        if (!isDirectChild || $from.parent.type.name !== "paragraph" || $from.parent.content.size !== 0) return false
 
-        const lineFrom = $from.before()
-        const lineTo = $from.after()
-        const afterBlock = $from.after(depth) - (lineTo - lineFrom)
-        return editor
-          .chain()
-          .deleteRange({ from: lineFrom, to: lineTo })
-          .insertContentAt(afterBlock, { type: "paragraph" })
-          .focus(afterBlock + 1)
-          .run()
+        const childIndex = $from.index(depth)
+
+        // Nothing written at all: Enter is the way out of subtask mode.
+        if (childIndex === 0 && node.childCount === 1) {
+          return unwrapEmptySubtask(editor, $from.before(depth), node.nodeSize)
+        }
+
+        // Empty last details line: drop it, then start the next subtask right after.
+        if (childIndex > 0 && childIndex === node.childCount - 1) {
+          const lineFrom = $from.before()
+          const lineTo = $from.after()
+          const afterBlock = $from.after(depth) - (lineTo - lineFrom)
+          return editor
+            .chain()
+            .deleteRange({ from: lineFrom, to: lineTo })
+            .insertContentAt(afterBlock, {
+              type: name,
+              attrs: { id: crypto.randomUUID() },
+              content: [{ type: "paragraph" }],
+            })
+            // afterBlock + 1 enters the new block, + 1 more enters its header paragraph.
+            .focus(afterBlock + 2)
+            .run()
+        }
+
+        return false
       },
       // Backspace in a completely empty subtask turns it back into a paragraph.
       Backspace: ({ editor }) => {
@@ -386,16 +432,7 @@ export const Subtask = Node.create<SubtaskOptions>({
         const { $from, depth, node } = found
         if (!editor.state.selection.empty) return false
         if (node.childCount !== 1 || node.content.size > 2 || $from.parent.content.size !== 0) return false
-
-        const start = $from.before(depth)
-        return editor
-          .chain()
-          .command(({ tr, state }) => {
-            tr.replaceWith(start, start + node.nodeSize, state.schema.nodes.paragraph!.create())
-            tr.setSelection(TextSelection.near(tr.doc.resolve(start + 1)))
-            return true
-          })
-          .run()
+        return unwrapEmptySubtask(editor, $from.before(depth), node.nodeSize)
       },
     }
   },
