@@ -1,4 +1,5 @@
 import * as React from "react"
+import { createPortal } from "react-dom"
 import type { Editor } from "@tiptap/core"
 import { Bold, Italic, Underline, Strikethrough, Code, Link as LinkIcon } from "lucide-react"
 import { Button } from "../../components/button"
@@ -37,10 +38,12 @@ export function Toolbar({ editor, containerRef }: ToolbarProps) {
         return
       }
 
-      const containerRect = container.getBoundingClientRect()
+      // Viewport coordinates, rendered in a portal: the toolbar must sit above the
+      // sheet header, title and every scroll container instead of being clipped by them.
+      const above = rect.top - 48
       setPosition({
-        top: rect.top - containerRect.top + container.scrollTop - 48,
-        left: rect.left - containerRect.left + container.scrollLeft + rect.width / 2,
+        top: above < 8 ? rect.bottom + 8 : above,
+        left: Math.max(120, Math.min(rect.left + rect.width / 2, window.innerWidth - 120)),
       })
     }
 
@@ -50,8 +53,13 @@ export function Toolbar({ editor, containerRef }: ToolbarProps) {
     editor.on("selectionUpdate", onSelectionUpdate)
     editor.on("blur", onSelectionUpdate)
     editor.on("transaction", onTransaction)
+    // Fixed positioning: follow the selection when anything scrolls or resizes.
+    window.addEventListener("scroll", onSelectionUpdate, true)
+    window.addEventListener("resize", onSelectionUpdate)
 
     return () => {
+      window.removeEventListener("scroll", onSelectionUpdate, true)
+      window.removeEventListener("resize", onSelectionUpdate)
       editor.off("selectionUpdate", onSelectionUpdate)
       editor.off("blur", onSelectionUpdate)
       editor.off("transaction", onTransaction)
@@ -115,10 +123,12 @@ export function Toolbar({ editor, containerRef }: ToolbarProps) {
     },
   ]
 
-  return (
+  return createPortal(
     <div
-      className="absolute z-50 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border bg-popover p-1 shadow-md"
-      style={{ top: position.top, left: position.left }}
+      className="flex items-center gap-0.5 rounded-lg border bg-popover p-1 shadow-md"
+      // Positioning is inline (not utility classes) so it can never depend on what the
+      // app's stylesheet happened to generate.
+      style={{ position: "fixed", zIndex: 1000, transform: "translateX(-50%)", top: position.top, left: position.left }}
     >
       {items.map(({ label, icon: Icon, isActive, onClick }) => (
         <Button
@@ -135,6 +145,7 @@ export function Toolbar({ editor, containerRef }: ToolbarProps) {
           <Icon className="size-4" />
         </Button>
       ))}
-    </div>
+    </div>,
+    document.body,
   )
 }
