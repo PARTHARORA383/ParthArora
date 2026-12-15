@@ -12,7 +12,7 @@ import {
     stripSubtaskBlocks,
     type EditorProps,
 } from "ui/editor"
-import { Button } from "ui/components/button"
+import { PillButton } from "ui/components/pill-button"
 import { renderInlineMarkdown } from "./inline-markdown"
 import {
     Dialog,
@@ -142,12 +142,12 @@ export function NoteEditorSheet() {
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button type="button" variant="outline" onClick={cancelPendingEditorAction}>
+                        <PillButton type="button" variant="secondary" onClick={cancelPendingEditorAction}>
                             Keep editing
-                        </Button>
-                        <Button type="button" variant="destructive" onClick={confirmPendingEditorAction}>
+                        </PillButton>
+                        <PillButton type="button" variant="destructive" onClick={confirmPendingEditorAction}>
                             Discard changes
-                        </Button>
+                        </PillButton>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -463,12 +463,12 @@ function NoteEditorPanel({ note }: { note: Note }) {
 
             <div className="flex shrink-0 items-center justify-end gap-2 border-t p-4">
                 <div className="flex items-center gap-2">
-                    <Button variant="outline" onClick={requestCloseNoteEditor} disabled={isBusy}>
+                    <PillButton variant="secondary" onClick={requestCloseNoteEditor} disabled={isBusy}>
                         Cancel
-                    </Button>
-                    <Button onClick={handleSave} disabled={isBusy}>
+                    </PillButton>
+                    <PillButton onClick={handleSave} disabled={isBusy}>
                         {isSaving ? "Saving..." : "Save"}
-                    </Button>
+                    </PillButton>
                 </div>
             </div>
 
@@ -481,22 +481,22 @@ function NoteEditorPanel({ note }: { note: Note }) {
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button
+                        <PillButton
                             type="button"
-                            variant="outline"
+                            variant="secondary"
                             onClick={() => setDeleteDialogOpen(false)}
                             disabled={isDeleting}
                         >
                             Cancel
-                        </Button>
-                        <Button
+                        </PillButton>
+                        <PillButton
                             type="button"
                             variant="destructive"
                             onClick={handleDeleteNote}
                             disabled={isDeleting}
                         >
                             {isDeleting ? "Deleting..." : "Delete"}
-                        </Button>
+                        </PillButton>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

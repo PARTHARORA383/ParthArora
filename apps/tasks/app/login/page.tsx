@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { Button } from "ui/components/button";
+import { PillButton } from "ui/components/pill-button";
 import { ThemeToggle } from "@/components/task/theme-toggle";
 
 function GoogleIcon() {
@@ -83,27 +83,27 @@ export default function LoginPage() {
         </div>
 
         <div className="mt-6 flex flex-col gap-3">
-          <Button
+          <PillButton
             type="button"
-            variant="outline"
-            className="w-full justify-center gap-2"
+            variant="secondary"
+            className="h-9 w-full justify-center gap-2 text-sm"
             disabled={loadingProvider !== null}
             onClick={() => handleSocialLogin("google")}
           >
             <GoogleIcon />
             {loadingProvider === "google" ? "Redirecting to Google..." : "Continue with Google"}
-          </Button>
+          </PillButton>
 
-          <Button
+          <PillButton
             type="button"
-            variant="outline"
-            className="w-full justify-center gap-2"
+            variant="secondary"
+            className="h-9 w-full justify-center gap-2 text-sm"
             disabled={loadingProvider !== null}
             onClick={() => handleSocialLogin("github")}
           >
             <GitHubIcon />
             {loadingProvider === "github" ? "Redirecting to GitHub..." : "Continue with GitHub"}
-          </Button>
+          </PillButton>
         </div>
 
         {error && (
