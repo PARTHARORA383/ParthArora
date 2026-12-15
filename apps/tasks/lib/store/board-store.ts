@@ -2,6 +2,11 @@ import { create } from "zustand"
 import type { Category } from "@/lib/axios/types/category"
 import type { Note } from "@/lib/axios/types/notes"
 
+type PendingEditorAction =
+    | { type: "close" }
+    | { type: "open"; note: Note }
+    | null
+
 type BoardState = {
     categories: Category[]
     // Notes are fetched per category (GET /notes/:categoryId), so they're
@@ -11,6 +16,8 @@ type BoardState = {
     // the API first (so it has a real id) and then opened here like any
     // other — the sheet itself only ever edits/updates, never creates.
     noteEditor: Note | null
+    noteEditorDirty: boolean
+    pendingEditorAction: PendingEditorAction
 
     setCategories: (categories: Category[]) => void
     addCategory: (category: Category) => void
@@ -27,8 +34,13 @@ type BoardState = {
     // display order; only a drop computes real `position` values from it.
     moveNote: (fromCategoryId: string, toCategoryId: string, noteId: string, toIndex: number) => void
 
+    setNoteEditorDirty: (dirty: boolean) => void
     openNoteEditor: (note: Note) => void
     closeNoteEditor: () => void
+    requestOpenNoteEditor: (note: Note) => void
+    requestCloseNoteEditor: () => void
+    confirmPendingEditorAction: () => void
+    cancelPendingEditorAction: () => void
     resetBoard: () => void
 }
 
@@ -36,6 +48,8 @@ export const useBoardStore = create<BoardState>((set) => ({
     categories: [],
     notesByCategoryId: {},
     noteEditor: null,
+    noteEditorDirty: false,
+    pendingEditorAction: null,
 
     setCategories: (categories) => set({ categories }),
 
@@ -59,9 +73,15 @@ export const useBoardStore = create<BoardState>((set) => ({
         }),
 
     setNotesForCategory: (categoryId, notes) =>
-        set((state) => ({
-            notesByCategoryId: { ...state.notesByCategoryId, [categoryId]: notes },
-        })),
+        set((state) => {
+            const updatedOpen = state.noteEditor
+                ? notes.find((note) => note.id === state.noteEditor?.id)
+                : undefined
+            return {
+                notesByCategoryId: { ...state.notesByCategoryId, [categoryId]: notes },
+                noteEditor: updatedOpen ?? state.noteEditor,
+            }
+        }),
 
     addNote: (note) =>
         set((state) => ({
@@ -93,6 +113,9 @@ export const useBoardStore = create<BoardState>((set) => ({
                     (note) => note.id !== noteId,
                 ),
             },
+            ...(state.noteEditor?.id === noteId
+                ? { noteEditor: null, noteEditorDirty: false, pendingEditorAction: null }
+                : {}),
         })),
 
     moveNote: (fromCategoryId, toCategoryId, noteId, toIndex) =>
@@ -126,7 +149,49 @@ export const useBoardStore = create<BoardState>((set) => ({
             }
         }),
 
-    openNoteEditor: (note) => set({ noteEditor: note }),
-    closeNoteEditor: () => set({ noteEditor: null }),
-    resetBoard: () => set({ categories: [], notesByCategoryId: {}, noteEditor: null }),
+    setNoteEditorDirty: (dirty) => set({ noteEditorDirty: dirty }),
+
+    openNoteEditor: (note) =>
+        set({ noteEditor: note, noteEditorDirty: false, pendingEditorAction: null }),
+
+    closeNoteEditor: () =>
+        set({ noteEditor: null, noteEditorDirty: false, pendingEditorAction: null }),
+
+    requestOpenNoteEditor: (note) =>
+        set((state) => {
+            if (state.noteEditor && state.noteEditor.id !== note.id && state.noteEditorDirty) {
+                return { pendingEditorAction: { type: "open", note } }
+            }
+            if (state.noteEditor?.id === note.id) return state
+            return { noteEditor: note, noteEditorDirty: false, pendingEditorAction: null }
+        }),
+
+    requestCloseNoteEditor: () =>
+        set((state) => {
+            if (state.noteEditor && state.noteEditorDirty) {
+                return { pendingEditorAction: { type: "close" } }
+            }
+            return { noteEditor: null, noteEditorDirty: false, pendingEditorAction: null }
+        }),
+
+    confirmPendingEditorAction: () =>
+        set((state) => {
+            const action = state.pendingEditorAction
+            if (!action) return state
+            if (action.type === "close") {
+                return { noteEditor: null, noteEditorDirty: false, pendingEditorAction: null }
+            }
+            return { noteEditor: action.note, noteEditorDirty: false, pendingEditorAction: null }
+        }),
+
+    cancelPendingEditorAction: () => set({ pendingEditorAction: null }),
+
+    resetBoard: () =>
+        set({
+            categories: [],
+            notesByCategoryId: {},
+            noteEditor: null,
+            noteEditorDirty: false,
+            pendingEditorAction: null,
+        }),
 }))

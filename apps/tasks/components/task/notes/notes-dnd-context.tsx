@@ -141,13 +141,16 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
         const nextPosition = finalNotes[finalIndex + 1]?.position
 
         try {
+            let version: number | undefined
             if (targetCategoryId !== start.categoryId) {
-                await updateNote({ id: note.id, input: { categoryId: targetCategoryId } })
+                const moved = await updateNote({ id: note.id, input: { categoryId: targetCategoryId } })
+                version = moved.version
             }
             const reordered = await reorderNote({ id: note.id, input: { prevPosition, nextPosition } })
             updateNoteInStore(targetCategoryId, note.id, {
                 position: reordered.position,
                 categoryId: reordered.categoryId,
+                ...(version !== undefined ? { version } : {}),
             })
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(targetCategoryId) }),
@@ -200,7 +203,13 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
             <DragOverlay dropAnimation={null}>
                 {activeNote && (
                     <div className="rotate-2 scale-[1.03] cursor-grabbing shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45)]">
-                        <Notes id={activeNote.id} title={activeNote.title} content={activeNote.content} />
+                        <Notes
+                            id={activeNote.id}
+                            title={activeNote.title}
+                            content={activeNote.content}
+                            done={activeNote.done}
+                            subtasks={activeNote.subtasks}
+                        />
                     </div>
                 )}
             </DragOverlay>

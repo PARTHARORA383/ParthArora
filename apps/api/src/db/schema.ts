@@ -4,9 +4,11 @@ import {
   uuid,
   text,
   doublePrecision,
+  integer,
   boolean,
   timestamp,
   index,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { user, session, account, verification } from "./auth-schema.js";
 
@@ -35,16 +37,24 @@ export const notesTable = pgTable(
     categoryId: uuid("category_id")
       .notNull()
       .references(() => categoriesTable.id, { onDelete: "cascade" }),
+    parentId: uuid("parent_id").references(
+      (): AnyPgColumn => notesTable.id,
+      { onDelete: "cascade" }
+    ),
     title: text("title").notNull(),
     position: doublePrecision("position").notNull(),
     done: boolean("done").notNull().default(false),
     content: text("content"),
     deadline: timestamp("deadline"),
+    // Optimistic-concurrency token: bumped on every PUT of a parent note.
+    version: integer("version").notNull().default(1),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
-  (table) => [index("notes_categoryId_idx").on(table.categoryId)],
-);
+  (table) => [
+    index("notes_categoryId_idx").on(table.categoryId),
+    index("notes_parentId_idx").on(table.parentId),
+  ],);
 
 export const relations = defineRelations(
   {
@@ -96,6 +106,16 @@ export const relations = defineRelations(
       category: r.one.categoriesTable({
         from: r.notesTable.categoryId,
         to: r.categoriesTable.id,
+      }),
+
+      parent: r.one.notesTable({
+        from: r.notesTable.parentId,
+        to: r.notesTable.id,
+      }),
+
+      subtasks: r.many.notesTable({
+        from: r.notesTable.id,
+        to: r.notesTable.parentId,
       }),
     },
   }),

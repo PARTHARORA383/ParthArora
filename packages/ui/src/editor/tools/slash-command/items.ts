@@ -5,6 +5,7 @@ import {
   List,
   ListOrdered,
   ListTodo,
+  CheckSquare,
   Code2,
   Quote,
   Minus,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react"
 import type { Editor, Range } from "@tiptap/core"
 import type { EditorFeatures } from "../../types"
+import { insertSubtaskBlock } from "../../subtask"
 
 export type SlashCommandCategory = "Basic tools" | "Media"
 
@@ -113,6 +115,17 @@ export const SLASH_COMMAND_ITEMS: SlashCommandItem[] = [
     feature: "taskLists",
     command: ({ editor, range }) => {
       editor.chain().focus().deleteRange(range).toggleTaskList().run()
+    },
+  },
+  {
+    title: "Subtask",
+    category: "Basic tools",
+    description: "A trackable subtask with its own deadline",
+    icon: CheckSquare,
+    keywords: ["subtask", "sub-task", "task", "step"],
+    feature: "subtasks",
+    command: ({ editor, range }) => {
+      insertSubtaskBlock(editor, range)
     },
   },
   {
