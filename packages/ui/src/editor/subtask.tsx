@@ -1,20 +1,21 @@
 "use client"
 
 import * as React from "react"
-import { Node, mergeAttributes, type Editor as TiptapEditor } from "@tiptap/core"
-import { Plugin, PluginKey } from "@tiptap/pm/state"
+import { Node, mergeAttributes, getHTMLFromFragment, type Editor as TiptapEditor } from "@tiptap/core"
+import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state"
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react"
-import { ChevronDown, ChevronRight, FileText, Trash2 } from "lucide-react"
-import { Checkbox } from "../components/checkbox"
+import { Trash2 } from "lucide-react"
 import { cn } from "../lib/utils"
 
 /**
  * Inline subtask block.
  *
- * While editing, a subtask is a node inside the document: its title is the
- * node's inline text, and `done`, `deadline` and `details` are attributes (so
- * undo/redo, copy/paste and drag all just work). When the note is saved the
- * app splits the document into
+ * A subtask is a node inside the document with two parts:
+ *   - the HEADER: its first paragraph (the title), shown next to the done circle;
+ *   - the DETAILS: everything written under the header, which belongs to the
+ *     subtask (paragraphs, lists, quotes).
+ * `done` and `deadline` are node attributes, so undo/redo, copy/paste and
+ * drag all just work. When the note is saved the app splits the document into
  *   - a layout, where each block is reduced to `{ id }` (see stripSubtaskBlocks), and
  *   - a list of subtask rows (see collectSubtasks),
  * and when it is opened the two are merged back by id (see hydrateSubtaskHtml).
@@ -29,10 +30,35 @@ export type SubtaskDeadlineControlProps = {
   disabled?: boolean
 }
 
+/** Animation state for the done circle + header strike-through (same machine as the note card). */
+export type SubtaskDoneStage = {
+  filled: boolean
+  struck: boolean
+  nudging: boolean
+  onDrawn: () => void
+  onStruck: () => void
+  onFlicked: () => void
+}
+
+export type SubtaskDoneCheckProps = {
+  stage: SubtaskDoneStage
+  onToggle: () => void
+}
+
 export type SubtaskOptions = {
   /** Renders the deadline picker. Injected so this package needn't know the app's picker. */
   DeadlineControl: React.ComponentType<SubtaskDeadlineControlProps> | null
+  /** Drives the done animation; defaults to an instant, non-animated stage. */
+  useDoneStage: ((done: boolean) => SubtaskDoneStage) | null
+  /** The animated done circle. */
+  DoneCheck: React.ComponentType<SubtaskDoneCheckProps> | null
 }
+
+function useInstantDoneStage(done: boolean): SubtaskDoneStage {
+  return { filled: done, struck: done, nudging: false, onDrawn: noop, onStruck: noop, onFlicked: noop }
+}
+
+function noop() {}
 
 // ---------------------------------------------------------------------------
 // Document <-> rows helpers
@@ -43,7 +69,7 @@ export type SubtaskBlockData = {
   title: string
   done: boolean
   deadline: string | null
-  /** Optional plain-text description. */
+  /** Everything written under the header, as HTML ("" when there is none). */
   details: string
 }
 
@@ -69,16 +95,15 @@ function escapeHtml(value: string) {
     .replace(/"/g, "&quot;")
 }
 
-function toPlainText(html: string) {
-  return html
-    .replace(/<\/(p|div|li|h[1-6])>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&")
-    .trim()
+// Rows written by the first inline-subtask version stored plain text; newer
+// rows store HTML. Accept both.
+function detailsToHtml(content: string | null) {
+  if (!content || !content.trim()) return ""
+  if (content.trimStart().startsWith("<")) return content
+  return content
+    .split(/\n+/)
+    .map((line) => `<p>${escapeHtml(line)}</p>`)
+    .join("")
 }
 
 function renderBlockHtml(row: SubtaskRowLike) {
@@ -87,11 +112,10 @@ function renderBlockHtml(row: SubtaskRowLike) {
     `data-subtask-id="${escapeHtml(row.id)}"`,
     `data-done="${row.done ? "true" : "false"}"`,
     row.deadline ? `data-deadline="${escapeHtml(row.deadline)}"` : "",
-    row.content ? `data-details="${escapeHtml(toPlainText(row.content))}"` : "",
   ]
     .filter(Boolean)
     .join(" ")
-  return `<div ${attrs}>${escapeHtml(row.title)}</div>`
+  return `<div ${attrs}><p>${escapeHtml(row.title)}</p>${detailsToHtml(row.content)}</div>`
 }
 
 /**
@@ -133,12 +157,16 @@ export function collectSubtasks(editor: TiptapEditor): SubtaskBlockData[] {
   const blocks: SubtaskBlockData[] = []
   editor.state.doc.descendants((node) => {
     if (node.type.name !== SUBTASK_NODE_NAME) return
+    const header = node.firstChild
+    const rest = header ? node.content.cut(header.nodeSize) : node.content
+    // Trailing empty lines don't count as details.
+    const hasDetails = rest.size > 0 && rest.textBetween(0, rest.size, " ").trim().length > 0
     blocks.push({
       id: node.attrs.id as string,
-      title: node.textContent.trim(),
+      title: (header?.textContent ?? "").trim(),
       done: Boolean(node.attrs.done),
       deadline: (node.attrs.deadline as string | null) ?? null,
-      details: (node.attrs.details as string | null) ?? "",
+      details: hasDetails ? getHTMLFromFragment(rest, editor.schema) : "",
     })
     return false
   })
@@ -164,12 +192,13 @@ export function insertSubtaskBlock(editor: TiptapEditor, range?: { from: number;
   const id = crypto.randomUUID()
   const chain = editor.chain().focus()
   if (range) chain.deleteRange(range)
-  chain.insertContent({ type: SUBTASK_NODE_NAME, attrs: { id } }).run()
+  chain.insertContent({ type: SUBTASK_NODE_NAME, attrs: { id }, content: [{ type: "paragraph" }] }).run()
 
   // Put the cursor inside the new block so the user can type its title.
   editor.state.doc.descendants((node, pos) => {
     if (node.type.name === SUBTASK_NODE_NAME && node.attrs.id === id) {
-      editor.commands.focus(pos + 1)
+      // pos + 1 is the header paragraph; + 1 more is inside it.
+      editor.commands.focus(pos + 2)
       return false
     }
   })
@@ -180,83 +209,82 @@ export function insertSubtaskBlock(editor: TiptapEditor, range?: { from: number;
 // ---------------------------------------------------------------------------
 
 function SubtaskView({ node, editor, updateAttributes, deleteNode, extension }: NodeViewProps) {
-  const { DeadlineControl } = extension.options as SubtaskOptions
-  const [detailsOpen, setDetailsOpen] = React.useState(false)
+  const { DeadlineControl, DoneCheck, useDoneStage } = extension.options as SubtaskOptions
+  const useStage = useDoneStage ?? useInstantDoneStage
   const editable = editor.isEditable
   const done = Boolean(node.attrs.done)
-  const details = (node.attrs.details as string | null) ?? ""
-  const isEmpty = node.content.size === 0
+  const stage = useStage(done)
+
+  // The strike-through is a CSS transition on the header; report its end back to
+  // the stage machine, and settle the little nudge straight away.
+  const { nudging, onFlicked } = stage
+  React.useEffect(() => {
+    if (nudging) onFlicked()
+  }, [nudging, onFlicked])
+
+  const toggleDone = () => {
+    if (editable) updateAttributes({ done: !done })
+  }
 
   return (
-    <NodeViewWrapper className="my-1.5 rounded-lg border bg-card/50 p-2" data-subtask-view="">
+    <NodeViewWrapper className="group/subtask my-1.5 rounded-lg border bg-card/50 p-2" data-subtask-view="">
       <div className="flex items-start gap-2">
-        <div contentEditable={false} className="pt-[3px]">
-          <Checkbox
-            checked={done}
-            disabled={!editable}
-            onCheckedChange={(checked) => updateAttributes({ done: checked === true })}
-            aria-label="Mark subtask done"
-          />
-        </div>
-
-        <div className="relative min-w-0 flex-1">
-          {isEmpty && (
-            <span
-              contentEditable={false}
-              className="pointer-events-none absolute top-0 left-0 text-sm text-muted-foreground select-none"
-            >
-              Subtask title…
-            </span>
+        <div contentEditable={false} className="mt-0.5 shrink-0">
+          {DoneCheck ? (
+            <DoneCheck stage={stage} onToggle={toggleDone} />
+          ) : (
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={done}
+              onClick={toggleDone}
+              className="size-6 rounded-full border"
+            />
           )}
+        </div>
+
+        <div
+          className="relative min-w-0 flex-1"
+          onTransitionEnd={(event) => {
+            if (event.propertyName === "background-size") stage.onStruck()
+          }}
+        >
           <NodeViewContent
-            className={cn("min-w-0 text-sm outline-none", done && "text-muted-foreground line-through")}
+            className={cn(
+              "min-w-0 outline-none [&>div>p]:my-0 [&>div>p]:[overflow-wrap:anywhere]",
+              // Header: first paragraph. Same type and strike-through as a note card title.
+              "[&>div>p:first-child]:inline [&>div>p:first-child]:[box-decoration-break:clone] [&>div>p:first-child]:[-webkit-box-decoration-break:clone] [&>div>p:first-child]:text-sm [&>div>p:first-child]:font-medium 2xl:[&>div>p:first-child]:text-base",
+              "[&>div>p:first-child]:bg-[linear-gradient(currentColor,currentColor)] [&>div>p:first-child]:bg-no-repeat [&>div>p:first-child]:bg-[position:0_52%]",
+              "[&>div>p:first-child]:transition-[background-size,color] [&>div>p:first-child]:duration-[380ms] [&>div>p:first-child]:ease-in-out",
+              stage.struck
+                ? "[&>div>p:first-child]:text-muted-foreground [&>div>p:first-child]:[background-size:100%_1.5px]"
+                : "[&>div>p:first-child]:[background-size:0%_1.5px]",
+              // Details: everything under the header.
+              "[&>div>*:not(:first-child)]:text-sm [&>div>*:not(:first-child)]:text-muted-foreground",
+              "[&>div>p:not(:first-child)]:mt-1",
+            )}
           />
         </div>
 
-        <div contentEditable={false}>
+        <div contentEditable={false} className="-mr-1.5 flex shrink-0 items-center gap-0.5">
           <button
             type="button"
             disabled={!editable}
             onClick={() => deleteNode()}
             aria-label="Delete subtask"
-            className="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+            className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
           >
             <Trash2 className="size-3.5" />
           </button>
+          {DeadlineControl && (
+            <DeadlineControl
+              value={(node.attrs.deadline as string | null) ?? null}
+              onChange={(deadline) => updateAttributes({ deadline })}
+              disabled={!editable}
+            />
+          )}
         </div>
       </div>
-
-      <div contentEditable={false} className="mt-1.5 flex flex-wrap items-center gap-1.5 pl-6">
-        {DeadlineControl && (
-          <DeadlineControl
-            value={(node.attrs.deadline as string | null) ?? null}
-            onChange={(deadline) => updateAttributes({ deadline })}
-            disabled={!editable}
-          />
-        )}
-        <button
-          type="button"
-          onClick={() => setDetailsOpen((open) => !open)}
-          className="inline-flex h-7 items-center gap-1 rounded px-2 text-xs text-muted-foreground hover:bg-accent hover:text-accent-foreground"
-        >
-          {detailsOpen ? <ChevronDown className="size-3" /> : <ChevronRight className="size-3" />}
-          <FileText className="size-3" />
-          <span>{detailsOpen ? "Hide details" : details ? "Details" : "Add details"}</span>
-        </button>
-      </div>
-
-      {detailsOpen && (
-        <div contentEditable={false} className="mt-2 pl-6">
-          <textarea
-            value={details}
-            readOnly={!editable}
-            onChange={(event) => updateAttributes({ details: event.target.value })}
-            placeholder="Write subtask notes…"
-            rows={3}
-            className="w-full resize-y rounded-md border bg-background px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
-          />
-        </div>
-      )}
     </NodeViewWrapper>
   )
 }
@@ -270,14 +298,14 @@ const idRepairKey = new PluginKey("subtaskIdRepair")
 export const Subtask = Node.create<SubtaskOptions>({
   name: SUBTASK_NODE_NAME,
   group: "block",
-  // Title is plain inline text; being `inline*` (no block content) also means a
-  // subtask can never contain another subtask.
-  content: "inline*",
+  priority: 1000,
+  // Header paragraph, then free-form details. `subtask` isn't in the allowed
+  // list, so a subtask can never contain another subtask.
+  content: "paragraph (paragraph | bulletList | orderedList | blockquote)*",
   defining: true,
-  marks: "",
 
   addOptions() {
-    return { DeadlineControl: null }
+    return { DeadlineControl: null, useDoneStage: null, DoneCheck: null }
   },
 
   addAttributes() {
@@ -297,11 +325,6 @@ export const Subtask = Node.create<SubtaskOptions>({
         parseHTML: (element) => element.getAttribute("data-deadline") || null,
         renderHTML: (attributes) => (attributes.deadline ? { "data-deadline": attributes.deadline } : {}),
       },
-      details: {
-        default: null,
-        parseHTML: (element) => element.getAttribute("data-details") || null,
-        renderHTML: (attributes) => (attributes.details ? { "data-details": attributes.details } : {}),
-      },
     }
   },
 
@@ -318,24 +341,61 @@ export const Subtask = Node.create<SubtaskOptions>({
   },
 
   addKeyboardShortcuts() {
+    const name = this.name
+
+    // Locate the subtask block around the cursor, if any.
+    const findSubtask = (editor: TiptapEditor) => {
+      const { $from } = editor.state.selection
+      for (let depth = $from.depth; depth > 0; depth--) {
+        if ($from.node(depth).type.name === name) return { $from, depth, node: $from.node(depth) }
+      }
+      return null
+    }
+
     return {
-      // Enter leaves the block (new paragraph below) instead of splitting it.
+      // Enter inside the block adds a details line (default behaviour). Enter on an
+      // empty last details line ends the subtask and returns to the document.
       Enter: ({ editor }) => {
-        const { $from } = editor.state.selection
-        if ($from.parent.type.name !== this.name) return false
-        const after = $from.after()
+        const found = findSubtask(editor)
+        if (!found) return false
+        const { $from, depth, node } = found
+        const isDirectChild = $from.depth === depth + 1
+        const childIndex = $from.index(depth)
+        const isEmptyLastDetail =
+          isDirectChild &&
+          childIndex > 0 &&
+          childIndex === node.childCount - 1 &&
+          $from.parent.type.name === "paragraph" &&
+          $from.parent.content.size === 0
+        if (!isEmptyLastDetail) return false
+
+        const lineFrom = $from.before()
+        const lineTo = $from.after()
+        const afterBlock = $from.after(depth) - (lineTo - lineFrom)
         return editor
           .chain()
-          .insertContentAt(after, { type: "paragraph" })
-          .focus(after + 1)
+          .deleteRange({ from: lineFrom, to: lineTo })
+          .insertContentAt(afterBlock, { type: "paragraph" })
+          .focus(afterBlock + 1)
           .run()
       },
-      // Backspace in an empty block turns it back into a paragraph.
+      // Backspace in a completely empty subtask turns it back into a paragraph.
       Backspace: ({ editor }) => {
-        const { $from, empty } = editor.state.selection
-        if (!empty || $from.parent.type.name !== this.name) return false
-        if ($from.parent.content.size !== 0) return false
-        return editor.commands.setNode("paragraph")
+        const found = findSubtask(editor)
+        if (!found) return false
+        const { $from, depth, node } = found
+        if (!editor.state.selection.empty) return false
+        if (node.childCount !== 1 || node.content.size > 2 || $from.parent.content.size !== 0) return false
+
+        const start = $from.before(depth)
+        return editor
+          .chain()
+          .command(({ tr, state }) => {
+            tr.replaceWith(start, start + node.nodeSize, state.schema.nodes.paragraph!.create())
+            tr.setSelection(TextSelection.near(tr.doc.resolve(start + 1)))
+            return true
+          })
+          .run()
       },
     }
   },

@@ -1,8 +1,9 @@
 "use client"
 
 import { useMemo } from "react"
-import { Subtask, type SubtaskDeadlineControlProps } from "ui/editor"
+import { Subtask, type SubtaskDeadlineControlProps, type SubtaskDoneCheckProps } from "ui/editor"
 import { Deadline } from "./deadline"
+import { NoteDoneCheck, useDoneStage } from "./note-done-check"
 
 function SubtaskDeadline({ value, onChange, disabled }: SubtaskDeadlineControlProps) {
     const date = useMemo(() => (value ? new Date(value) : null), [value])
@@ -10,7 +11,7 @@ function SubtaskDeadline({ value, onChange, disabled }: SubtaskDeadlineControlPr
     return (
         <Deadline
             compact
-            placeholder="Deadline"
+            placeholder=""
             disabled={disabled}
             value={date}
             onChange={(next) => onChange(next ? next.toISOString() : null)}
@@ -18,5 +19,14 @@ function SubtaskDeadline({ value, onChange, disabled }: SubtaskDeadlineControlPr
     )
 }
 
-/** The inline subtask block, wired to the app's deadline picker. */
-export const NoteSubtaskExtension = Subtask.configure({ DeadlineControl: SubtaskDeadline })
+// The same animated circle a note card uses.
+function SubtaskDoneCheck({ stage, onToggle }: SubtaskDoneCheckProps) {
+    return <NoteDoneCheck filled={stage.filled} onDrawn={stage.onDrawn} onToggle={onToggle} />
+}
+
+/** The inline subtask block, wired to the app's deadline picker and note done effect. */
+export const NoteSubtaskExtension = Subtask.configure({
+    DeadlineControl: SubtaskDeadline,
+    DoneCheck: SubtaskDoneCheck,
+    useDoneStage,
+})

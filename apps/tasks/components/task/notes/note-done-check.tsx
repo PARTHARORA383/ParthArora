@@ -96,11 +96,14 @@ export function NoteDoneCheck({
     onDrawn,
     onToggle,
     className,
+    small = false,
 }: {
     filled: boolean
     onDrawn: () => void
     onToggle: () => void
     className?: string
+    /** A 20px circle instead of 24px, for rows inside a card. */
+    small?: boolean
 }) {
     const timing = useTiming()
 
@@ -121,7 +124,7 @@ export function NoteDoneCheck({
             <motion.svg
                 viewBox="0 0 24 24"
                 aria-hidden
-                className="size-6 text-muted-foreground"
+                className={cn(small ? "size-5" : "size-6", "text-muted-foreground")}
                 initial={false}
                 animate={{ scale: filled ? POP_SCALE : 1 }}
                 transition={filled ? timing(POP) : INSTANT}

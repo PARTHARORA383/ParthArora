@@ -28,7 +28,7 @@ import { useBoardStore } from "@/lib/store/board-store"
 import { getApiErrorMessage } from "@/lib/axios/error"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { noteKeys, useDeleteNote, useUpdateNote } from "@/lib/axios/query/notes"
-import type { Note, Subtask } from "@/lib/axios/types/notes"
+import type { Note } from "@/lib/axios/types/notes"
 import { Deadline } from "./deadline"
 import { NoteSubtaskExtension } from "./subtask-extension"
 

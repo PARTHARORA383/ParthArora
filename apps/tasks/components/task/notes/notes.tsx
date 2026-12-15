@@ -1,9 +1,8 @@
 "use client"
 
-import { CheckSquare } from "lucide-react"
 import { cn } from "@/lib/utils"
 import type { Subtask } from "@/lib/axios/types/notes"
-import { NoteDoneLabel, useDoneStage } from "./note-done-check"
+import { NoteDoneCheck, NoteDoneLabel, useDoneStage } from "./note-done-check"
 import { NotesHeader } from "./notes-header"
 
 export type NotesProps = {
@@ -14,6 +13,10 @@ export type NotesProps = {
     done?: boolean
     subtasks?: Subtask[]
     onDoneChange?: (done: boolean) => void
+    /** Toggles one subtask from the card. Omit for a read-only list (e.g. the drag overlay). */
+    onSubtaskDoneChange?: (subtaskId: string, done: boolean) => void
+    /** Shows a delete button on the card. */
+    onDelete?: () => void
     /** Opens the note editor sheet for this note — the card itself is just a header + preview. */
     onOpen?: () => void
     /**
@@ -40,16 +43,14 @@ function toPlainText(html: string) {
  * preview of the body, and inline subtask progress/preview when subtasks
  * exist. The body and subtasks are edited in NoteEditorSheet.
  */
-export function Notes({ title, content, done, subtasks = [], onDoneChange, onOpen, dragHandleProps, className }: NotesProps) {
+export function Notes({ title, content, done, subtasks = [], onDoneChange, onSubtaskDoneChange, onDelete, onOpen, dragHandleProps, className }: NotesProps) {
     const preview = content ? toPlainText(content) : ""
     // Lifted here (rather than one instance each in the header and the
     // preview) so the title and the description strike through off the same
     // animation instead of drifting out of sync.
     const stage = useDoneStage(done ?? false)
 
-    const totalSubtasks = subtasks.length
-    const completedSubtasks = subtasks.filter((subtask) => subtask.done).length
-    const progressPercent = totalSubtasks > 0 ? Math.round((completedSubtasks / totalSubtasks) * 100) : 0
+    const orderedSubtasks = subtasks.slice().sort((a, b) => a.position - b.position)
 
     return (
         <div
@@ -63,7 +64,7 @@ export function Notes({ title, content, done, subtasks = [], onDoneChange, onOpe
                 }
             }}
             className={cn(
-                "group/notes relative flex min-h-36 w-full flex-col gap-1.5 rounded-lg border bg-card p-3 text-card-foreground",
+                "group/notes relative flex w-full flex-col gap-1.5 rounded-lg border bg-card p-3 text-card-foreground",
                 onOpen && "cursor-pointer",
                 className,
             )}
@@ -72,49 +73,85 @@ export function Notes({ title, content, done, subtasks = [], onDoneChange, onOpe
                 title={title}
                 done={done}
                 onDoneChange={onDoneChange}
+                onDelete={onDelete}
                 stage={stage}
                 dragHandleProps={dragHandleProps}
             />
 
-            <div className={cn(
-                "flex min-w-0 flex-1 flex-col justify-between gap-2",
-                onDoneChange && "pl-8"
-            )}>
-                <p className={cn(
-                    "line-clamp-3 overflow-hidden text-sm 2xl:text-base text-muted-foreground",
-                    !preview && "italic"
-                )}>
-                    <NoteDoneLabel
-                        struck={stage.struck}
-                        nudging={false}
-                        onStruck={stage.onStruck}
-                        onFlicked={() => { }}
-                        className="break-words"
-                    >
-                        {preview || "Add a description"}
-                    </NoteDoneLabel>
-                </p>
+            {/* No description -> nothing here at all, so the title is followed
+                directly by the subtasks (or stands alone). */}
+            {preview && (
+                <div className={cn("min-w-0", onDoneChange && "pl-8")}>
+                    <p className="line-clamp-2 overflow-hidden text-sm 2xl:text-base text-muted-foreground">
+                        <NoteDoneLabel
+                            struck={stage.struck}
+                            nudging={false}
+                            onStruck={stage.onStruck}
+                            onFlicked={() => { }}
+                            className="break-words"
+                        >
+                            {preview}
+                        </NoteDoneLabel>
+                    </p>
+                </div>
+            )}
 
-                {totalSubtasks > 0 && (
-                    <div className="space-y-1.5 pt-1">
-                        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
-                            <span className="inline-flex items-center gap-1 font-medium">
-                                <CheckSquare className="size-3.5" />
-                                {completedSubtasks}/{totalSubtasks} subtasks
-                            </span>
-                            <span>{progressPercent}%</span>
-                        </div>
-                        <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
-                            <div
-                                className="h-full rounded-full bg-primary transition-[width] duration-200"
-                                style={{ width: `${progressPercent}%` }}
-                            />
-                        </div>
-                    </div>
-                )}
-            </div>
+            {orderedSubtasks.length > 0 && (
+                <div className={cn(onDoneChange && "pl-8")}>
+                <ul className="space-y-1.5" aria-label="Subtasks">
+                    {orderedSubtasks.map((subtask) => (
+                        <SubtaskRow
+                            key={subtask.id}
+                            title={subtask.title}
+                            done={subtask.done}
+                            onDoneChange={
+                                onSubtaskDoneChange
+                                    ? (nextDone) => onSubtaskDoneChange(subtask.id, nextDone)
+                                    : undefined
+                            }
+                        />
+                    ))}
+                </ul>
+                </div>
+            )}
         </div>
     )
 }
 
 export default Notes
+
+/** One subtask line: its own circle + strike, driven by its own done stage. */
+function SubtaskRow({
+    title,
+    done,
+    onDoneChange,
+}: {
+    title: string
+    done: boolean
+    onDoneChange?: (done: boolean) => void
+}) {
+    const stage = useDoneStage(done)
+
+    return (
+        <li className="flex items-start gap-2">
+            <NoteDoneCheck
+                small
+                filled={stage.filled}
+                onDrawn={stage.onDrawn}
+                onToggle={() => onDoneChange?.(!done)}
+                className={cn("-ml-px", !onDoneChange && "pointer-events-none")}
+            />
+            <div className="min-w-0 flex-1 line-clamp-2 overflow-hidden text-sm leading-5 text-foreground">
+                <NoteDoneLabel
+                    struck={stage.struck}
+                    nudging={stage.nudging}
+                    onStruck={stage.onStruck}
+                    onFlicked={stage.onFlicked}
+                    className="break-words"
+                >
+                    {title}
+                </NoteDoneLabel>
+            </div>
+        </li>
+    )
+}
