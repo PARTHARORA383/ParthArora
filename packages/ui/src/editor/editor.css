@@ -124,3 +124,11 @@
 /* Only appears while hovering the (active, empty) line or the button itself. */
 .ui-editor .ProseMirror > p:hover .ui-empty-line-plus { opacity: 0.6; }
 .ui-editor .ui-empty-line-plus:hover { background: var(--accent); opacity: 1; }
+
+/* Done note: the body gets the same cross-out as the title. Subtask blocks keep their own per-subtask strike. */
+.ui-editor.ui-editor-struck .ProseMirror > :not([data-subtask-view]):not(:has([data-subtask-view])) {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.ui-editor .ProseMirror > * { transition: color 300ms; }
