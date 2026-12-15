@@ -121,15 +121,13 @@ export function CategoryPanelBody({ category }: { category: Category }) {
 
         const previousDone = currentNote.done
         const previousSubtasks = currentNote.subtasks ?? []
-        // Completing the parent marks all subtasks completed; reopening preserves subtask states.
-        const nextSubtasks = done
-            ? previousSubtasks.map((subtask) => ({ ...subtask, done: true }))
-            : previousSubtasks
+        // The parent's state is pushed onto every subtask, completing or reopening.
+        const nextSubtasks = previousSubtasks.map((subtask) => ({ ...subtask, done }))
 
         updateNoteInStore(category.id, noteId, { done, subtasks: nextSubtasks })
 
         try {
-            // Only the changed field: the server cascades completion to subtasks
+            // Only the changed field: the server cascades the done state to subtasks
             // itself, so the card never has to resend (and risk clobbering) them.
             const updated = await updateNote({ id: noteId, input: { done } })
 

@@ -36,7 +36,7 @@ import { NoteSubtaskExtension } from "./subtask-extension"
 type TiptapEditor = Parameters<NonNullable<EditorProps["onEditorReady"]>>[0]
 
 const EDITOR_EXTENSIONS = [NoteSubtaskExtension]
-const EDITOR_FEATURES = { subtasks: true }
+const EDITOR_FEATURES = { subtasks: true, dragHandle: false, emptyLinePlus: true }
 
 // The stored document only holds `{ id }` placeholders for subtasks; merge the
 // subtask rows back in so the editor shows complete blocks.
@@ -112,14 +112,14 @@ export function NoteEditorSheet() {
                 className={cn(
                     "h-full shrink-0 overflow-hidden transition-[width] duration-300 ease-out will-change-[width]",
                     open
-                        ? "w-xs xl:w-sm 2xl:w-md 3xl:w-lg"
+                        ? "w-sm xl:w-md 2xl:w-lg 3xl:w-xl"
                         : "w-0",
                 )}
                 onTransitionEnd={(event) => {
                     if (event.propertyName === "width" && !open) setRenderedNote(null)
                 }}
             >
-                <div className="mr-3 h-full w-xs overflow-hidden border-l bg-background xl:w-sm 2xl:w-md 3xl:w-lg">
+                <div className="mr-3 h-full w-sm overflow-hidden border-l bg-background xl:w-md 2xl:w-lg 3xl:w-xl">
                     {/* Keyed by note id: a fresh key per note remounts the panel, so its
                         title/content/subtasks state starts from the right value synchronously
                         instead of via an effect that would run a render too late for
@@ -262,8 +262,8 @@ function NoteEditorPanel({ note }: { note: Note }) {
 
     const handleParentDoneToggle = (nextDone: boolean) => {
         setDone(nextDone)
-        // Completing the parent marks all subtasks completed; reopening preserves subtask states.
-        if (nextDone && editorRef.current) setAllSubtasksDone(editorRef.current, true)
+        // The parent's state is pushed onto every subtask, completing or reopening.
+        if (editorRef.current) setAllSubtasksDone(editorRef.current, nextDone)
     }
 
     const handleSave = async () => {
@@ -427,8 +427,10 @@ function NoteEditorPanel({ note }: { note: Note }) {
                 )}
             </div>
 
-            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-3">
+            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto py-3 pr-3 pl-0">
+                {/* 16px gutter on the left (for the empty-line "+") keeps the text aligned with the title; the box is 20px wider than before. */}
                 <Editor
+                    className="pl-4"
                     content={content}
                     onChange={setContent}
                     onEditorReady={handleEditorReady}

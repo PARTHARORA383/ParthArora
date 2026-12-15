@@ -316,7 +316,7 @@ describe("Note subtasks service integration", { skip: !hasDatabaseUrl }, () => {
         assert.equal(afterParentComplete.done, true)
         assert.ok(afterParentComplete.subtasks.every((s) => s.done === true))
 
-        // 11. Reopen parent -> completed subtasks remain completed
+        // 11. Reopen parent -> every subtask is reopened too
         const afterReopen = await update(userAId, created.id, {
             title: afterParentComplete.title,
             done: false,
@@ -328,7 +328,14 @@ describe("Note subtasks service integration", { skip: !hasDatabaseUrl }, () => {
             })),
         })
         assert.equal(afterReopen.done, false)
-        assert.ok(afterReopen.subtasks.every((s) => s.done === true))
+        assert.ok(afterReopen.subtasks.every((s) => s.done === false))
+
+        // 11b. A done-only update (the card toggle) cascades both ways as well
+        const completedAgain = await update(userAId, created.id, { done: true })
+        assert.ok(completedAgain.subtasks.every((s) => s.done === true))
+        const reopenedAgain = await update(userAId, created.id, { done: false })
+        assert.equal(reopenedAgain.done, false)
+        assert.ok(reopenedAgain.subtasks.every((s) => s.done === false))
     })
 
     it("12-14. enforces parent/user ownership and rolls back transaction on failure", async () => {

@@ -102,3 +102,25 @@
   pointer-events: none;
   color: var(--muted-foreground);
 }
+
+/* Empty-line "+": sits in the left gutter of the active empty top-level paragraph. */
+.ui-editor .ProseMirror > p { position: relative; }
+.ui-editor .ui-empty-line-plus {
+  position: absolute;
+  left: -1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 0.375rem;
+  color: var(--muted-foreground);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 120ms;
+}
+/* Only appears while hovering the (active, empty) line or the button itself. */
+.ui-editor .ProseMirror > p:hover .ui-empty-line-plus { opacity: 0.6; }
+.ui-editor .ui-empty-line-plus:hover { background: var(--accent); opacity: 1; }

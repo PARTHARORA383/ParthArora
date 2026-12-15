@@ -1,3 +1,5 @@
 export { Toolbar, type ToolbarProps } from "./toolbar"
 export { EditorDragHandle, type EditorDragHandleProps } from "./drag-handle"
 export * from "./slash-command"
+export { EmptyLinePlus } from "./empty-line-plus"
+export { BlockMenu, type BlockMenuProps } from "./block-menu"

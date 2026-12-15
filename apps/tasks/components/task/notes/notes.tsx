@@ -66,7 +66,7 @@ export function Notes({ title, content, done, subtasks = [], onDoneChange, onSub
                 }
             }}
             className={cn(
-                "group/notes relative flex w-full flex-col gap-1.5 rounded-lg border bg-card p-3 text-card-foreground",
+                "group/notes relative flex min-h-36 w-full flex-col gap-1.5 rounded-lg border bg-card p-3 text-card-foreground",
                 onOpen && "cursor-pointer",
                 className,
             )}

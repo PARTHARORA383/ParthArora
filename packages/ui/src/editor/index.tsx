@@ -2,19 +2,22 @@
 
 import * as React from "react"
 import { EditorContent, useEditor } from "@tiptap/react"
-import { buildExtensions } from "./extensions"
-import { Toolbar, EditorDragHandle } from "./tools"
+import { buildExtensions, resolveFeatures } from "./extensions"
+import { Toolbar, EditorDragHandle, BlockMenu, getEnabledSlashCommandItems } from "./tools"
 import { cn } from "../lib/utils"
 import type { EditorProps } from "./types"
 import "./editor.css"
 
 export function Editor({ config, content, onChange, className, onEditorReady }: EditorProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null)
+  const [blockMenu, setBlockMenu] = React.useState<{ pos: number; rect: DOMRect } | null>(null)
+  const closeBlockMenu = React.useCallback(() => setBlockMenu(null), [])
+  const blockItems = React.useMemo(() => getEnabledSlashCommandItems(resolveFeatures(config)), [config])
 
   const editor = useEditor({
     immediatelyRender: false,
     editable: config?.editable ?? true,
-    extensions: buildExtensions(config),
+    extensions: buildExtensions({ ...config, onEmptyLinePlusClick: (info) => setBlockMenu(info) }),
     content: content ?? "",
     editorProps: {
       attributes: {
@@ -46,6 +49,9 @@ export function Editor({ config, content, onChange, className, onEditorReady }: 
       {config?.features?.dragHandle !== false && <EditorDragHandle editor={editor} />}
       <Toolbar editor={editor} containerRef={containerRef} />
       <EditorContent editor={editor} />
+      {blockMenu && (
+        <BlockMenu editor={editor} items={blockItems} pos={blockMenu.pos} rect={blockMenu.rect} onClose={closeBlockMenu} />
+      )}
     </div>
   )
 }
