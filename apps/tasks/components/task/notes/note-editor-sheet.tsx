@@ -12,8 +12,8 @@ import {
     stripSubtaskBlocks,
     type EditorProps,
 } from "ui/editor"
-import { Button } from "ui/components/button"
-import { Checkbox } from "ui/components/checkbox"
+import { PillButton } from "ui/components/pill-button"
+import { renderInlineMarkdown } from "./inline-markdown"
 import {
     Dialog,
     DialogContent,
@@ -30,12 +30,13 @@ import { queryClient } from "@/lib/axios/query/query-client"
 import { noteKeys, useDeleteNote, useUpdateNote } from "@/lib/axios/query/notes"
 import type { Note } from "@/lib/axios/types/notes"
 import { Deadline } from "./deadline"
+import { NoteDoneCheck, NoteDoneLabel, useDoneStage } from "./note-done-check"
 import { NoteSubtaskExtension } from "./subtask-extension"
 
 type TiptapEditor = Parameters<NonNullable<EditorProps["onEditorReady"]>>[0]
 
 const EDITOR_EXTENSIONS = [NoteSubtaskExtension]
-const EDITOR_FEATURES = { subtasks: true }
+const EDITOR_FEATURES = { subtasks: true, dragHandle: false, emptyLinePlus: true }
 
 // The stored document only holds `{ id }` placeholders for subtasks; merge the
 // subtask rows back in so the editor shows complete blocks.
@@ -111,14 +112,14 @@ export function NoteEditorSheet() {
                 className={cn(
                     "h-full shrink-0 overflow-hidden transition-[width] duration-300 ease-out will-change-[width]",
                     open
-                        ? "w-xs xl:w-sm 2xl:w-md 3xl:w-lg"
+                        ? "w-sm xl:w-md 2xl:w-lg 3xl:w-xl"
                         : "w-0",
                 )}
                 onTransitionEnd={(event) => {
                     if (event.propertyName === "width" && !open) setRenderedNote(null)
                 }}
             >
-                <div className="mr-3 h-full w-xs overflow-hidden border-l bg-background xl:w-sm 2xl:w-md 3xl:w-lg">
+                <div className="mr-3 h-full w-sm overflow-hidden border-l bg-background xl:w-md 2xl:w-lg 3xl:w-xl">
                     {/* Keyed by note id: a fresh key per note remounts the panel, so its
                         title/content/subtasks state starts from the right value synchronously
                         instead of via an effect that would run a render too late for
@@ -141,12 +142,12 @@ export function NoteEditorSheet() {
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button type="button" variant="outline" onClick={cancelPendingEditorAction}>
+                        <PillButton type="button" variant="secondary" onClick={cancelPendingEditorAction}>
                             Keep editing
-                        </Button>
-                        <Button type="button" variant="destructive" onClick={confirmPendingEditorAction}>
+                        </PillButton>
+                        <PillButton type="button" variant="destructive" onClick={confirmPendingEditorAction}>
                             Discard changes
-                        </Button>
+                        </PillButton>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
@@ -165,11 +166,25 @@ function NoteEditorPanel({ note }: { note: Note }) {
     const { mutateAsync: deleteNote, isPending: isDeleting } = useDeleteNote()
 
     const [title, setTitle] = useState(note.title)
+    const [titleFocused, setTitleFocused] = useState(false)
+    const titleInputRef = useRef<HTMLTextAreaElement>(null)
+    // Keep the title box exactly as tall as its wrapped text.
+    useEffect(() => {
+        const el = titleInputRef.current
+        if (!el) return
+        el.style.height = "auto"
+        el.style.height = `${el.scrollHeight}px`
+    }, [title, titleFocused])
+    // Switching from the rendered title to the input: put the caret in it.
+    useEffect(() => {
+        if (titleFocused) titleInputRef.current?.focus()
+    }, [titleFocused])
     const [content, setContent] = useState(() => toEditorContent(note))
     const [deadline, setDeadline] = useState<Date | null>(() =>
         note.deadline ? new Date(note.deadline) : null,
     )
     const [done, setDone] = useState(note.done)
+    const doneStage = useDoneStage(done)
     const editorRef = useRef<TiptapEditor | null>(null)
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
@@ -255,8 +270,8 @@ function NoteEditorPanel({ note }: { note: Note }) {
 
     const handleParentDoneToggle = (nextDone: boolean) => {
         setDone(nextDone)
-        // Completing the parent marks all subtasks completed; reopening preserves subtask states.
-        if (nextDone && editorRef.current) setAllSubtasksDone(editorRef.current, true)
+        // The parent's state is pushed onto every subtask, completing or reopening.
+        if (editorRef.current) setAllSubtasksDone(editorRef.current, nextDone)
     }
 
     const handleSave = async () => {
@@ -350,21 +365,9 @@ function NoteEditorPanel({ note }: { note: Note }) {
                             </TooltipTrigger>
                             <TooltipContent>Close</TooltipContent>
                         </Tooltip>
-
-                        <label className="flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent/50">
-                            <Checkbox
-                                checked={done}
-                                disabled={isBusy}
-                                onCheckedChange={(checked) => handleParentDoneToggle(checked === true)}
-                                aria-label="Mark note completed"
-                            />
-                            <span>{done ? "Completed" : "Mark done"}</span>
-                        </label>
                     </div>
 
                     <div className="flex items-center gap-1">
-                        <Deadline value={deadline} onChange={setDeadline} disabled={isBusy} />
-
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <button
@@ -382,26 +385,70 @@ function NoteEditorPanel({ note }: { note: Note }) {
                             </TooltipTrigger>
                             <TooltipContent>Delete note</TooltipContent>
                         </Tooltip>
+
+                        <Deadline value={deadline} onChange={setDeadline} disabled={isBusy} />
                     </div>
                 </div>
             </TooltipProvider>
 
-            <div className="flex shrink-0 items-start px-4 pt-4 pb-2">
-                <input
-                    value={title}
-                    disabled={isBusy}
-                    onChange={(event) => setTitle(event.target.value)}
-                    placeholder="Untitled"
-                    className={cn(
-                        "w-full truncate bg-transparent text-2xl font-semibold text-foreground outline-none placeholder:text-muted-foreground",
-                        done && "text-muted-foreground line-through",
-                    )}
-                    aria-label="Note title"
+            <div className="flex shrink-0 items-start gap-2.5 px-4 pt-4 pb-2">
+                <NoteDoneCheck
+                    filled={doneStage.filled}
+                    onDrawn={doneStage.onDrawn}
+                    onToggle={() => !isBusy && handleParentDoneToggle(!done)}
+                    className={cn("mt-1", isBusy && "pointer-events-none opacity-50")}
                 />
+                {/* Not editing: the title is shown rendered (markdown + the same animated strike as
+                    the cards, on every wrapped line). Focus swaps in the raw text area. */}
+                {!titleFocused ? (
+                    <div
+                        role="textbox"
+                        aria-label="Note title"
+                        tabIndex={isBusy ? -1 : 0}
+                        onClick={() => !isBusy && setTitleFocused(true)}
+                        onFocus={() => !isBusy && setTitleFocused(true)}
+                        className={cn(
+                            "min-w-0 flex-1 cursor-text break-words text-2xl font-semibold text-foreground",
+                            !title.trim() && "text-muted-foreground",
+                        )}
+                    >
+                        <NoteDoneLabel
+                            struck={doneStage.struck}
+                            nudging={doneStage.nudging}
+                            onStruck={doneStage.onStruck}
+                            onFlicked={doneStage.onFlicked}
+                            className="break-words"
+                        >
+                            {title.trim() ? renderInlineMarkdown(title) : "Untitled"}
+                        </NoteDoneLabel>
+                    </div>
+                ) : (
+                    <textarea
+                        ref={titleInputRef}
+                        rows={1}
+                        value={title}
+                        disabled={isBusy}
+                        // A title is one logical line that wraps visually: no newlines, grows with its text.
+                        onChange={(event) => setTitle(event.target.value.replace(/\s*\n+\s*/g, " "))}
+                        onKeyDown={(event) => {
+                            if (event.key === "Enter") event.preventDefault()
+                        }}
+                        onFocus={() => setTitleFocused(true)}
+                        onBlur={() => setTitleFocused(false)}
+                        placeholder="Untitled"
+                        className={cn(
+                            "block min-w-0 flex-1 resize-none overflow-hidden break-words bg-transparent text-2xl font-semibold text-foreground outline-none placeholder:text-muted-foreground",
+                            done && "text-muted-foreground line-through",
+                        )}
+                        aria-label="Note title"
+                    />
+                )}
             </div>
 
-            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-3">
+            <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto py-3 pr-3 pl-0">
+                {/* 16px gutter on the left (for the empty-line "+") keeps the text aligned with the title; the box is 20px wider than before. */}
                 <Editor
+                    className={cn("pl-4", doneStage.struck && "ui-editor-struck")}
                     content={content}
                     onChange={setContent}
                     onEditorReady={handleEditorReady}
@@ -414,17 +461,14 @@ function NoteEditorPanel({ note }: { note: Note }) {
                 />
             </div>
 
-            <div className="flex shrink-0 items-center justify-between gap-2 border-t p-4">
-                <span className="text-xs text-muted-foreground">
-                    {isDirty ? "Unsaved changes" : ""}
-                </span>
+            <div className="flex shrink-0 items-center justify-end gap-2 border-t p-4">
                 <div className="flex items-center gap-2">
-                    <Button variant="outline" onClick={requestCloseNoteEditor} disabled={isBusy}>
+                    <PillButton variant="secondary" onClick={requestCloseNoteEditor} disabled={isBusy}>
                         Cancel
-                    </Button>
-                    <Button onClick={handleSave} disabled={isBusy}>
+                    </PillButton>
+                    <PillButton onClick={handleSave} disabled={isBusy}>
                         {isSaving ? "Saving..." : "Save"}
-                    </Button>
+                    </PillButton>
                 </div>
             </div>
 
@@ -437,22 +481,22 @@ function NoteEditorPanel({ note }: { note: Note }) {
                         </DialogDescription>
                     </DialogHeader>
                     <DialogFooter>
-                        <Button
+                        <PillButton
                             type="button"
-                            variant="outline"
+                            variant="secondary"
                             onClick={() => setDeleteDialogOpen(false)}
                             disabled={isDeleting}
                         >
                             Cancel
-                        </Button>
-                        <Button
+                        </PillButton>
+                        <PillButton
                             type="button"
                             variant="destructive"
                             onClick={handleDeleteNote}
                             disabled={isDeleting}
                         >
                             {isDeleting ? "Deleting..." : "Delete"}
-                        </Button>
+                        </PillButton>
                     </DialogFooter>
                 </DialogContent>
             </Dialog>

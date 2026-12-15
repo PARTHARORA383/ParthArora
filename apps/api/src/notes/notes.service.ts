@@ -263,9 +263,9 @@ const NotesService = {
             const targetCategoryId = input.categoryId ?? existing.categoryId
             const categoryChanged = targetCategoryId !== existing.categoryId
             const nextParentDone = input.done !== undefined ? input.done : existing.done
-            // Transitioning parent from incomplete -> complete cascades completion to all subtasks.
-            // Reopening parent (true -> false) intentionally leaves existing subtask states intact.
-            const cascadeComplete = !existing.done && nextParentDone
+            // Flipping the parent's done state (either way) sets every subtask to the same state:
+            // completing the parent completes all subtasks, reopening it reopens them all.
+            const cascadeDone: boolean | null = existing.done !== nextParentDone ? nextParentDone : null
             const now = new Date()
 
             const nextContent = input.content !== undefined
@@ -345,7 +345,7 @@ const NotesService = {
                             parentId: id,
                             title: subtask.title,
                             content: subtask.content ?? null,
-                            done: cascadeComplete ? true : (subtask.done ?? false),
+                            done: cascadeDone ?? (subtask.done ?? false),
                             deadline: subtask.deadline ? new Date(subtask.deadline) : null,
                             position: subtask.position,
                         })
@@ -362,7 +362,7 @@ const NotesService = {
                         if (nextSubContent !== prev.content) patch.content = nextSubContent
                     }
 
-                    const nextDone = cascadeComplete ? true : (subtask.done ?? prev.done)
+                    const nextDone = cascadeDone ?? (subtask.done ?? prev.done)
                     if (nextDone !== prev.done) patch.done = nextDone
 
                     if ("deadline" in subtask) {
@@ -393,11 +393,11 @@ const NotesService = {
                         .set({ categoryId: targetCategoryId, updatedAt: now })
                         .where(eq(notesTable.parentId, id))
                 }
-                if (cascadeComplete) {
+                if (cascadeDone !== null) {
                     await tx
                         .update(notesTable)
-                        .set({ done: true, updatedAt: now })
-                        .where(and(eq(notesTable.parentId, id), eq(notesTable.done, false)))
+                        .set({ done: cascadeDone, updatedAt: now })
+                        .where(and(eq(notesTable.parentId, id), eq(notesTable.done, !cascadeDone)))
                 }
             }
 

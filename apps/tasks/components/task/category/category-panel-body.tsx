@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
 import { toast } from "sonner"
-import { Button } from "ui/components/button"
+import { PillButton } from "ui/components/pill-button"
 import {
     Dialog,
     DialogContent,
@@ -121,15 +121,13 @@ export function CategoryPanelBody({ category }: { category: Category }) {
 
         const previousDone = currentNote.done
         const previousSubtasks = currentNote.subtasks ?? []
-        // Completing the parent marks all subtasks completed; reopening preserves subtask states.
-        const nextSubtasks = done
-            ? previousSubtasks.map((subtask) => ({ ...subtask, done: true }))
-            : previousSubtasks
+        // The parent's state is pushed onto every subtask, completing or reopening.
+        const nextSubtasks = previousSubtasks.map((subtask) => ({ ...subtask, done }))
 
         updateNoteInStore(category.id, noteId, { done, subtasks: nextSubtasks })
 
         try {
-            // Only the changed field: the server cascades completion to subtasks
+            // Only the changed field: the server cascades the done state to subtasks
             // itself, so the card never has to resend (and risk clobbering) them.
             const updated = await updateNote({ id: noteId, input: { done } })
 
@@ -174,12 +172,12 @@ export function CategoryPanelBody({ category }: { category: Category }) {
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
-                    <Button type="button" variant="outline" onClick={() => setNoteToDelete(null)} disabled={isDeleting}>
+                    <PillButton type="button" variant="secondary" onClick={() => setNoteToDelete(null)} disabled={isDeleting}>
                         Cancel
-                    </Button>
-                    <Button type="button" variant="destructive" onClick={handleConfirmDelete} disabled={isDeleting}>
+                    </PillButton>
+                    <PillButton type="button" variant="destructive" onClick={handleConfirmDelete} disabled={isDeleting}>
                         {isDeleting ? "Deleting..." : "Delete"}
-                    </Button>
+                    </PillButton>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

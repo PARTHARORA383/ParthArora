@@ -3,6 +3,7 @@
 import * as React from "react"
 import { CalendarIcon } from "lucide-react"
 import { Button } from "ui/components/button"
+import { PillButton } from "ui/components/pill-button"
 import {
     Dialog,
     DialogContent,
@@ -166,22 +167,34 @@ export function Deadline({
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
-                <Button
-                    type="button"
-                    variant={compact ? "ghost" : "outline"}
-                    size="sm"
-                    disabled={disabled}
-                    onClick={(event) => event.stopPropagation()}
-                    className={cn(
-                        "gap-1.5 font-normal",
-                        compact && "h-7 px-2 text-xs",
-                        !committedValue && "text-muted-foreground",
-                        className,
-                    )}
-                >
-                    <CalendarIcon className={cn(compact ? "size-3" : "size-3.5")} />
-                    <span>{committedValue ? formatDeadlineLabel(committedValue) : placeholder}</span>
-                </Button>
+                {compact ? (
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={disabled}
+                        onClick={(event) => event.stopPropagation()}
+                        className={cn(
+                            "h-7 gap-1.5 px-2 text-xs font-normal",
+                            !committedValue && "text-muted-foreground",
+                            className,
+                        )}
+                    >
+                        <CalendarIcon className="size-3" />
+                        <span>{committedValue ? formatDeadlineLabel(committedValue) : placeholder}</span>
+                    </Button>
+                ) : (
+                    <PillButton
+                        type="button"
+                        variant="secondary"
+                        disabled={disabled}
+                        onClick={(event) => event.stopPropagation()}
+                        className={className}
+                    >
+                        <CalendarIcon className="size-3.5" />
+                        <span>{committedValue ? formatDeadlineLabel(committedValue) : placeholder}</span>
+                    </PillButton>
+                )}
             </DialogTrigger>
 
             <DialogContent className="sm:max-w-[700px]">
@@ -237,16 +250,16 @@ export function Deadline({
                         )}
                     </div>
                     <div className="flex flex-col-reverse gap-2 sm:flex-row">
-                        <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                        <PillButton type="button" variant="secondary" onClick={() => setOpen(false)}>
                             Cancel
-                        </Button>
-                        <Button
+                        </PillButton>
+                        <PillButton
                             type="button"
                             onClick={handleSetDeadline}
                             disabled={!draftDate || hasNoTimeLeftToday}
                         >
                             Set deadline
-                        </Button>
+                        </PillButton>
                     </div>
                 </DialogFooter>
             </DialogContent>

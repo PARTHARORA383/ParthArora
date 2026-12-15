@@ -1,9 +1,10 @@
-import { Extension } from "@tiptap/core"
+import { Extension, type Editor } from "@tiptap/core"
 import Suggestion, { SuggestionPluginKey, exitSuggestion, type SuggestionOptions } from "@tiptap/suggestion"
 import { ReactRenderer } from "@tiptap/react"
 import { SlashCommandMenu, type SlashCommandMenuHandle } from "./menu"
 import { filterSlashCommandItems, getEnabledSlashCommandItems, type SlashCommandItem } from "./items"
 import type { EditorFeatures } from "../../types"
+import { stepIntoSubtaskDetails } from "../../subtask"
 
 export type SlashCommandOptions = {
   features: EditorFeatures
@@ -24,6 +25,15 @@ declare module "@tiptap/core" {
       openSlashMenu: () => ReturnType
     }
   }
+}
+
+/**
+ * Run a menu item. Blocks chosen from a subtask's header go inside it as details (the
+ * "Subtask" item itself can't nest, so it keeps placing the new subtask after the block).
+ */
+function runItem(item: SlashCommandItem, editor: Editor, range: { from: number; to: number }) {
+  const target = item.title === "Subtask" ? range : stepIntoSubtaskDetails(editor, range)
+  item.command({ editor, range: target })
 }
 
 export const SlashCommand = Extension.create<SlashCommandOptions, SlashCommandStorage>({
@@ -79,7 +89,7 @@ export const SlashCommand = Extension.create<SlashCommandOptions, SlashCommandSt
               component = new ReactRenderer(SlashCommandMenu, {
                 props: {
                   items: props.items,
-                  command: (item: SlashCommandItem) => item.command({ editor: props.editor, range: props.range }),
+                  command: (item: SlashCommandItem) => runItem(item, props.editor, props.range),
                   onClose: requestExit,
                 },
                 editor: props.editor,
@@ -89,7 +99,7 @@ export const SlashCommand = Extension.create<SlashCommandOptions, SlashCommandSt
             onUpdate: (props) => {
               component?.updateProps({
                 items: props.items,
-                command: (item: SlashCommandItem) => item.command({ editor: props.editor, range: props.range }),
+                command: (item: SlashCommandItem) => runItem(item, props.editor, props.range),
                 onClose: requestExit,
               })
             },

@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { LogOut, Plus } from "lucide-react"
 import { toast } from "sonner"
-import { Button } from "ui/components/button"
+import { PillButton } from "ui/components/pill-button"
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -68,16 +68,15 @@ export function TaskHeader({ heading }: { heading: string }) {
             <h1 className="text-xl font-medium">{heading}</h1>
             <div className="flex items-center gap-2">
                 <ThemeToggle />
-                <Button onClick={handleAddCategory} disabled={isCreating} size="sm">
+                <PillButton onClick={handleAddCategory} disabled={isCreating}>
                     <Plus />
                     Add Category
-                </Button>
+                </PillButton>
                 {user && (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button
-                                variant="outline"
-                                size="sm"
+                            <PillButton
+                                variant="secondary"
                                 className="gap-2"
                                 aria-label="Account menu"
                             >
@@ -87,7 +86,7 @@ export function TaskHeader({ heading }: { heading: string }) {
                                 <span className="hidden max-w-32 truncate sm:inline">
                                     {user.name || user.email}
                                 </span>
-                            </Button>
+                            </PillButton>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                             <DropdownMenuLabel className="font-normal">

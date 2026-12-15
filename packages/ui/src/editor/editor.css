@@ -102,3 +102,33 @@
   pointer-events: none;
   color: var(--muted-foreground);
 }
+
+/* Empty-line "+": sits in the left gutter of the active empty top-level paragraph. */
+.ui-editor .ProseMirror > p { position: relative; }
+.ui-editor .ui-empty-line-plus {
+  position: absolute;
+  left: -1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 0.375rem;
+  color: var(--muted-foreground);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 120ms;
+}
+/* Only appears while hovering the (active, empty) line or the button itself. */
+.ui-editor .ProseMirror > p:hover .ui-empty-line-plus { opacity: 0.6; }
+.ui-editor .ui-empty-line-plus:hover { background: var(--accent); opacity: 1; }
+
+/* Done note: the body gets the same cross-out as the title. Subtask blocks keep their own per-subtask strike. */
+.ui-editor.ui-editor-struck .ProseMirror > :not([data-subtask-view]):not(:has([data-subtask-view])) {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.ui-editor .ProseMirror > * { transition: color 300ms; }

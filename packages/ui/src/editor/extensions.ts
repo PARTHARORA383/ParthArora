@@ -6,10 +6,11 @@ import { TableKit } from "@tiptap/extension-table"
 import { Image } from "@tiptap/extension-image"
 import type { Extensions } from "@tiptap/core"
 import { SlashCommand } from "./tools/slash-command"
+import { EmptyLinePlus } from "./tools/empty-line-plus"
 import type { EditorConfig, EditorFeatures } from "./types"
 
-export function buildExtensions(config: EditorConfig = {}) {
-  const features: EditorFeatures = {
+export function resolveFeatures(config: EditorConfig = {}): EditorFeatures {
+  return {
     headings: true,
     tables: false,
     images: false,
@@ -18,8 +19,13 @@ export function buildExtensions(config: EditorConfig = {}) {
     slashCommands: true,
     dragHandle: true,
     subtasks: false,
+    emptyLinePlus: false,
     ...config.features,
   }
+}
+
+export function buildExtensions(config: EditorConfig = {}) {
+  const features = resolveFeatures(config)
 
   const extensions: Extensions = [
     StarterKit.configure({
@@ -64,6 +70,10 @@ export function buildExtensions(config: EditorConfig = {}) {
 
   if (features.slashCommands) {
     extensions.push(SlashCommand.configure({ features }))
+  }
+
+  if (features.emptyLinePlus && features.slashCommands) {
+    extensions.push(EmptyLinePlus.configure({ onOpen: config.onEmptyLinePlusClick }))
   }
 
   if (config.extensions) {

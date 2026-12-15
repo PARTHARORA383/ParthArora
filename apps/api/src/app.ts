@@ -60,6 +60,11 @@ app.route("/category", categoryRoutes);
 app.route("/notes", notesRoutes);
 
 app.onError((err, c) => {
+  if (!(err instanceof ApiError)) {
+    // Unexpected failure: log the real cause (visible in `wrangler tail` / Workers
+    // logs), but never send it to the client.
+    console.error(`[api] ${c.req.method} ${c.req.path} failed:`, err, (err as { cause?: unknown })?.cause);
+  }
   const error = err instanceof ApiError ? err : ApiError.internal();
   return error.send(c);
 });
