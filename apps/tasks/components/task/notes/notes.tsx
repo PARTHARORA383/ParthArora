@@ -66,7 +66,7 @@ export function Notes({ title, content, done, subtasks = [], onDoneChange, onSub
                 }
             }}
             className={cn(
-                "group/notes relative flex min-h-36 w-full flex-col gap-1.5 rounded-lg border bg-card p-3 text-card-foreground",
+                "group/notes relative flex min-h-36 w-full flex-col gap-1.5 rounded-lg border bg-card p-3 pb-5 text-card-foreground",
                 onOpen && "cursor-pointer",
                 className,
             )}
@@ -83,7 +83,7 @@ export function Notes({ title, content, done, subtasks = [], onDoneChange, onSub
             {/* No description -> nothing here at all, so the title is followed
                 directly by the subtasks (or stands alone). */}
             {preview && (
-                <div className={cn("-mt-1 min-w-0", onDoneChange && "pl-8")}>
+                <div className={cn("-mt-1.5 min-w-0", onDoneChange && "pl-8")}>
                     <p className="line-clamp-2 overflow-hidden text-sm 2xl:text-base text-muted-foreground">
                         <NoteDoneLabel
                             struck={stage.struck}
@@ -99,7 +99,7 @@ export function Notes({ title, content, done, subtasks = [], onDoneChange, onSub
             )}
 
             {orderedSubtasks.length > 0 && (
-                <div className={cn(onDoneChange && "pl-8")}>
+                <div className={cn(onDoneChange && "pl-8", preview && "mt-3")}>
                 <ul className="space-y-3" aria-label="Subtasks">
                     {orderedSubtasks.map((subtask) => (
                         <SubtaskRow
