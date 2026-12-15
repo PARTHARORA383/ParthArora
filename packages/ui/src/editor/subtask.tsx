@@ -1,0 +1,433 @@
+"use client"
+
+import * as React from "react"
+import { Node, mergeAttributes, getHTMLFromFragment, type Editor as TiptapEditor } from "@tiptap/core"
+import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state"
+import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react"
+import { Trash2 } from "lucide-react"
+import { cn } from "../lib/utils"
+
+/**
+ * Inline subtask block.
+ *
+ * A subtask is a node inside the document with two parts:
+ *   - the HEADER: its first paragraph (the title), shown next to the done circle;
+ *   - the DETAILS: everything written under the header, which belongs to the
+ *     subtask (paragraphs, lists, quotes).
+ * `done` and `deadline` are node attributes, so undo/redo, copy/paste and
+ * drag all just work. When the note is saved the app splits the document into
+ *   - a layout, where each block is reduced to `{ id }` (see stripSubtaskBlocks), and
+ *   - a list of subtask rows (see collectSubtasks),
+ * and when it is opened the two are merged back by id (see hydrateSubtaskHtml).
+ */
+
+export const SUBTASK_NODE_NAME = "subtask"
+
+export type SubtaskDeadlineControlProps = {
+  /** ISO string, or null when no deadline is set. */
+  value: string | null
+  onChange: (value: string | null) => void
+  disabled?: boolean
+}
+
+/** Animation state for the done circle + header strike-through (same machine as the note card). */
+export type SubtaskDoneStage = {
+  filled: boolean
+  struck: boolean
+  nudging: boolean
+  onDrawn: () => void
+  onStruck: () => void
+  onFlicked: () => void
+}
+
+export type SubtaskDoneCheckProps = {
+  stage: SubtaskDoneStage
+  onToggle: () => void
+}
+
+export type SubtaskOptions = {
+  /** Renders the deadline picker. Injected so this package needn't know the app's picker. */
+  DeadlineControl: React.ComponentType<SubtaskDeadlineControlProps> | null
+  /** Drives the done animation; defaults to an instant, non-animated stage. */
+  useDoneStage: ((done: boolean) => SubtaskDoneStage) | null
+  /** The animated done circle. */
+  DoneCheck: React.ComponentType<SubtaskDoneCheckProps> | null
+}
+
+function useInstantDoneStage(done: boolean): SubtaskDoneStage {
+  return { filled: done, struck: done, nudging: false, onDrawn: noop, onStruck: noop, onFlicked: noop }
+}
+
+function noop() {}
+
+// ---------------------------------------------------------------------------
+// Document <-> rows helpers
+// ---------------------------------------------------------------------------
+
+export type SubtaskBlockData = {
+  id: string
+  title: string
+  done: boolean
+  deadline: string | null
+  /** Everything written under the header, as HTML ("" when there is none). */
+  details: string
+}
+
+/** The fields of a subtask row needed to rebuild its block. */
+export type SubtaskRowLike = {
+  id: string
+  title: string
+  done: boolean
+  deadline: string | null
+  content: string | null
+  position: number
+}
+
+// Quote-aware attribute run, so a ">" inside an attribute value can't end the tag.
+const ATTRS = `(?:[^>"]|"[^"]*")*`
+const BLOCK_TAG = `<div${ATTRS}\\sdata-subtask-id="([^"]+)"${ATTRS}>`
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+}
+
+// Rows written by the first inline-subtask version stored plain text; newer
+// rows store HTML. Accept both.
+function detailsToHtml(content: string | null) {
+  if (!content || !content.trim()) return ""
+  if (content.trimStart().startsWith("<")) return content
+  return content
+    .split(/\n+/)
+    .map((line) => `<p>${escapeHtml(line)}</p>`)
+    .join("")
+}
+
+function renderBlockHtml(row: SubtaskRowLike) {
+  const attrs = [
+    `data-type="${SUBTASK_NODE_NAME}"`,
+    `data-subtask-id="${escapeHtml(row.id)}"`,
+    `data-done="${row.done ? "true" : "false"}"`,
+    row.deadline ? `data-deadline="${escapeHtml(row.deadline)}"` : "",
+  ]
+    .filter(Boolean)
+    .join(" ")
+  return `<div ${attrs}><p>${escapeHtml(row.title)}</p>${detailsToHtml(row.content)}</div>`
+}
+
+/**
+ * Fill each `{ id }` placeholder in the stored document with the matching row.
+ * Placeholders whose row no longer exists are dropped; rows that the document
+ * doesn't mention (legacy notes whose subtasks lived in a separate list) are
+ * appended at the end, so nothing is ever hidden.
+ */
+export function hydrateSubtaskHtml(html: string | null | undefined, rows: SubtaskRowLike[] = []) {
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  const used = new Set<string>()
+
+  const hydrated = (html ?? "").replace(new RegExp(`${BLOCK_TAG}[\\s\\S]*?<\\/div>`, "g"), (_match, id: string) => {
+    const row = byId.get(id)
+    if (!row || used.has(id)) return ""
+    used.add(id)
+    return renderBlockHtml(row)
+  })
+
+  const missing = rows
+    .filter((row) => !used.has(row.id))
+    .sort((a, b) => a.position - b.position)
+    .map(renderBlockHtml)
+    .join("")
+
+  return hydrated + missing
+}
+
+/** Reduce every subtask block to a bare `{ id }` reference (what gets stored). */
+export function stripSubtaskBlocks(html: string) {
+  return html.replace(
+    new RegExp(`${BLOCK_TAG}[\\s\\S]*?<\\/div>`, "g"),
+    (_match, id: string) => `<div data-type="${SUBTASK_NODE_NAME}" data-subtask-id="${id}"></div>`,
+  )
+}
+
+/** Every subtask block in the document, in document order. */
+export function collectSubtasks(editor: TiptapEditor): SubtaskBlockData[] {
+  const blocks: SubtaskBlockData[] = []
+  editor.state.doc.descendants((node) => {
+    if (node.type.name !== SUBTASK_NODE_NAME) return
+    const header = node.firstChild
+    const rest = header ? node.content.cut(header.nodeSize) : node.content
+    // Trailing empty lines don't count as details.
+    const hasDetails = rest.size > 0 && rest.textBetween(0, rest.size, " ").trim().length > 0
+    blocks.push({
+      id: node.attrs.id as string,
+      title: (header?.textContent ?? "").trim(),
+      done: Boolean(node.attrs.done),
+      deadline: (node.attrs.deadline as string | null) ?? null,
+      details: hasDetails ? getHTMLFromFragment(rest, editor.schema) : "",
+    })
+    return false
+  })
+  return blocks
+}
+
+/** Mark every subtask block done (parent completed). Returns whether anything changed. */
+export function setAllSubtasksDone(editor: TiptapEditor, done: boolean) {
+  const { tr, doc } = editor.state
+  let changed = false
+  doc.descendants((node, pos) => {
+    if (node.type.name !== SUBTASK_NODE_NAME || Boolean(node.attrs.done) === done) return
+    tr.setNodeMarkup(pos, undefined, { ...node.attrs, done })
+    changed = true
+    return false
+  })
+  if (changed) editor.view.dispatch(tr)
+  return changed
+}
+
+/** Insert an empty subtask block at the cursor (used by the slash command). */
+export function insertSubtaskBlock(editor: TiptapEditor, range?: { from: number; to: number }) {
+  const id = crypto.randomUUID()
+  const chain = editor.chain().focus()
+  if (range) chain.deleteRange(range)
+  chain.insertContent({ type: SUBTASK_NODE_NAME, attrs: { id }, content: [{ type: "paragraph" }] }).run()
+
+  // Put the cursor inside the new block so the user can type its title.
+  editor.state.doc.descendants((node, pos) => {
+    if (node.type.name === SUBTASK_NODE_NAME && node.attrs.id === id) {
+      // pos + 1 is the header paragraph; + 1 more is inside it.
+      editor.commands.focus(pos + 2)
+      return false
+    }
+  })
+}
+
+// ---------------------------------------------------------------------------
+// Node view
+// ---------------------------------------------------------------------------
+
+function SubtaskView({ node, editor, updateAttributes, deleteNode, extension }: NodeViewProps) {
+  const { DeadlineControl, DoneCheck, useDoneStage } = extension.options as SubtaskOptions
+  const useStage = useDoneStage ?? useInstantDoneStage
+  const editable = editor.isEditable
+  const done = Boolean(node.attrs.done)
+  const stage = useStage(done)
+
+  // The strike-through is a CSS transition on the header; report its end back to
+  // the stage machine, and settle the little nudge straight away.
+  const { nudging, onFlicked } = stage
+  React.useEffect(() => {
+    if (nudging) onFlicked()
+  }, [nudging, onFlicked])
+
+  const toggleDone = () => {
+    if (editable) updateAttributes({ done: !done })
+  }
+
+  return (
+    <NodeViewWrapper className="group/subtask my-1.5 rounded-lg border bg-card/50 p-2" data-subtask-view="">
+      <div className="flex items-start gap-2">
+        <div contentEditable={false} className="mt-0.5 shrink-0">
+          {DoneCheck ? (
+            <DoneCheck stage={stage} onToggle={toggleDone} />
+          ) : (
+            <button
+              type="button"
+              role="checkbox"
+              aria-checked={done}
+              onClick={toggleDone}
+              className="size-6 rounded-full border"
+            />
+          )}
+        </div>
+
+        <div
+          className="relative min-w-0 flex-1"
+          onTransitionEnd={(event) => {
+            if (event.propertyName === "background-size") stage.onStruck()
+          }}
+        >
+          <NodeViewContent
+            className={cn(
+              "min-w-0 outline-none [&>div>p]:my-0 [&>div>p]:[overflow-wrap:anywhere]",
+              // Header: first paragraph. Same type and strike-through as a note card title.
+              "[&>div>p:first-child]:inline [&>div>p:first-child]:[box-decoration-break:clone] [&>div>p:first-child]:[-webkit-box-decoration-break:clone] [&>div>p:first-child]:text-sm [&>div>p:first-child]:font-medium 2xl:[&>div>p:first-child]:text-base",
+              "[&>div>p:first-child]:bg-[linear-gradient(currentColor,currentColor)] [&>div>p:first-child]:bg-no-repeat [&>div>p:first-child]:bg-[position:0_52%]",
+              "[&>div>p:first-child]:transition-[background-size,color] [&>div>p:first-child]:duration-[380ms] [&>div>p:first-child]:ease-in-out",
+              stage.struck
+                ? "[&>div>p:first-child]:text-muted-foreground [&>div>p:first-child]:[background-size:100%_1.5px]"
+                : "[&>div>p:first-child]:[background-size:0%_1.5px]",
+              // Details: everything under the header.
+              "[&>div>*:not(:first-child)]:text-sm [&>div>*:not(:first-child)]:text-muted-foreground",
+              "[&>div>p:not(:first-child)]:mt-1",
+            )}
+          />
+        </div>
+
+        <div contentEditable={false} className="-mr-1.5 flex shrink-0 items-center gap-0.5">
+          <button
+            type="button"
+            disabled={!editable}
+            onClick={() => deleteNode()}
+            aria-label="Delete subtask"
+            className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+          >
+            <Trash2 className="size-3.5" />
+          </button>
+          {DeadlineControl && (
+            <DeadlineControl
+              value={(node.attrs.deadline as string | null) ?? null}
+              onChange={(deadline) => updateAttributes({ deadline })}
+              disabled={!editable}
+            />
+          )}
+        </div>
+      </div>
+    </NodeViewWrapper>
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Extension
+// ---------------------------------------------------------------------------
+
+const idRepairKey = new PluginKey("subtaskIdRepair")
+
+export const Subtask = Node.create<SubtaskOptions>({
+  name: SUBTASK_NODE_NAME,
+  group: "block",
+  priority: 1000,
+  // Header paragraph, then free-form details. `subtask` isn't in the allowed
+  // list, so a subtask can never contain another subtask.
+  content: "paragraph (paragraph | bulletList | orderedList | blockquote)*",
+  defining: true,
+
+  addOptions() {
+    return { DeadlineControl: null, useDoneStage: null, DoneCheck: null }
+  },
+
+  addAttributes() {
+    return {
+      id: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-subtask-id"),
+        renderHTML: (attributes) => (attributes.id ? { "data-subtask-id": attributes.id } : {}),
+      },
+      done: {
+        default: false,
+        parseHTML: (element) => element.getAttribute("data-done") === "true",
+        renderHTML: (attributes) => ({ "data-done": attributes.done ? "true" : "false" }),
+      },
+      deadline: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("data-deadline") || null,
+        renderHTML: (attributes) => (attributes.deadline ? { "data-deadline": attributes.deadline } : {}),
+      },
+    }
+  },
+
+  parseHTML() {
+    return [{ tag: `div[data-type="${SUBTASK_NODE_NAME}"]` }]
+  },
+
+  renderHTML({ HTMLAttributes }) {
+    return ["div", mergeAttributes({ "data-type": SUBTASK_NODE_NAME }, HTMLAttributes), 0]
+  },
+
+  addNodeView() {
+    return ReactNodeViewRenderer(SubtaskView)
+  },
+
+  addKeyboardShortcuts() {
+    const name = this.name
+
+    // Locate the subtask block around the cursor, if any.
+    const findSubtask = (editor: TiptapEditor) => {
+      const { $from } = editor.state.selection
+      for (let depth = $from.depth; depth > 0; depth--) {
+        if ($from.node(depth).type.name === name) return { $from, depth, node: $from.node(depth) }
+      }
+      return null
+    }
+
+    return {
+      // Enter inside the block adds a details line (default behaviour). Enter on an
+      // empty last details line ends the subtask and returns to the document.
+      Enter: ({ editor }) => {
+        const found = findSubtask(editor)
+        if (!found) return false
+        const { $from, depth, node } = found
+        const isDirectChild = $from.depth === depth + 1
+        const childIndex = $from.index(depth)
+        const isEmptyLastDetail =
+          isDirectChild &&
+          childIndex > 0 &&
+          childIndex === node.childCount - 1 &&
+          $from.parent.type.name === "paragraph" &&
+          $from.parent.content.size === 0
+        if (!isEmptyLastDetail) return false
+
+        const lineFrom = $from.before()
+        const lineTo = $from.after()
+        const afterBlock = $from.after(depth) - (lineTo - lineFrom)
+        return editor
+          .chain()
+          .deleteRange({ from: lineFrom, to: lineTo })
+          .insertContentAt(afterBlock, { type: "paragraph" })
+          .focus(afterBlock + 1)
+          .run()
+      },
+      // Backspace in a completely empty subtask turns it back into a paragraph.
+      Backspace: ({ editor }) => {
+        const found = findSubtask(editor)
+        if (!found) return false
+        const { $from, depth, node } = found
+        if (!editor.state.selection.empty) return false
+        if (node.childCount !== 1 || node.content.size > 2 || $from.parent.content.size !== 0) return false
+
+        const start = $from.before(depth)
+        return editor
+          .chain()
+          .command(({ tr, state }) => {
+            tr.replaceWith(start, start + node.nodeSize, state.schema.nodes.paragraph!.create())
+            tr.setSelection(TextSelection.near(tr.doc.resolve(start + 1)))
+            return true
+          })
+          .run()
+      },
+    }
+  },
+
+  addProseMirrorPlugins() {
+    const name = this.name
+    return [
+      // Every block needs a unique id. Blocks that arrive without one, or with a
+      // duplicate (copy/paste, duplicate), get a fresh id so each maps to its own row.
+      new Plugin({
+        key: idRepairKey,
+        appendTransaction: (transactions, _oldState, newState) => {
+          if (!transactions.some((transaction) => transaction.docChanged)) return null
+
+          const seen = new Set<string>()
+          let tr = null as ReturnType<typeof newState.tr.setMeta> | null
+
+          newState.doc.descendants((node, pos) => {
+            if (node.type.name !== name) return
+            const id = node.attrs.id as string | null
+            if (id && !seen.has(id)) {
+              seen.add(id)
+              return
+            }
+            const nextId = crypto.randomUUID()
+            seen.add(nextId)
+            tr = (tr ?? newState.tr).setNodeMarkup(pos, undefined, { ...node.attrs, id: nextId })
+          })
+
+          return tr ? tr.setMeta("addToHistory", false) : null
+        },
+      }),
+    ]
+  },
+})

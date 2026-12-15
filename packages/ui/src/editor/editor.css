@@ -92,3 +92,13 @@
 .slash-command-scroll::-webkit-scrollbar-thumb:hover {
   background-color: var(--muted-foreground);
 }
+
+/* Subtask header placeholder. Pure CSS (an empty paragraph holds only a trailing <br>),
+   so it can never drift out of sync with the text the way a JS flag could. */
+.ui-editor [data-subtask-view] [data-node-view-content-react] > p:first-child:has(> br:only-child)::before {
+  content: "Subtask title…";
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: var(--muted-foreground);
+}

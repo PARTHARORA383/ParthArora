@@ -8,7 +8,7 @@ import { cn } from "../lib/utils"
 import type { EditorProps } from "./types"
 import "./editor.css"
 
-export function Editor({ config, content, onChange, className }: EditorProps) {
+export function Editor({ config, content, onChange, className, onEditorReady }: EditorProps) {
   const containerRef = React.useRef<HTMLDivElement | null>(null)
 
   const editor = useEditor({
@@ -26,6 +26,19 @@ export function Editor({ config, content, onChange, className }: EditorProps) {
     },
   })
 
+  const editable = config?.editable ?? true
+  React.useEffect(() => {
+    // useEditor only reads `editable` at creation; keep it in sync afterwards
+    // (e.g. read-only while a save is in flight).
+    if (editor && editor.isEditable !== editable) editor.setEditable(editable)
+  }, [editor, editable])
+
+  const onEditorReadyRef = React.useRef(onEditorReady)
+  onEditorReadyRef.current = onEditorReady
+  React.useEffect(() => {
+    if (editor) onEditorReadyRef.current?.(editor)
+  }, [editor])
+
   if (!editor) return null
 
   return (
@@ -38,5 +51,6 @@ export function Editor({ config, content, onChange, className }: EditorProps) {
 }
 
 export { buildExtensions } from "./extensions"
+export * from "./subtask"
 export * from "./tools"
 export * from "./types"

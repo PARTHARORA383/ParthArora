@@ -17,6 +17,7 @@ export function buildExtensions(config: EditorConfig = {}) {
     codeBlocks: true,
     slashCommands: true,
     dragHandle: true,
+    subtasks: false,
     ...config.features,
   }
 
@@ -63,6 +64,10 @@ export function buildExtensions(config: EditorConfig = {}) {
 
   if (features.slashCommands) {
     extensions.push(SlashCommand.configure({ features }))
+  }
+
+  if (config.extensions) {
+    extensions.push(...config.extensions)
   }
 
   return extensions

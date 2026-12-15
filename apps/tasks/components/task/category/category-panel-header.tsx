@@ -32,7 +32,7 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
     const removeCategory = useBoardStore((state) => state.removeCategory)
     const notes = useBoardStore((state) => state.notesByCategoryId[category.id] ?? EMPTY_NOTES)
     const addNoteInStore = useBoardStore((state) => state.addNote)
-    const openNoteEditor = useBoardStore((state) => state.openNoteEditor)
+    const requestOpenNoteEditor = useBoardStore((state) => state.requestOpenNoteEditor)
     const { mutateAsync: updateCategory } = useUpdateCategory()
     const { mutateAsync: deleteCategory } = useDeleteCategory()
     const { mutateAsync: createNote, isPending: isCreatingNote } = useCreateNote()
@@ -48,7 +48,7 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
                 position: maxPosition + 1,
             })
             addNoteInStore(note)
-            openNoteEditor(note)
+            requestOpenNoteEditor(note)
             await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(category.id) })
         } catch (err) {
             toast.error(getApiErrorMessage(err, "Failed to create note"))

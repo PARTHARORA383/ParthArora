@@ -26,6 +26,8 @@ export type DeadlineProps = {
     defaultValue?: Date | null
     onChange?: (deadline: Date | null) => void
     disabled?: boolean
+    compact?: boolean
+    placeholder?: string
     className?: string
 }
 
@@ -89,6 +91,8 @@ export function Deadline({
     defaultValue = null,
     onChange,
     disabled = false,
+    compact = false,
+    placeholder = "Set deadline",
     className,
 }: DeadlineProps) {
     const [uncontrolledValue, setUncontrolledValue] = React.useState<Date | null>(defaultValue)
@@ -164,17 +168,19 @@ export function Deadline({
             <DialogTrigger asChild>
                 <Button
                     type="button"
-                    variant="outline"
+                    variant={compact ? "ghost" : "outline"}
                     size="sm"
                     disabled={disabled}
+                    onClick={(event) => event.stopPropagation()}
                     className={cn(
                         "gap-1.5 font-normal",
+                        compact && "h-7 px-2 text-xs",
                         !committedValue && "text-muted-foreground",
                         className,
                     )}
                 >
-                    <CalendarIcon className="size-3.5" />
-                    <span>{committedValue ? formatDeadlineLabel(committedValue) : "Set deadline"}</span>
+                    <CalendarIcon className={cn(compact ? "size-3" : "size-3.5")} />
+                    <span>{committedValue ? formatDeadlineLabel(committedValue) : placeholder}</span>
                 </Button>
             </DialogTrigger>
 

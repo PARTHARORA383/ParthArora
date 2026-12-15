@@ -1,6 +1,7 @@
 "use client"
 
-import { GripVertical } from "lucide-react"
+import { GripVertical, Trash2 } from "lucide-react"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "ui/components/tooltip"
 import { cn } from "@/lib/utils"
 import { NoteDoneCheck, NoteDoneLabel, type useDoneStage } from "./note-done-check"
 
@@ -9,6 +10,8 @@ export type NotesHeaderProps = {
     /** Current logical done state — used to decide what a toggle click flips it to. */
     done?: boolean
     onDoneChange?: (done: boolean) => void
+    /** Shows a delete button (with tooltip). The host decides what deleting means, e.g. asking first. */
+    onDelete?: () => void
     /** The shared tick/strike stage, lifted to the parent so the title and the
      * description preview animate off the same state machine. */
     stage: ReturnType<typeof useDoneStage>
@@ -17,7 +20,7 @@ export type NotesHeaderProps = {
     className?: string
 }
 
-export function NotesHeader({ title, done = false, onDoneChange, stage, dragHandleProps, className }: NotesHeaderProps) {
+export function NotesHeader({ title, done = false, onDoneChange, onDelete, stage, dragHandleProps, className }: NotesHeaderProps) {
     return (
         // Hover is driven by the ancestor Notes card's `group/notes`, so the
         // drag handle shows when hovering anywhere on the note, not just here.
@@ -35,7 +38,7 @@ export function NotesHeader({ title, done = false, onDoneChange, stage, dragHand
                 hidden clamps to 2 lines without -webkit-line-clamp, which
                 would make the strikethrough's background paint once across
                 the whole block instead of once per wrapped line. */}
-            <div className={cn("min-w-0 flex-1 line-clamp-2 overflow-hidden text-sm 2xl:text-base font-medium", !title.trim() && "text-muted-foreground")}>
+            <div className={cn("min-w-0 flex-1 line-clamp-2 overflow-hidden text-base 2xl:text-lg font-medium", !title.trim() && "text-muted-foreground")}>
                 <NoteDoneLabel
                     struck={stage.struck}
                     nudging={stage.nudging}
@@ -47,18 +50,44 @@ export function NotesHeader({ title, done = false, onDoneChange, stage, dragHand
                 </NoteDoneLabel>
             </div>
 
-            {/* The card itself opens the editor sheet on click — the handle acts
-                on the note directly, so clicks here must never bubble up to that. */}
-            {dragHandleProps && (
-                <button
-                    type="button"
-                    {...dragHandleProps}
-                    onClick={(event) => event.stopPropagation()}
-                    aria-label="Drag note"
-                    className="flex size-7 shrink-0 touch-none cursor-grab items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-accent-foreground group-hover/notes:opacity-100 active:cursor-grabbing"
-                >
-                    <GripVertical className="size-4" />
-                </button>
+            {/* The card itself opens the editor sheet on click — these buttons act on
+                the note directly, so clicks on them must never bubble up to that. */}
+            {(onDelete || dragHandleProps) && (
+                <TooltipProvider>
+                    <div className="flex shrink-0 items-center gap-0.5">
+                        {onDelete && (
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <button
+                                        type="button"
+                                        onClick={(event) => {
+                                            event.stopPropagation()
+                                            onDelete()
+                                        }}
+                                        onKeyDown={(event) => event.stopPropagation()}
+                                        aria-label="Delete note"
+                                        className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover/notes:opacity-100"
+                                    >
+                                        <Trash2 className="size-4" />
+                                    </button>
+                                </TooltipTrigger>
+                                <TooltipContent>Delete note</TooltipContent>
+                            </Tooltip>
+                        )}
+
+                        {dragHandleProps && (
+                            <button
+                                type="button"
+                                {...dragHandleProps}
+                                onClick={(event) => event.stopPropagation()}
+                                aria-label="Drag note"
+                                className="flex size-7 shrink-0 touch-none cursor-grab items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-accent-foreground group-hover/notes:opacity-100 active:cursor-grabbing"
+                            >
+                                <GripVertical className="size-4" />
+                            </button>
+                        )}
+                    </div>
+                </TooltipProvider>
             )}
         </div>
     )
