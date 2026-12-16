@@ -1,8 +1,10 @@
 import ApiError from "../common/utils/error.js"
 import { categoriesTable } from "../db/schema.js"
 import { type categoryInput, type updateCategoryInput } from "./category.types.js"
-import { and, asc, eq } from "drizzle-orm"
+import { and, asc, count, eq } from "drizzle-orm"
 import type { Db } from "../db/index.js"
+
+export const MAX_CATEGORIES_PER_USER = 50
 
 const CategoryService = {
 
@@ -16,6 +18,14 @@ const CategoryService = {
     ,
     createCategory: async (db: Db, userId: string, input: categoryInput) => {
         const { title, position } = input
+
+        const [existing] = await db
+            .select({ total: count() })
+            .from(categoriesTable)
+            .where(eq(categoriesTable.userId, userId))
+        if ((existing?.total ?? 0) >= MAX_CATEGORIES_PER_USER) {
+            throw ApiError.badRequest(`You can have at most ${MAX_CATEGORIES_PER_USER} categories`)
+        }
 
         const [newCategory] = await db.insert(categoriesTable).values({
             userId,

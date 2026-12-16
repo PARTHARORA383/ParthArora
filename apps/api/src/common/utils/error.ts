@@ -5,6 +5,8 @@ class ApiError extends Error {
   status: number
   data: null
   errors: unknown[]
+  /** Extra response headers, e.g. Retry-After on a 429. */
+  headers: Record<string, string> = {}
 
   constructor(
     status: number,
@@ -19,6 +21,7 @@ class ApiError extends Error {
   }
 
   send(c: Context) {
+    for (const [name, value] of Object.entries(this.headers)) c.header(name, value)
     return c.json({
       success: false,
       message: this.message,

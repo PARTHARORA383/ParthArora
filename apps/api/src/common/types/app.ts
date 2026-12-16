@@ -1,7 +1,17 @@
 import type { Db } from "../../db/index.js";
 import type { AuthSessionRecord, AuthUser } from "../../lib/auth.js";
 
+/** Cloudflare Workers Rate Limiting binding (declared under "ratelimits" in wrangler.jsonc). */
+export type RateLimiter = {
+    limit(options: { key: string }): Promise<{ success: boolean }>;
+};
+
 export type Bindings = {
+    /** Per-user limiters. Absent outside Cloudflare (e.g. the local Node server), where limiting is skipped. */
+    CREATE_LIMITER?: RateLimiter;
+    UPDATE_LIMITER?: RateLimiter;
+    READ_LIMITER?: RateLimiter;
+
     DATABASE_URL?: string;
     HYPERDRIVE?: { connectionString: string };
     BETTER_AUTH_SECRET: string;

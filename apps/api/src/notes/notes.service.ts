@@ -1,10 +1,11 @@
 import ApiError from "../common/utils/error.js"
 import { categoriesTable, notesTable } from "../db/schema.js"
-import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
+import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm"
 import type { createNoteInput, updateNoteInput, reorderNoteInput } from "./notes.types.js"
 import type { Db } from "../db/index.js"
 import { extractSubtaskIds, normalizeSubtaskContent } from "./notes.doc.js"
 
+export const MAX_NOTES_PER_CATEGORY = 500
 const POSITION_MAP = 1024
 const CREATE_POSITION_GAP = 50
 const MIN_GAP = 1
@@ -167,6 +168,14 @@ const NotesService = {
 
             if (!category) {
                 throw ApiError.badRequest("Category not found")
+            }
+
+            const [existing] = await tx
+                .select({ total: count() })
+                .from(notesTable)
+                .where(and(eq(notesTable.categoryId, categoryId), isNull(notesTable.parentId)))
+            if ((existing?.total ?? 0) >= MAX_NOTES_PER_CATEGORY) {
+                throw ApiError.badRequest(`A category can hold at most ${MAX_NOTES_PER_CATEGORY} notes`)
             }
 
             const parentDone = done ?? false
