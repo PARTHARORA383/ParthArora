@@ -40,6 +40,11 @@ function toPlainText(html: string) {
         .trim()
 }
 
+// Keeps neighbouring paragraphs / list items from running together on one line.
+function spaceBetweenBlocks(html: string) {
+    return html.replace(/<\/(p|li|h[1-6]|blockquote|pre)>/g, "$& ")
+}
+
 /**
  * A note card: header (checkbox, title, drag handle), short plain-text
  * preview of the body, and inline subtask progress/preview when subtasks
@@ -84,7 +89,7 @@ export function Notes({ title, content, done, subtasks = [], onDoneChange, onSub
                 directly by the subtasks (or stands alone). */}
             {preview && (
                 <div className={cn("-mt-1.5 min-w-0", onDoneChange && "pl-8")}>
-                    <p className="line-clamp-2 overflow-hidden text-sm 2xl:text-base text-muted-foreground">
+                    <p className="line-clamp-2 overflow-hidden text-sm 2xl:text-base text-foreground/75">
                         <NoteDoneLabel
                             struck={stage.struck}
                             nudging={false}
@@ -105,6 +110,7 @@ export function Notes({ title, content, done, subtasks = [], onDoneChange, onSub
                         <SubtaskRow
                             key={subtask.id}
                             title={subtask.title}
+                            content={subtask.content}
                             done={subtask.done}
                             onDoneChange={
                                 onSubtaskDoneChange
@@ -125,14 +131,18 @@ export default Notes
 /** One subtask line: its own circle + strike, driven by its own done stage. */
 function SubtaskRow({
     title,
+    content,
     done,
     onDoneChange,
 }: {
     title: string
+    /** The subtask's rich-text details; shown as a one-line preview when there is any text. */
+    content?: string | null
     done: boolean
     onDoneChange?: (done: boolean) => void
 }) {
     const stage = useDoneStage(done)
+    const hasDescription = content ? toPlainText(content) !== "" : false
 
     return (
         <li className="flex items-start gap-2">
@@ -143,16 +153,31 @@ function SubtaskRow({
                 onToggle={() => onDoneChange?.(!done)}
                 className={cn("-ml-px mt-0.5", !onDoneChange && "pointer-events-none")}
             />
-            <div className="min-w-0 flex-1 line-clamp-2 overflow-hidden text-base leading-6 text-foreground">
-                <NoteDoneLabel
-                    struck={stage.struck}
-                    nudging={stage.nudging}
-                    onStruck={stage.onStruck}
-                    onFlicked={stage.onFlicked}
-                    className="break-words"
-                >
-                    {renderInlineMarkdown(title)}
-                </NoteDoneLabel>
+            <div className="min-w-0 flex-1">
+                <div className="line-clamp-2 overflow-hidden text-base leading-6 text-foreground">
+                    <NoteDoneLabel
+                        struck={stage.struck}
+                        nudging={stage.nudging}
+                        onStruck={stage.onStruck}
+                        onFlicked={stage.onFlicked}
+                        className="break-words"
+                    >
+                        {renderInlineMarkdown(title)}
+                    </NoteDoneLabel>
+                </div>
+                {hasDescription && (
+                    <p className="line-clamp-1 overflow-hidden text-sm leading-5 text-foreground/75">
+                        <NoteDoneLabel
+                            struck={stage.struck}
+                            nudging={false}
+                            onStruck={() => { }}
+                            onFlicked={() => { }}
+                            className="break-words"
+                        >
+                            {renderInlineHtml(spaceBetweenBlocks(content ?? ""))}
+                        </NoteDoneLabel>
+                    </p>
+                )}
             </div>
         </li>
     )

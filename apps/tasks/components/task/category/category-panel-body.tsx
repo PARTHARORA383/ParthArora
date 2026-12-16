@@ -25,7 +25,11 @@ import type { Note } from "@/lib/axios/types/notes"
 // treats as a change forever (infinite re-render loop).
 const EMPTY_NOTES: Note[] = []
 
+// The note open in the editor sheet gets a blue border.
+const SELECTED_NOTE_CLASS = "border-blue-300 dark:border-blue-500/50"
+
 export function CategoryPanelBody({ category }: { category: Category }) {
+    const openNoteId = useBoardStore((state) => state.noteEditor?.id)
     // This array's order IS the display order — the notes DnD provider owns
     // reordering/reparenting it (optimistically, on drag), so it's rendered
     // as-is rather than re-sorted by `position` on every render.
@@ -150,6 +154,7 @@ export function CategoryPanelBody({ category }: { category: Category }) {
                         key={note.id}
                         categoryId={category.id}
                         id={note.id}
+                        className={note.id === openNoteId ? SELECTED_NOTE_CLASS : undefined}
                         title={note.title}
                         content={note.content}
                         done={note.done}

@@ -390,7 +390,7 @@ function SubtaskView({ node, editor, updateAttributes, deleteNode, extension }: 
                 ? "[&>div>p:first-child]:text-muted-foreground [&>div>p:first-child]:[background-size:100%_1.5px]"
                 : "[&>div>p:first-child]:[background-size:0%_1.5px]",
               // Details: everything under the header.
-              "[&>div>*:not(:first-child)]:text-sm [&>div>*:not(:first-child)]:text-muted-foreground",
+              "[&>div>*:not(:first-child)]:text-sm [&>div>*:not(:first-child)]:text-foreground/75",
               "[&>div>p:not(:first-child)]:mt-1",
             )}
           />

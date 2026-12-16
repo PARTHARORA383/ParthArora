@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { ReactNode } from "react"
 import {
     DndContext,
@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner"
 import { useBoardStore } from "@/lib/store/board-store"
 import { getApiErrorMessage } from "@/lib/axios/error"
+import { playSound, preloadSound, unlockAudio } from "@/lib/sound"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { noteKeys, useUpdateNote, useReorderNote } from "@/lib/axios/query/notes"
 import { Notes } from "./notes"
@@ -58,6 +59,11 @@ const restrictToBoard: Modifier = ({ transform, draggingNodeRect }) => {
 
 export function NotesDndProvider({ children }: { children: ReactNode }) {
     const [activeNote, setActiveNote] = useState<Note | null>(null)
+
+    // Load the drop sound up front so it plays the instant a note is dropped.
+    useEffect(() => {
+        void preloadSound("click.mp3")
+    }, [])
     const moveNote = useBoardStore((state) => state.moveNote)
     const updateNoteInStore = useBoardStore((state) => state.updateNote)
     const { mutateAsync: updateNote } = useUpdateNote()
@@ -76,6 +82,7 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
 
     function handleDragStart(event: DragStartEvent) {
+        unlockAudio() // a drag starts from a pointer gesture: allow sound to play at once on drop
         const found = findNote(useBoardStore.getState().notesByCategoryId, String(event.active.id))
         setActiveNote(found?.note ?? null)
         origin.current = found
@@ -116,6 +123,9 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
         const start = origin.current
         origin.current = null
         if (!over || !start) return
+
+        // The note was dropped on the board: confirm it with a click.
+        playSound("click.mp3")
 
         const notesByCategoryId = useBoardStore.getState().notesByCategoryId
         const found = findNote(notesByCategoryId, String(active.id))
