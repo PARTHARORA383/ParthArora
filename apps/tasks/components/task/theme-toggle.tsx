@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useTheme } from "next-themes"
-import { Moon, Sun } from "lucide-react"
+import { MoonIcon, SunIcon } from "@/assets/icons"
 import { PillButton } from "ui/components/pill-button"
 
 export function ThemeToggle() {
@@ -30,7 +30,7 @@ export function ThemeToggle() {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
     >
-      {isDark ? <Sun /> : <Moon />}
+      {isDark ? <SunIcon className="size-4" /> : <MoonIcon className="size-4" />}
     </PillButton>
   )
 }

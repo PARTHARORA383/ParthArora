@@ -1,6 +1,7 @@
 "use client"
 
-import { GripVertical, Trash2 } from "lucide-react"
+import { GripVertical } from "lucide-react"
+import { DeleteIcon } from "@/assets/icons"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "ui/components/tooltip"
 import { cn } from "@/lib/utils"
 import { renderInlineMarkdown } from "./inline-markdown"
@@ -69,7 +70,7 @@ export function NotesHeader({ title, done = false, onDoneChange, onDelete, stage
                                         aria-label="Delete note"
                                         className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 group-hover/notes:opacity-100"
                                     >
-                                        <Trash2 className="size-4" />
+                                        <DeleteIcon className="size-4" />
                                     </button>
                                 </TooltipTrigger>
                                 <TooltipContent>Delete note</TooltipContent>

@@ -3,6 +3,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import type { Db } from "../db/index.js";
 import { user, session, account, verification } from "../db/schema.js";
 import type { Bindings } from "../common/types/app.js";
+import { sendEmail } from "../common/email/index.js";
 
 export function parseAllowedOrigins(frontendUrl: string | undefined): string[] {
   if (!frontendUrl) return [];
@@ -41,6 +42,24 @@ export function createAuth(db: Db, env: Bindings) {
       github: {
         clientId: env.GITHUB_CLIENT_ID,
         clientSecret: env.GITHUB_CLIENT_SECRET,
+      },
+    },
+
+    databaseHooks: {
+      user: {
+        create: {
+          // Runs once, when an account is first created (the first Google/GitHub sign-in).
+          after: async (createdUser) => {
+            // sendEmail never throws, so a mail problem can't fail the signup.
+            await sendEmail(env, "signup", {
+              to: createdUser.email,
+              data: {
+                name: createdUser.name ?? "",
+                email: createdUser.email,
+              },
+            });
+          },
+        },
       },
     },
 

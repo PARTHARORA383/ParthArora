@@ -132,3 +132,14 @@
   text-decoration-thickness: 1.5px;
 }
 .ui-editor .ProseMirror > * { transition: color 300ms; }
+
+/* Code blocks: Shiki token colours (set as CSS variables by the highlighter plugin). */
+.ui-code-block pre {
+  margin: 0;
+}
+.ui-code-block .ui-tok {
+  color: var(--shiki-light);
+}
+.dark .ui-code-block .ui-tok {
+  color: var(--shiki-dark);
+}

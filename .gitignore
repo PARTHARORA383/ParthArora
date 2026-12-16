@@ -52,3 +52,6 @@ next-env.d.ts
 
 # local-only scratch route for trying out components — never committed
 apps/web/app/playground
+
+# generated email previews (npm run email:preview in apps/api)
+.email-preview

@@ -1,6 +1,7 @@
 "use client"
 
-import { Ellipsis, Plus, Trash2 } from "lucide-react"
+import { Ellipsis, Plus } from "lucide-react"
+import { DeleteIcon } from "@/assets/icons"
 import { toast } from "sonner"
 import { EditableText } from "@/components/editable-text"
 import {
@@ -128,7 +129,7 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
                         </Tooltip>
                         <DropdownMenuContent align="end">
                             <DropdownMenuItem variant="destructive" onSelect={handleDelete}>
-                                <Trash2 />
+                                <DeleteIcon className="size-4" />
                                 Delete
                             </DropdownMenuItem>
                         </DropdownMenuContent>
