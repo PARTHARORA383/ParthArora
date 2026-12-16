@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import axios from "axios"
 import { ChevronsRight } from "lucide-react"
 import { DeleteIcon } from "@/assets/icons"
-import { toast } from "sonner"
+import { statusToast } from "@/components/task/status-toast"
 import {
     Editor,
     collectSubtasks,
@@ -283,11 +283,13 @@ function NoteEditorPanel({ note }: { note: Note }) {
         // everything else -> the stored layout with blocks reduced to `{ id }`.
         const blocks = collectSubtasks(editor)
         if (blocks.some((block) => !block.title)) {
-            toast.error("Each subtask needs a title (or remove empty ones before saving)")
+            statusToast.error("Each subtask needs a title (or remove empty ones before saving)")
             return
         }
 
         const seq = ++saveSeqRef.current
+        // What is being saved. Edits made while the request is in flight stay "unsaved".
+        const savedSnapshot = currentSnapshot
         const trimmedTitle = title.trim() || "Untitled"
         const deadlineIso = deadline ? deadline.toISOString() : null
         const layout = stripSubtaskBlocks(normalizeHtml(editor.getHTML()))
@@ -316,20 +318,22 @@ function NoteEditorPanel({ note }: { note: Note }) {
 
             if (seq !== saveSeqRef.current) return
 
+            // Stay open: the saved draft becomes the new baseline, so the note reads as
+            // clean until the next edit.
+            setBaseline({ updatedAt: updated.updatedAt, snapshot: savedSnapshot })
             updateNoteInStore(updated.categoryId, updated.id, updated)
-            setNoteEditorDirty(false)
             await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(updated.categoryId) })
-            closeNoteEditor()
+            statusToast.success("Note saved")
         } catch (err) {
             if (seq !== saveSeqRef.current) return
             if (axios.isAxiosError(err) && err.response?.status === 409) {
                 // Someone else saved first. Pull the latest copy (it updates `note.version`),
                 // but keep this draft: saving again deliberately overwrites.
                 await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(note.categoryId) })
-                toast.error("This note was changed elsewhere. The latest version was loaded; press Save again to overwrite it.")
+                statusToast.error("This note was changed elsewhere. The latest version was loaded; press Save again to overwrite it.")
                 return
             }
-            toast.error(getApiErrorMessage(err, "Failed to update note"))
+            statusToast.error(getApiErrorMessage(err, "Failed to update note"))
         }
     }
 
@@ -341,7 +345,7 @@ function NoteEditorPanel({ note }: { note: Note }) {
             await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(note.categoryId) })
             closeNoteEditor()
         } catch (err) {
-            toast.error(getApiErrorMessage(err, "Failed to delete note"))
+            statusToast.error(getApiErrorMessage(err, "Failed to delete note"))
         }
     }
 
@@ -465,7 +469,7 @@ function NoteEditorPanel({ note }: { note: Note }) {
             <div className="flex shrink-0 items-center justify-end gap-2 border-t p-4">
                 <div className="flex items-center gap-2">
                     <PillButton variant="secondary" onClick={requestCloseNoteEditor} disabled={isBusy}>
-                        Cancel
+                        {isDirty ? "Cancel" : "Close"}
                     </PillButton>
                     <PillButton onClick={handleSave} disabled={isBusy}>
                         {isSaving ? "Saving..." : "Save"}

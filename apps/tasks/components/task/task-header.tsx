@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { LogOut, Plus } from "lucide-react"
-import { toast } from "sonner"
+import { statusToast } from "@/components/task/status-toast"
 import { PillButton } from "ui/components/pill-button"
 import {
     DropdownMenu,
@@ -42,7 +42,7 @@ export function TaskHeader({ heading }: { heading: string }) {
             addCategory(category)
             await queryClient.invalidateQueries({ queryKey: categoryKeys.all })
         } catch (err) {
-            toast.error(getApiErrorMessage(err, "Failed to create category"))
+            statusToast.error(getApiErrorMessage(err, "Failed to create category"))
         }
     }
 

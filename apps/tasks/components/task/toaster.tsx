@@ -10,7 +10,6 @@ export function AppToaster() {
         <Toaster
             theme={(theme as "light" | "dark" | "system") ?? "system"}
             position="bottom-right"
-            richColors
         />
     )
 }

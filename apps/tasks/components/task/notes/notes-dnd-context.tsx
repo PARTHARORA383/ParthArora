@@ -14,7 +14,7 @@ import {
     type DragStartEvent,
     type Modifier,
 } from "@dnd-kit/core"
-import { toast } from "sonner"
+import { statusToast } from "@/components/task/status-toast"
 import { useBoardStore } from "@/lib/store/board-store"
 import { getApiErrorMessage } from "@/lib/axios/error"
 import { playSound, preloadSound, unlockAudio } from "@/lib/sound"
@@ -173,7 +173,7 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
             if (latest) {
                 moveNote(latest.categoryId, start.categoryId, note.id, start.index)
             }
-            toast.error(getApiErrorMessage(err, "Failed to move note"))
+            statusToast.error(getApiErrorMessage(err, "Failed to move note"))
         }
     }
 
@@ -218,6 +218,7 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
                             title={activeNote.title}
                             content={activeNote.content}
                             done={activeNote.done}
+                            deadline={activeNote.deadline}
                             subtasks={activeNote.subtasks}
                         />
                     </div>

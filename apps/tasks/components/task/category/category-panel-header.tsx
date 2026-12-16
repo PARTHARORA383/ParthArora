@@ -2,7 +2,7 @@
 
 import { Ellipsis, Plus } from "lucide-react"
 import { DeleteIcon } from "@/assets/icons"
-import { toast } from "sonner"
+import { statusToast } from "@/components/task/status-toast"
 import { EditableText } from "@/components/editable-text"
 import {
     DropdownMenu,
@@ -52,7 +52,7 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
             requestOpenNoteEditor(note)
             await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(category.id) })
         } catch (err) {
-            toast.error(getApiErrorMessage(err, "Failed to create note"))
+            statusToast.error(getApiErrorMessage(err, "Failed to create note"))
         }
     }
 
@@ -65,7 +65,7 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
         } catch (err) {
             // Request failed: fall back to what the server last had.
             updateCategoryInStore(category.id, { title: category.title })
-            toast.error(getApiErrorMessage(err, "Failed to update category"))
+            statusToast.error(getApiErrorMessage(err, "Failed to update category"))
         }
     }
 
@@ -80,7 +80,7 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
         } catch (err) {
             useBoardStore.getState().setCategories(previousCategories)
             useBoardStore.getState().setNotesForCategory(category.id, previousNotes)
-            toast.error(getApiErrorMessage(err, "Failed to delete category"))
+            statusToast.error(getApiErrorMessage(err, "Failed to delete category"))
         }
     }
 

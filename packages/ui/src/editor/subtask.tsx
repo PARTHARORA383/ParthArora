@@ -6,6 +6,8 @@ import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state"
 import type { Node as PMNode } from "@tiptap/pm/model"
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type NodeViewProps } from "@tiptap/react"
 import { Trash2 } from "lucide-react"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../components/tooltip"
+import { useDeadlineReached } from "../lib/use-deadline-reached"
 import { cn } from "../lib/utils"
 
 /**
@@ -344,6 +346,7 @@ function SubtaskView({ node, editor, updateAttributes, deleteNode, extension }: 
   const editable = editor.isEditable
   const done = Boolean(node.attrs.done)
   const stage = useStage(done)
+  const deadlineReached = useDeadlineReached((node.attrs.deadline as string | null) ?? null, done)
 
   // The strike-through is a CSS transition on the header; report its end back to
   // the stage machine, and settle the little nudge straight away.
@@ -357,65 +360,80 @@ function SubtaskView({ node, editor, updateAttributes, deleteNode, extension }: 
   }
 
   return (
-    <NodeViewWrapper className="group/subtask my-1.5 rounded-lg border bg-card/50 p-2" data-subtask-view="">
-      <div className="flex items-start gap-2">
-        <div contentEditable={false} className="mt-0.5 shrink-0">
-          {DoneCheck ? (
-            <DoneCheck stage={stage} onToggle={toggleDone} />
-          ) : (
-            <button
-              type="button"
-              role="checkbox"
-              aria-checked={done}
-              onClick={toggleDone}
-              className="size-6 rounded-full border"
-            />
-          )}
-        </div>
-
-        <div
-          className="relative min-w-0 flex-1"
-          onTransitionEnd={(event) => {
-            if (event.propertyName === "background-size") stage.onStruck()
-          }}
-        >
-          <NodeViewContent
+    // Always wrapped (shown only once the deadline is reached) so the block keeps the same
+    // element tree when it becomes overdue or is marked done.
+    <TooltipProvider>
+      <Tooltip open={deadlineReached ? undefined : false}>
+        <TooltipTrigger asChild>
+          <NodeViewWrapper
             className={cn(
-              "min-w-0 outline-none [&>div>p]:my-0 [&>div>p]:[overflow-wrap:anywhere]",
-              // Header: first paragraph. Same type and strike-through as a note card title.
-              "[&>div>p:first-child]:inline [&>div>p:first-child]:[box-decoration-break:clone] [&>div>p:first-child]:[-webkit-box-decoration-break:clone] [&>div>p:first-child]:text-sm [&>div>p:first-child]:font-medium 2xl:[&>div>p:first-child]:text-base",
-              "[&>div>p:first-child]:bg-[linear-gradient(currentColor,currentColor)] [&>div>p:first-child]:bg-no-repeat [&>div>p:first-child]:bg-[position:0_52%]",
-              "[&>div>p:first-child]:transition-[background-size,color] [&>div>p:first-child]:duration-[380ms] [&>div>p:first-child]:ease-in-out",
-              stage.struck
-                ? "[&>div>p:first-child]:text-muted-foreground [&>div>p:first-child]:[background-size:100%_1.5px]"
-                : "[&>div>p:first-child]:[background-size:0%_1.5px]",
-              // Details: everything under the header.
-              "[&>div>*:not(:first-child)]:text-sm [&>div>*:not(:first-child)]:text-foreground/75",
-              "[&>div>p:not(:first-child)]:mt-1",
+              "group/subtask my-1.5 rounded-lg border bg-card/50 p-2",
+              deadlineReached && "border-red-400 dark:border-red-500/70",
             )}
-          />
-        </div>
-
-        <div contentEditable={false} className="-mr-1.5 flex shrink-0 items-center gap-0.5">
-          <button
-            type="button"
-            disabled={!editable}
-            onClick={() => deleteNode()}
-            aria-label="Delete subtask"
-            className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+            data-subtask-view=""
           >
-            <TrashIcon className="size-3.5" />
-          </button>
-          {DeadlineControl && (
-            <DeadlineControl
-              value={(node.attrs.deadline as string | null) ?? null}
-              onChange={(deadline) => updateAttributes({ deadline })}
-              disabled={!editable}
-            />
-          )}
-        </div>
-      </div>
-    </NodeViewWrapper>
+            <div className="flex items-start gap-2">
+              <div contentEditable={false} className="mt-0.5 shrink-0">
+                {DoneCheck ? (
+                  <DoneCheck stage={stage} onToggle={toggleDone} />
+                ) : (
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={done}
+                    onClick={toggleDone}
+                    className="size-6 rounded-full border"
+                  />
+                )}
+              </div>
+
+              <div
+                className="relative min-w-0 flex-1"
+                onTransitionEnd={(event) => {
+                  if (event.propertyName === "background-size") stage.onStruck()
+                }}
+              >
+                <NodeViewContent
+                  className={cn(
+                    "min-w-0 outline-none [&>div>p]:my-0 [&>div>p]:[overflow-wrap:anywhere]",
+                    // Header: first paragraph. Same type and strike-through as a note card title.
+                    "[&>div>p:first-child]:inline [&>div>p:first-child]:[box-decoration-break:clone] [&>div>p:first-child]:[-webkit-box-decoration-break:clone] [&>div>p:first-child]:text-sm [&>div>p:first-child]:font-medium 2xl:[&>div>p:first-child]:text-base",
+                    "[&>div>p:first-child]:bg-[linear-gradient(currentColor,currentColor)] [&>div>p:first-child]:bg-no-repeat [&>div>p:first-child]:bg-[position:0_52%]",
+                    "[&>div>p:first-child]:transition-[background-size,color] [&>div>p:first-child]:duration-[380ms] [&>div>p:first-child]:ease-in-out",
+                    stage.struck
+                      ? "[&>div>p:first-child]:text-muted-foreground [&>div>p:first-child]:[background-size:100%_1.5px]"
+                      : "[&>div>p:first-child]:[background-size:0%_1.5px]",
+                    // Details: everything under the header.
+                    "[&>div>*:not(:first-child)]:text-sm [&>div>*:not(:first-child)]:text-foreground/75",
+                    "[&>div>p:not(:first-child)]:mt-1",
+                  )}
+                />
+              </div>
+
+              <div contentEditable={false} className="-mr-1.5 flex shrink-0 items-center gap-0.5">
+                <button
+                  type="button"
+                  disabled={!editable}
+                  onClick={() => deleteNode()}
+                  aria-label="Delete subtask"
+                  className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
+                >
+                  <TrashIcon className="size-3.5" />
+                </button>
+                {DeadlineControl && (
+                  <DeadlineControl
+                    value={(node.attrs.deadline as string | null) ?? null}
+                    onChange={(deadline) => updateAttributes({ deadline })}
+                    disabled={!editable}
+                  />
+                )}
+              </div>
+            </div>
+          </NodeViewWrapper>
+        </TooltipTrigger>
+        <TooltipContent>Deadline reached</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   )
 }
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable"
-import { toast } from "sonner"
+import { statusToast } from "@/components/task/status-toast"
 import { PillButton } from "ui/components/pill-button"
 import {
     Dialog,
@@ -95,7 +95,7 @@ export function CategoryPanelBody({ category }: { category: Category }) {
                 updateNoteInStore(category.id, noteId, { version: updated.version, updatedAt: updated.updatedAt })
             } catch (err) {
                 setSubtaskDone(previous.done)
-                toast.error(getApiErrorMessage(err, "Failed to update subtask"))
+                statusToast.error(getApiErrorMessage(err, "Failed to update subtask"))
                 await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(category.id) })
             }
         }
@@ -112,7 +112,7 @@ export function CategoryPanelBody({ category }: { category: Category }) {
             setNoteToDelete(null)
             await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(category.id) })
         } catch (err) {
-            toast.error(getApiErrorMessage(err, "Failed to delete note"))
+            statusToast.error(getApiErrorMessage(err, "Failed to delete note"))
         }
     }
 
@@ -141,7 +141,7 @@ export function CategoryPanelBody({ category }: { category: Category }) {
         } catch (err) {
             if (toggleSeqByNoteId.current[noteId] !== nextSeq) return
             updateNoteInStore(category.id, noteId, { done: previousDone, subtasks: previousSubtasks })
-            toast.error(getApiErrorMessage(err, "Failed to update note"))
+            statusToast.error(getApiErrorMessage(err, "Failed to update note"))
         }
     }
 
@@ -158,6 +158,7 @@ export function CategoryPanelBody({ category }: { category: Category }) {
                         title={note.title}
                         content={note.content}
                         done={note.done}
+                        deadline={note.deadline}
                         subtasks={note.subtasks}
                         onOpen={() => requestOpenNoteEditor(note)}
                         onDoneChange={(done) => handleDoneChange(note.id, done)}
