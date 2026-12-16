@@ -19,6 +19,7 @@ import { categoryKeys, useCreateCategory } from "@/lib/axios/query/category"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { useBoardStore } from "@/lib/store/board-store"
 import { ThemeToggle } from "@/components/task/theme-toggle"
+import { RequestDialog } from "@/components/request/request"
 
 export function TaskHeader({ heading }: { heading: string }) {
     const router = useRouter()
@@ -28,6 +29,7 @@ export function TaskHeader({ heading }: { heading: string }) {
     const resetBoard = useBoardStore((state) => state.resetBoard)
     const { mutateAsync: createCategory, isPending: isCreating } = useCreateCategory()
     const [isSigningOut, setIsSigningOut] = useState(false)
+    const [requestOpen, setRequestOpen] = useState(false)
 
     const handleAddCategory = async () => {
         const maxPosition = categories.reduce(
@@ -67,6 +69,9 @@ export function TaskHeader({ heading }: { heading: string }) {
         <div className="flex items-center justify-between px-4 py-3">
             <h1 className="text-xl font-medium">{heading}</h1>
             <div className="flex items-center gap-2">
+                <PillButton variant="secondary" onClick={() => setRequestOpen(true)}>
+                    Request a feature
+                </PillButton>
                 <ThemeToggle />
                 <PillButton onClick={handleAddCategory} disabled={isCreating}>
                     <Plus />
@@ -110,6 +115,7 @@ export function TaskHeader({ heading }: { heading: string }) {
                     </DropdownMenu>
                 )}
             </div>
+            <RequestDialog open={requestOpen} onOpenChange={setRequestOpen} />
         </div>
     )
 }
