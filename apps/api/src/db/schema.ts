@@ -30,6 +30,7 @@ export const categoriesTable = pgTable(
   (table) => [index("category_userId_idx").on(table.userId)],
 );
 
+
 export const notesTable = pgTable(
   "notes",
   {
@@ -55,6 +56,21 @@ export const notesTable = pgTable(
     index("notes_categoryId_idx").on(table.categoryId),
     index("notes_parentId_idx").on(table.parentId),
   ],);
+
+
+export const requestsTable = pgTable(
+  "request",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    email: text("email").notNull(),
+    name: text("name").notNull(),
+    text: text("text").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("request_userId_idx").on(table.userId)],
+);
+
 
 export const relations = defineRelations(
   {
@@ -120,3 +136,4 @@ export const relations = defineRelations(
     },
   }),
 );
+
