@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { TaskHeader } from "@/components/task/task-header";
 import { CategoryPanelHeader } from "@/components/task/category/category-panel-header";
+import { CategorySkeleton } from "@/components/task/category/category-skeleton";
 import { CategoryPanelBody } from "@/components/task/category/category-panel-body";
 import { CategoryDropZone } from "@/components/task/category/category-drop-zone";
 import { BOARD_AREA_ATTRIBUTE, NotesDndProvider } from "@/components/task/notes/notes-dnd-context";
@@ -15,6 +16,7 @@ import { useCategories } from "@/lib/axios/query/category";
 function AuthenticatedBoard() {
     const categories = useBoardStore((state) => state.categories);
     const setCategories = useBoardStore((state) => state.setCategories);
+    const creatingCategories = useBoardStore((state) => state.creatingCategories);
     const { data } = useCategories();
 
     useEffect(() => {
@@ -46,6 +48,9 @@ function AuthenticatedBoard() {
                                     <CategoryPanelBody category={category} />
                                 </CategoryDropZone>
                             </div>
+                        ))}
+                        {Array.from({ length: creatingCategories }, (_, index) => (
+                            <CategorySkeleton key={`creating-${index}`} />
                         ))}
                     </div>
                 </div>

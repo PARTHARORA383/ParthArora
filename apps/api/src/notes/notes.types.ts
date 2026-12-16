@@ -90,10 +90,10 @@ function rejectDuplicateIds(subtasks: Array<{ id?: string }>, ctx: z.RefinementC
 
 const createNoteSchema = z.object({
     categoryId: z.uuid("Invalid category id"),
+    // May be empty: a new note starts untitled, and the UI shows a placeholder.
     title: z
         .string()
         .trim()
-        .min(1, "Title is required")
         .max(MAX_TITLE_LENGTH, `Title cannot exceed ${MAX_TITLE_LENGTH} characters`),
     content: z
         .string()
@@ -119,7 +119,6 @@ const updateNoteSchema = z.object({
     title: z
         .string()
         .trim()
-        .min(1, "Title is required")
         .max(MAX_TITLE_LENGTH, `Title cannot exceed ${MAX_TITLE_LENGTH} characters`)
         .optional(),
     content: z

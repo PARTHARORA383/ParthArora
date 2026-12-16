@@ -18,6 +18,12 @@ type BoardState = {
     noteEditor: Note | null
     noteEditorDirty: boolean
     pendingEditorAction: PendingEditorAction
+    // Create requests still in flight, shown as skeleton placeholders until the real item (or an
+    // error) arrives. Counts, so two quick clicks show two skeletons.
+    creatingCategories: number
+    creatingNotesByCategoryId: Record<string, number>
+    adjustCreatingCategories: (delta: number) => void
+    adjustCreatingNotes: (categoryId: string, delta: number) => void
 
     setCategories: (categories: Category[]) => void
     addCategory: (category: Category) => void
@@ -50,6 +56,19 @@ export const useBoardStore = create<BoardState>((set) => ({
     noteEditor: null,
     noteEditorDirty: false,
     pendingEditorAction: null,
+    creatingCategories: 0,
+    creatingNotesByCategoryId: {},
+
+    adjustCreatingCategories: (delta) =>
+        set((state) => ({ creatingCategories: Math.max(0, state.creatingCategories + delta) })),
+
+    adjustCreatingNotes: (categoryId, delta) =>
+        set((state) => ({
+            creatingNotesByCategoryId: {
+                ...state.creatingNotesByCategoryId,
+                [categoryId]: Math.max(0, (state.creatingNotesByCategoryId[categoryId] ?? 0) + delta),
+            },
+        })),
 
     setCategories: (categories) => set({ categories }),
 
@@ -193,5 +212,7 @@ export const useBoardStore = create<BoardState>((set) => ({
             noteEditor: null,
             noteEditorDirty: false,
             pendingEditorAction: null,
+            creatingCategories: 0,
+            creatingNotesByCategoryId: {},
         }),
 }))

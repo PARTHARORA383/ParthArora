@@ -37,21 +37,33 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
     const { mutateAsync: updateCategory } = useUpdateCategory()
     const { mutateAsync: deleteCategory } = useDeleteCategory()
     const { mutateAsync: createNote, isPending: isCreatingNote } = useCreateNote()
+    const adjustCreatingNotes = useBoardStore((state) => state.adjustCreatingNotes)
 
     // Creates the note right away (so the sheet it opens only ever has to
     // update, never create) and leaves the sheet open on it for editing.
     const handleAddNote = async () => {
         const maxPosition = notes.reduce((max, note) => Math.max(max, note.position), 0)
+        // A skeleton card shows at the bottom of the list while the request is in flight, and goes
+        // away as soon as the real note is added, or the request fails.
+        adjustCreatingNotes(category.id, 1)
+        let skeletonShown = true
+        const hideSkeleton = () => {
+            if (!skeletonShown) return
+            skeletonShown = false
+            adjustCreatingNotes(category.id, -1)
+        }
         try {
             const note = await createNote({
                 categoryId: category.id,
-                title: "Untitled",
+                title: "", // untitled: the card and editor show a placeholder
                 position: maxPosition + 1,
             })
             addNoteInStore(note)
+            hideSkeleton()
             requestOpenNoteEditor(note)
             await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(category.id) })
         } catch (err) {
+            hideSkeleton()
             statusToast.error(getApiErrorMessage(err, "Failed to create note"))
         }
     }

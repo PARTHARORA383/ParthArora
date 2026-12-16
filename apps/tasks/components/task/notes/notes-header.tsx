@@ -48,7 +48,7 @@ export function NotesHeader({ title, done = false, onDoneChange, onDelete, stage
                     onFlicked={stage.onFlicked}
                     className="break-words"
                 >
-                    {title.trim() ? renderInlineMarkdown(title) : "Add a title"}
+                    {title.trim() ? renderInlineMarkdown(title) : "Untitled"}
                 </NoteDoneLabel>
             </div>
 

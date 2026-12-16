@@ -13,6 +13,21 @@ describe("Note subtasks validation schemas", () => {
     const validCategoryId = randomUUID()
     const validSubtaskId = randomUUID()
 
+    it("accepts an empty note title (the UI shows a placeholder) but still requires subtask titles", () => {
+        const emptyNote = createNoteSchema.safeParse({ categoryId: validCategoryId, title: "", position: 1 })
+        assert.equal(emptyNote.success, true)
+
+        const emptyUpdate = updateNoteSchema.safeParse({ title: "   " })
+        assert.equal(emptyUpdate.success, true)
+
+        const emptySubtask = updateNoteSchema.safeParse({
+            title: "Parent",
+            version: 1,
+            subtasks: [{ id: validSubtaskId, title: "", position: 1 }],
+        })
+        assert.equal(emptySubtask.success, false)
+    })
+
     it("rejects duplicate subtask IDs on update", () => {
         const parsed = updateNoteSchema.safeParse({
             title: "Parent",

@@ -16,6 +16,7 @@ import { useBoardStore } from "@/lib/store/board-store"
 import { getApiErrorMessage } from "@/lib/axios/error"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { noteKeys, useDeleteNote, useNotes, useUpdateNote } from "@/lib/axios/query/notes"
+import { NoteSkeleton } from "../notes/note-skeleton"
 import { SortableNoteCard } from "../notes/sortable-note-card"
 import { cancelMoveToBottom, scheduleMoveToBottom, takePendingFlip } from "../notes/move-done-note"
 import type { Category } from "@/lib/axios/types/category"
@@ -72,6 +73,7 @@ const NoteItem = memo(function NoteItem({
 
 export function CategoryPanelBody({ category }: { category: Category }) {
     const openNoteId = useBoardStore((state) => state.noteEditor?.id)
+    const creatingNotes = useBoardStore((state) => state.creatingNotesByCategoryId[category.id] ?? 0)
     // This array's order IS the display order — the notes DnD provider owns
     // reordering/reparenting it (optimistically, on drag), so it's rendered
     // as-is rather than re-sorted by `position` on every render.
@@ -264,6 +266,9 @@ export function CategoryPanelBody({ category }: { category: Category }) {
                         actions={actionsRef}
                         onOpenNote={requestOpenNoteEditor}
                     />
+                ))}
+                {Array.from({ length: creatingNotes }, (_, index) => (
+                    <NoteSkeleton key={`creating-${index}`} />
                 ))}
             </div>
         </SortableContext>

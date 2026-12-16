@@ -16,6 +16,7 @@ import {
 import { authClient } from "@/lib/auth-client"
 import { getApiErrorMessage } from "@/lib/axios/error"
 import { categoryKeys, useCreateCategory } from "@/lib/axios/query/category"
+import { useCreateNote } from "@/lib/axios/query/notes"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { useBoardStore } from "@/lib/store/board-store"
 import { ThemeToggle } from "@/components/task/theme-toggle"
@@ -26,8 +27,11 @@ export function TaskHeader({ heading }: { heading: string }) {
     const { data: session } = authClient.useSession()
     const categories = useBoardStore((state) => state.categories)
     const addCategory = useBoardStore((state) => state.addCategory)
+    const addNote = useBoardStore((state) => state.addNote)
+    const adjustCreatingCategories = useBoardStore((state) => state.adjustCreatingCategories)
     const resetBoard = useBoardStore((state) => state.resetBoard)
     const { mutateAsync: createCategory, isPending: isCreating } = useCreateCategory()
+    const { mutateAsync: createNote } = useCreateNote()
     const [isSigningOut, setIsSigningOut] = useState(false)
     const [requestOpen, setRequestOpen] = useState(false)
 
@@ -36,14 +40,36 @@ export function TaskHeader({ heading }: { heading: string }) {
             (max, category) => Math.max(max, category.position),
             0,
         )
+        // A skeleton column shows at the end of the board while the request is in flight, and goes
+        // away as soon as the real category is added, or the request fails.
+        adjustCreatingCategories(1)
+        let skeletonShown = true
+        const hideSkeleton = () => {
+            if (!skeletonShown) return
+            skeletonShown = false
+            adjustCreatingCategories(-1)
+        }
         try {
             const category = await createCategory({
                 title: "New Category",
                 position: maxPosition + 1,
             })
+            // Every new category starts with one empty note, created before anything is shown so the
+            // column never appears empty. If only the note fails, the category is still kept.
+            let firstNote: Awaited<ReturnType<typeof createNote>> | null = null
+            let noteError: unknown = null
+            try {
+                firstNote = await createNote({ categoryId: category.id, title: "", position: 1 })
+            } catch (err) {
+                noteError = err
+            }
             addCategory(category)
+            if (firstNote) addNote(firstNote)
+            hideSkeleton()
+            if (noteError) statusToast.error(getApiErrorMessage(noteError, "Category created, but its first note couldn't be added"))
             await queryClient.invalidateQueries({ queryKey: categoryKeys.all })
         } catch (err) {
+            hideSkeleton()
             statusToast.error(getApiErrorMessage(err, "Failed to create category"))
         }
     }

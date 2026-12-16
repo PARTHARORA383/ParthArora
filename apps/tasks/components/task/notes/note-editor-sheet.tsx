@@ -65,7 +65,7 @@ function serializeDraft({
     done: boolean
 }) {
     return JSON.stringify({
-        title: title.trim() || "Untitled",
+        title: title.trim(),
         content: normalizeHtml(content),
         deadline: deadline ? deadline.toISOString() : null,
         done,
@@ -292,7 +292,7 @@ function NoteEditorPanel({ note }: { note: Note }) {
         // What is being saved. Edits made while the request is in flight stay "unsaved".
         const savedSnapshot = currentSnapshot
         const wasDone = note.done
-        const trimmedTitle = title.trim() || "Untitled"
+        const trimmedTitle = title.trim()
         const deadlineIso = deadline ? deadline.toISOString() : null
         const layout = stripSubtaskBlocks(normalizeHtml(editor.getHTML()))
 
