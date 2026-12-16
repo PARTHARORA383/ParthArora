@@ -5,6 +5,7 @@ import axios from "axios"
 import { ChevronsRight } from "lucide-react"
 import { DeleteIcon } from "@/assets/icons"
 import { statusToast } from "@/components/task/status-toast"
+import { cancelMoveToBottom, scheduleMoveToBottom } from "./move-done-note"
 import {
     Editor,
     collectSubtasks,
@@ -290,6 +291,7 @@ function NoteEditorPanel({ note }: { note: Note }) {
         const seq = ++saveSeqRef.current
         // What is being saved. Edits made while the request is in flight stay "unsaved".
         const savedSnapshot = currentSnapshot
+        const wasDone = note.done
         const trimmedTitle = title.trim() || "Untitled"
         const deadlineIso = deadline ? deadline.toISOString() : null
         const layout = stripSubtaskBlocks(normalizeHtml(editor.getHTML()))
@@ -323,6 +325,9 @@ function NoteEditorPanel({ note }: { note: Note }) {
             setBaseline({ updatedAt: updated.updatedAt, snapshot: savedSnapshot })
             updateNoteInStore(updated.categoryId, updated.id, updated)
             await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(updated.categoryId) })
+            // Marked done in the editor: it slides to the bottom of its category, like a card tick.
+            if (updated.done && !wasDone) scheduleMoveToBottom(updated.categoryId, updated.id)
+            else if (!updated.done) cancelMoveToBottom(updated.id)
             statusToast.success("Note saved")
         } catch (err) {
             if (seq !== saveSeqRef.current) return

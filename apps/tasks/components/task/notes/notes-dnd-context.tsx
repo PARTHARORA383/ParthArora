@@ -18,6 +18,7 @@ import { statusToast } from "@/components/task/status-toast"
 import { useBoardStore } from "@/lib/store/board-store"
 import { getApiErrorMessage } from "@/lib/axios/error"
 import { playSound, preloadSound, unlockAudio } from "@/lib/sound"
+import { dragState } from "./move-done-note"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { noteKeys, useUpdateNote, useReorderNote } from "@/lib/axios/query/notes"
 import { Notes } from "./notes"
@@ -82,6 +83,7 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
     const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }))
 
     function handleDragStart(event: DragStartEvent) {
+        dragState.active = true
         unlockAudio() // a drag starts from a pointer gesture: allow sound to play at once on drop
         const found = findNote(useBoardStore.getState().notesByCategoryId, String(event.active.id))
         setActiveNote(found?.note ?? null)
@@ -119,6 +121,7 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
 
     async function handleDragEnd(event: DragEndEvent) {
         const { active, over } = event
+        dragState.active = false
         setActiveNote(null)
         const start = origin.current
         origin.current = null
@@ -186,6 +189,7 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
             onDragOver={handleDragOver}
             onDragEnd={handleDragEnd}
             onDragCancel={(event) => {
+                dragState.active = false
                 setActiveNote(null)
                 const start = origin.current
                 origin.current = null

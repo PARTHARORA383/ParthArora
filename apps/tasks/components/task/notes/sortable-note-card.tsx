@@ -1,5 +1,6 @@
 "use client"
 
+import { memo, useMemo } from "react"
 import { useSortable } from "@dnd-kit/sortable"
 import { CSS } from "@dnd-kit/utilities"
 import { Notes } from "./notes"
@@ -10,11 +11,14 @@ type SortableNoteCardProps = Omit<NotesProps, "dragHandleProps"> & {
 }
 
 /** Wraps a `Notes` card as a dnd-kit sortable item, scoped to its category. */
-export function SortableNoteCard({ categoryId, ...notesProps }: SortableNoteCardProps) {
+function SortableNoteCardImpl({ categoryId, ...notesProps }: SortableNoteCardProps) {
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id: notesProps.id,
         data: { categoryId },
     })
+
+    // A fresh object every render would defeat Notes' memo; attributes/listeners are themselves stable.
+    const dragHandleProps = useMemo(() => ({ ...attributes, ...listeners }), [attributes, listeners])
 
     return (
         <div
@@ -27,9 +31,11 @@ export function SortableNoteCard({ categoryId, ...notesProps }: SortableNoteCard
                 opacity: isDragging ? 0.4 : 1,
             }}
         >
-            <Notes {...notesProps} dragHandleProps={{ ...attributes, ...listeners }} />
+            <Notes {...notesProps} dragHandleProps={dragHandleProps} />
         </div>
     )
 }
+
+export const SortableNoteCard = memo(SortableNoteCardImpl)
 
 export default SortableNoteCard

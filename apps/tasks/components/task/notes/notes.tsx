@@ -1,5 +1,6 @@
 "use client"
 
+import { memo, useMemo } from "react"
 import { useDeadlineReached } from "ui/lib/use-deadline-reached"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "ui/components/tooltip"
 import { cn } from "@/lib/utils"
@@ -54,8 +55,11 @@ function spaceBetweenBlocks(html: string) {
  * preview of the body, and inline subtask progress/preview when subtasks
  * exist. The body and subtasks are edited in NoteEditorSheet.
  */
-export function Notes({ title, content, done, deadline, subtasks = [], onDoneChange, onSubtaskDoneChange, onDelete, onOpen, dragHandleProps, className }: NotesProps) {
-    const preview = content ? toPlainText(content) : ""
+function NotesImpl({ title, content, done, deadline, subtasks = [], onDoneChange, onSubtaskDoneChange, onDelete, onOpen, dragHandleProps, className }: NotesProps) {
+    // Parsed once per content change, not on every render: the whole list re-renders whenever any
+    // note changes, and re-parsing every description each time showed up as dropped frames.
+    const preview = useMemo(() => (content ? toPlainText(content) : ""), [content])
+    const descriptionNode = useMemo(() => renderInlineHtml(content ?? ""), [content])
     // Lifted here (rather than one instance each in the header and the
     // preview) so the title and the description strike through off the same
     // animation instead of drifting out of sync.
@@ -110,7 +114,7 @@ export function Notes({ title, content, done, deadline, subtasks = [], onDoneCha
                                         onFlicked={() => { }}
                                         className="break-words"
                                     >
-                                        {renderInlineHtml(content ?? "")}
+                                        {descriptionNode}
                                     </NoteDoneLabel>
                                 </p>
                             </div>
@@ -144,6 +148,12 @@ export function Notes({ title, content, done, deadline, subtasks = [], onDoneCha
     )
 }
 
+/**
+ * Memoised: the board re-renders its whole list whenever any one note changes, and a card whose own
+ * props are unchanged should cost nothing. Pass stable callbacks (see CategoryPanelBody's NoteItem).
+ */
+export const Notes = memo(NotesImpl)
+
 export default Notes
 
 /** One subtask line: its own circle + strike, driven by its own done stage. */
@@ -164,7 +174,12 @@ function SubtaskRow({
 }) {
     const stage = useDoneStage(done)
     const deadlineReached = useDeadlineReached(deadline, done)
-    const hasDescription = content ? toPlainText(content) !== "" : false
+    const hasDescription = useMemo(() => (content ? toPlainText(content) !== "" : false), [content])
+    const titleNode = useMemo(() => renderInlineMarkdown(title), [title])
+    const descriptionNode = useMemo(
+        () => (hasDescription ? renderInlineHtml(spaceBetweenBlocks(content ?? "")) : null),
+        [hasDescription, content],
+    )
 
     return (
         <li className="flex items-start gap-2">
@@ -189,7 +204,7 @@ function SubtaskRow({
                         onFlicked={stage.onFlicked}
                         className="break-words"
                     >
-                        {renderInlineMarkdown(title)}
+                        {titleNode}
                     </NoteDoneLabel>
                 </div>
                 {hasDescription && (
@@ -201,7 +216,7 @@ function SubtaskRow({
                             onFlicked={() => { }}
                             className="break-words"
                         >
-                            {renderInlineHtml(spaceBetweenBlocks(content ?? ""))}
+                            {descriptionNode}
                         </NoteDoneLabel>
                     </p>
                 )}
