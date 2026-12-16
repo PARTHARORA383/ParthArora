@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import axios from "axios"
-import { ChevronsRight, Trash2 } from "lucide-react"
+import { ChevronsRight } from "lucide-react"
+import { DeleteIcon } from "@/assets/icons"
 import { toast } from "sonner"
 import {
     Editor,
@@ -380,7 +381,7 @@ function NoteEditorPanel({ note }: { note: Note }) {
                                         "hover:bg-destructive/10 hover:text-destructive disabled:opacity-50",
                                     )}
                                 >
-                                    <Trash2 className="size-4" />
+                                    <DeleteIcon className="size-4" />
                                 </button>
                             </TooltipTrigger>
                             <TooltipContent>Delete note</TooltipContent>

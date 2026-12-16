@@ -7,6 +7,7 @@ import { Image } from "@tiptap/extension-image"
 import type { Extensions } from "@tiptap/core"
 import { SlashCommand } from "./tools/slash-command"
 import { EmptyLinePlus } from "./tools/empty-line-plus"
+import { CodeBlockShiki } from "./tools/code-block"
 import type { EditorConfig, EditorFeatures } from "./types"
 
 export function resolveFeatures(config: EditorConfig = {}): EditorFeatures {
@@ -32,9 +33,8 @@ export function buildExtensions(config: EditorConfig = {}) {
       heading: features.headings
         ? { levels: [1, 2, 3], HTMLAttributes: { class: "font-semibold tracking-tight scroll-m-20" } }
         : false,
-      codeBlock: features.codeBlocks
-        ? { HTMLAttributes: { class: "rounded-md bg-muted p-3 font-mono text-sm" } }
-        : false,
+      // Replaced below by CodeBlockShiki (syntax colours, language picker, copy button).
+      codeBlock: false,
       bulletList: { HTMLAttributes: { class: "list-disc pl-6" } },
       orderedList: { HTMLAttributes: { class: "list-decimal pl-6" } },
       blockquote: { HTMLAttributes: { class: "border-l-2 pl-4 italic text-muted-foreground" } },
@@ -46,6 +46,10 @@ export function buildExtensions(config: EditorConfig = {}) {
       placeholder: config.placeholder ?? "Start writing…",
     }),
   ]
+
+  if (features.codeBlocks) {
+    extensions.push(CodeBlockShiki.configure({ HTMLAttributes: { class: "rounded-md bg-muted p-3 font-mono text-sm" } }))
+  }
 
   if (features.taskLists) {
     extensions.push(
