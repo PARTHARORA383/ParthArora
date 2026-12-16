@@ -3,6 +3,7 @@
 import { useMemo } from "react"
 import { Subtask, type SubtaskDeadlineControlProps, type SubtaskDoneCheckProps } from "ui/editor"
 import { Deadline } from "./deadline"
+import { DeleteIcon } from "@/assets/icons"
 import { NoteDoneCheck, useDoneStage } from "./note-done-check"
 
 function SubtaskDeadline({ value, onChange, disabled }: SubtaskDeadlineControlProps) {
@@ -28,5 +29,6 @@ function SubtaskDoneCheck({ stage, onToggle }: SubtaskDoneCheckProps) {
 export const NoteSubtaskExtension = Subtask.configure({
     DeadlineControl: SubtaskDeadline,
     DoneCheck: SubtaskDoneCheck,
+    DeleteIcon,
     useDoneStage,
 })

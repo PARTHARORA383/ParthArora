@@ -13,6 +13,11 @@ export type Bindings = {
     GITHUB_CLIENT_ID: string;
     GITHUB_CLIENT_SECRET: string;
     FRONTEND_URL: string;
+
+    /** Resend API key. Without it (and EMAIL_FROM) emails are skipped, e.g. in local dev. */
+    RESEND_API_KEY?: string;
+    /** Sender, e.g. "Task Board <hello@yourdomain.com>" (the domain must be verified in Resend). */
+    EMAIL_FROM?: string;
 };
 
 export type AppEnv = {

@@ -53,6 +53,8 @@ export type SubtaskOptions = {
   useDoneStage: ((done: boolean) => SubtaskDoneStage) | null
   /** The animated done circle. */
   DoneCheck: React.ComponentType<SubtaskDoneCheckProps> | null
+  /** The delete button's icon; defaults to a plain trash icon. */
+  DeleteIcon: React.ComponentType<{ className?: string }> | null
   /**
    * Node types allowed under the header (its details). Every name must exist in
    * the editor's schema. `subtask` itself is deliberately not listed, so subtasks
@@ -336,7 +338,8 @@ export function stepIntoSubtaskDetails(editor: TiptapEditor, range: { from: numb
 // ---------------------------------------------------------------------------
 
 function SubtaskView({ node, editor, updateAttributes, deleteNode, extension }: NodeViewProps) {
-  const { DeadlineControl, DoneCheck, useDoneStage } = extension.options as SubtaskOptions
+  const { DeadlineControl, DoneCheck, DeleteIcon, useDoneStage } = extension.options as SubtaskOptions
+  const TrashIcon = DeleteIcon ?? Trash2
   const useStage = useDoneStage ?? useInstantDoneStage
   const editable = editor.isEditable
   const done = Boolean(node.attrs.done)
@@ -401,7 +404,7 @@ function SubtaskView({ node, editor, updateAttributes, deleteNode, extension }: 
             aria-label="Delete subtask"
             className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
           >
-            <Trash2 className="size-3.5" />
+            <TrashIcon className="size-3.5" />
           </button>
           {DeadlineControl && (
             <DeadlineControl
@@ -438,6 +441,7 @@ export const Subtask = Node.create<SubtaskOptions>({
       DeadlineControl: null,
       useDoneStage: null,
       DoneCheck: null,
+      DeleteIcon: null,
       detailNodes: [
         "paragraph",
         "heading",

@@ -11,6 +11,7 @@
     "dev:worker": "wrangler dev",
     "deploy": "wrangler deploy",
     "lint": "eslint .",
+    "email:preview": "tsx scripts/email-preview.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
@@ -25,6 +26,7 @@
     "drizzle-orm": "^1.0.0-rc.6",
     "hono": "^4.13.14",
     "pg": "^8.23.1",
+    "resend": "^6.45.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
