@@ -15,6 +15,18 @@
   },
   // Preserve environment variables configured in the Cloudflare Dashboard on `wrangler deploy`.
   "keep_vars": true,
+  // Non-secret settings, mirrored from the Cloudflare Dashboard so a deploy never drops them.
+  // Secrets (client secrets, BETTER_AUTH_SECRET, RESEND_API_KEY, ...) are NOT here: they stay in the
+  // dashboard / `wrangler secret put`.
+  "vars": {
+    "BETTER_AUTH_URL": "https://tasks.api.partharora.in",
+    "DATABASE_SSL": "true",
+    "EMAIL_FROM": "Parth arora <tasks@partharora.in>",
+    "FRONTEND_URL": "https://tasks.partharora.in",
+    "GITHUB_CLIENT_ID": "Ov23liElNwy1ujqQmmZC",
+    "GOOGLE_CLIENT_ID": "10230796364-c9rojh0s3c7lqrot3pgjclt0ft4cte68.apps.googleusercontent.com",
+    "PORT": "8000"
+  },
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",
