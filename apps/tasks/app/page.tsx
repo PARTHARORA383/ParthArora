@@ -1,85 +1,92 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { Plus } from "lucide-react";
+import { useState } from "react";
+import { PillButton } from "ui/components/pill-button";
+import { AuthGate } from "@/components/auth-gate";
 import { TaskHeader } from "@/components/task/task-header";
-import { CategoryPanelHeader } from "@/components/task/category/category-panel-header";
-import { CategorySkeleton } from "@/components/task/category/category-skeleton";
-import { CategoryPanelBody } from "@/components/task/category/category-panel-body";
-import { CategoryDropZone } from "@/components/task/category/category-drop-zone";
-import { BOARD_AREA_ATTRIBUTE, NotesDndProvider } from "@/components/task/notes/notes-dnd-context";
-import { NoteEditorSheet } from "@/components/task/notes/note-editor-sheet";
-import { authClient } from "@/lib/auth-client";
-import { useBoardStore } from "@/lib/store/board-store";
-import { useCategories } from "@/lib/axios/query/category";
+import { statusToast } from "@/components/task/status-toast";
+import { TaskboardNameDialog } from "@/components/taskboard/taskboard-name-dialog";
+import { TaskboardCard, TaskboardCardSkeleton } from "@/components/taskboard/taskboard-card";
+import { getApiErrorMessage } from "@/lib/axios/error";
+import { queryClient } from "@/lib/axios/query/query-client";
+import { taskboardKeys, useCreateTaskboard, useTaskboards } from "@/lib/axios/query/taskboard";
+import type { Taskboard } from "@/lib/axios/types/taskboard";
 
-function AuthenticatedBoard() {
-    const categories = useBoardStore((state) => state.categories);
-    const setCategories = useBoardStore((state) => state.setCategories);
-    const creatingCategories = useBoardStore((state) => state.creatingCategories);
-    const { data } = useCategories();
+/** Home: every taskboard the user has, and a button to add one. */
+function Home() {
+    const { data: taskboards, isPending, isError, refetch } = useTaskboards();
+    const { mutateAsync: createTaskboard } = useCreateTaskboard();
+    const [adding, setAdding] = useState(false);
 
-    useEffect(() => {
-        if (data) setCategories(data);
-    }, [data, setCategories]);
+    const handleAddBoard = async (name: string) => {
+        try {
+            const taskboard = await createTaskboard({ name });
+            queryClient.setQueryData<Taskboard[]>(taskboardKeys.all, (old) => [...(old ?? []), taskboard]);
+            return true;
+        } catch (err) {
+            statusToast.error(getApiErrorMessage(err, "Failed to create taskboard"));
+            return false;
+        }
+    };
 
     return (
-        <NotesDndProvider>
-            {/* Left box (heading + board) and the note editor sit side by side here,
-                not stacked — the editor spans the full page height, not an overlay. */}
-            <div className="flex h-screen">
-                <div className="flex h-full flex-1 flex-col overflow-hidden">
-                    <TaskHeader heading="Task Board" />
+        <div className="flex h-screen flex-col overflow-hidden">
+            <TaskHeader
+                heading="Task Board"
+                actions={
+                    <PillButton onClick={() => setAdding(true)}>
+                        <Plus />
+                        Add board
+                    </PillButton>
+                }
+            />
+            <main className="flex-1 overflow-y-auto px-4 pb-8">
+                <h2 className="text-base font-medium text-foreground">Your taskboards</h2>
 
-                    <div
-                        className="flex flex-1 overflow-x-auto overflow-y-hidden"
-                        {...{ [BOARD_AREA_ATTRIBUTE]: "" }}
-                    >
-                        {categories.map((category) => (
-                            <div
-                                key={category.id}
-                                className="flex h-full w-full shrink-0 flex-col md:w-1/2 lg:w-1/2 xl:w-1/3 2xl:w-1/4"
-                            >
-                                <CategoryPanelHeader category={category} />
-                                <CategoryDropZone
-                                    categoryId={category.id}
-                                    className="min-h-0 flex-1 overflow-y-auto no-scrollbar overflow-x-hidden p-3"
-                                >
-                                    <CategoryPanelBody category={category} />
-                                </CategoryDropZone>
-                            </div>
-                        ))}
-                        {Array.from({ length: creatingCategories }, (_, index) => (
-                            <CategorySkeleton key={`creating-${index}`} />
+                {isError ? (
+                    <div className="mt-6 flex flex-col items-start gap-3 text-sm text-muted-foreground">
+                        Couldn&apos;t load your taskboards.
+                        <PillButton variant="secondary" onClick={() => refetch()}>
+                            Try again
+                        </PillButton>
+                    </div>
+                ) : isPending ? (
+                    <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                        {[0, 1, 2].map((index) => (
+                            <TaskboardCardSkeleton key={index} />
                         ))}
                     </div>
-                </div>
+                ) : taskboards.length === 0 ? (
+                    <p className="mt-6 text-sm text-muted-foreground">
+                        You don&apos;t have a taskboard yet. Use &ldquo;Add board&rdquo; to create your first one.
+                    </p>
+                ) : (
+                    <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                        {taskboards.map((taskboard) => (
+                            <TaskboardCard key={taskboard.id} taskboard={taskboard} />
+                        ))}
+                    </div>
+                )}
+            </main>
 
-                <NoteEditorSheet />
-            </div>
-        </NotesDndProvider>
+            <TaskboardNameDialog
+                open={adding}
+                onOpenChange={setAdding}
+                title="New board"
+                description="Name your new taskboard."
+                submitLabel="Create"
+                pendingLabel="Creating..."
+                onSubmit={handleAddBoard}
+            />
+        </div>
     );
 }
 
-export default function TaskBoardPage() {
-    const router = useRouter();
-    const { data: session, isPending } = authClient.useSession();
-    const resetBoard = useBoardStore((state) => state.resetBoard);
-
-    useEffect(() => {
-        if (!isPending && !session?.user) {
-            resetBoard();
-            router.replace("/login");
-        }
-    }, [isPending, session, resetBoard, router]);
-
-    if (isPending || !session?.user) {
-        return (
-            <div className="flex h-screen items-center justify-center bg-background text-sm text-muted-foreground">
-                {isPending ? "Loading your workspace..." : "Redirecting to login..."}
-            </div>
-        );
-    }
-
-    return <AuthenticatedBoard />;
+export default function HomePage() {
+    return (
+        <AuthGate>
+            <Home />
+        </AuthGate>
+    );
 }

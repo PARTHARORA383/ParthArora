@@ -3,8 +3,8 @@ import type { Category, CreateCategoryInput, UpdateCategoryInput } from "./types
 
 export type { Category, CreateCategoryInput, UpdateCategoryInput }
 
-export const getCategories = async () => {
-    const res = await api.get<{ data: Category[] }>("/category")
+export const getCategories = async (taskboardId: string) => {
+    const res = await api.get<{ data: Category[] }>("/category", { params: { taskboardId } })
     return res.data.data
 }
 

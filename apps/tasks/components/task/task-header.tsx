@@ -1,8 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { LogOut, Plus } from "lucide-react"
+import { ArrowLeft, LogOut, Plus } from "lucide-react"
 import { statusToast } from "@/components/task/status-toast"
 import { PillButton } from "ui/components/pill-button"
 import {
@@ -22,7 +23,20 @@ import { useBoardStore } from "@/lib/store/board-store"
 import { ThemeToggle } from "@/components/task/theme-toggle"
 import { RequestDialog } from "@/components/request/request"
 
-export function TaskHeader({ heading }: { heading: string }) {
+export function TaskHeader({
+    heading,
+    taskboardId,
+    backHref,
+    actions,
+}: {
+    heading: string
+    /** Set on a taskboard page: shows "Add Category", which adds to this board. */
+    taskboardId?: string
+    /** Shows a back arrow before the heading that goes here. */
+    backHref?: string
+    /** Extra buttons for the page, shown where "Add Category" would be. */
+    actions?: ReactNode
+}) {
     const router = useRouter()
     const { data: session } = authClient.useSession()
     const categories = useBoardStore((state) => state.categories)
@@ -36,6 +50,7 @@ export function TaskHeader({ heading }: { heading: string }) {
     const [requestOpen, setRequestOpen] = useState(false)
 
     const handleAddCategory = async () => {
+        if (!taskboardId) return
         const maxPosition = categories.reduce(
             (max, category) => Math.max(max, category.position),
             0,
@@ -53,6 +68,7 @@ export function TaskHeader({ heading }: { heading: string }) {
             const category = await createCategory({
                 title: "New Category",
                 position: maxPosition + 1,
+                taskboardId,
             })
             // Every new category starts with one empty note, created before anything is shown so the
             // column never appears empty. If only the note fails, the category is still kept.
@@ -93,16 +109,30 @@ export function TaskHeader({ heading }: { heading: string }) {
 
     return (
         <div className="flex items-center justify-between px-4 py-3">
-            <h1 className="text-xl font-medium">{heading}</h1>
+            <div className="flex min-w-0 items-center gap-2">
+                {backHref && (
+                    <Link
+                        href={backHref}
+                        aria-label="Back to all taskboards"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    >
+                        <ArrowLeft className="size-4" />
+                    </Link>
+                )}
+                <h1 className="truncate text-xl font-medium">{heading}</h1>
+            </div>
             <div className="flex items-center gap-2">
                 <PillButton variant="secondary" onClick={() => setRequestOpen(true)}>
                     Request a feature
                 </PillButton>
                 <ThemeToggle />
-                <PillButton onClick={handleAddCategory} disabled={isCreating}>
-                    <Plus />
-                    Add Category
-                </PillButton>
+                {taskboardId && (
+                    <PillButton onClick={handleAddCategory} disabled={isCreating}>
+                        <Plus />
+                        Add Category
+                    </PillButton>
+                )}
+                {actions}
                 {user && (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>

@@ -2,13 +2,14 @@ import type { Context } from "hono"
 import type { AppEnv } from "../common/types/app.js"
 import ApiResponse from "../common/utils/response.js"
 import CategoryService from "./category.service.js"
-import type { categoryInput, updateCategoryInput } from "./category.types.js"
+import type { categoryInput, updateCategoryInput, getCategoriesQueryInput } from "./category.types.js"
 
 const CategoryController = {
 
     getCategories: async (c: Context<AppEnv>) => {
         const userId = c.get('user').id
-        const categories = await CategoryService.getCategories(c.get('db'), userId)
+        const { taskboardId } = c.get('validatedQuery') as getCategoriesQueryInput
+        const categories = await CategoryService.getCategories(c.get('db'), userId, taskboardId)
         return ApiResponse.success(c, categories, 'Categories fetched successfully')
     }
     ,

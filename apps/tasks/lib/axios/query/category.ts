@@ -3,13 +3,16 @@ import { getCategories, createCategory, updateCategory, deleteCategory } from "@
 import type { CreateCategoryInput, UpdateCategoryInput } from "@/lib/axios/category"
 
 export const categoryKeys = {
+    // The prefix of every categories query: invalidating it refreshes whichever taskboard is open.
     all: ["categories"] as const,
+    byTaskboard: (taskboardId: string) => ["categories", taskboardId] as const,
 }
 
-export const useCategories = () =>
+export const useCategories = (taskboardId: string) =>
     useQuery({
-        queryKey: categoryKeys.all,
-        queryFn: getCategories,
+        queryKey: categoryKeys.byTaskboard(taskboardId),
+        queryFn: () => getCategories(taskboardId),
+        enabled: !!taskboardId,
     })
 
 export const useCreateCategory = () =>

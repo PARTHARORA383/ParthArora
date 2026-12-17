@@ -9,6 +9,7 @@ export interface Category {
 export interface CreateCategoryInput {
     title: string
     position: number
+    taskboardId: string
 }
 
 export interface UpdateCategoryInput {
