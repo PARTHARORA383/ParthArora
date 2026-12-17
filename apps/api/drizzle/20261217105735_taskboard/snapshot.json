@@ -1,0 +1,372 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "9c347f46-a425-4954-ab83-6a483527c0f9",
+  "prevIds": [
+    "b01b83f3-2217-49a4-b52b-1c2df6bda178"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "taskboard"
+      ],
+      "writes": [
+        "s|tbl|public.taskboard",
+        "n|tbl|public.taskboard",
+        "e|tbl|public.taskboard",
+        "n|rel|public.taskboard",
+        "n|type|public.taskboard",
+        "n|rel|public.taskboard_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "category",
+        "taskboard_id"
+      ],
+      "writes": [
+        "s|col|public.category.taskboard_id",
+        "n|col|public.category.taskboard_id",
+        "e|col|public.category.taskboard_id"
+      ],
+      "reads": [
+        "n|tbl|public.category",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "category",
+        "category_taskboardId_position_idx"
+      ],
+      "writes": [
+        "s|idx|public.category_taskboardId_position_idx",
+        "n|idx|public.category_taskboardId_position_idx",
+        "e|idx|public.category_taskboardId_position_idx",
+        "n|rel|public.category_taskboardId_position_idx"
+      ],
+      "reads": [
+        "n|tbl|public.category",
+        "n|sch|public",
+        "n|col|public.category.taskboard_id",
+        "n|col|public.category.position"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "taskboard",
+        "taskboard_ownerId_position_idx"
+      ],
+      "writes": [
+        "s|idx|public.taskboard_ownerId_position_idx",
+        "n|idx|public.taskboard_ownerId_position_idx",
+        "e|idx|public.taskboard_ownerId_position_idx",
+        "n|rel|public.taskboard_ownerId_position_idx"
+      ],
+      "reads": [
+        "n|tbl|public.taskboard",
+        "n|sch|public",
+        "n|col|public.taskboard.owner_id",
+        "n|col|public.taskboard.position"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "category"
+      ],
+      "writes": [
+        "s|fk|public.category.category_taskboard_id_taskboard_id_fkey",
+        "n|fk|public.category.category_taskboard_id_taskboard_id_fkey",
+        "e|fk|public.category.category_taskboard_id_taskboard_id_fkey",
+        "n|con|public.category.category_taskboard_id_taskboard_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.category",
+        "n|sch|public",
+        "n|tbl|public.taskboard",
+        "n|sch|public",
+        "n|col|public.category.taskboard_id",
+        "n|col|public.taskboard.id",
+        "e|uniqueness|public.taskboard.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "taskboard"
+      ],
+      "writes": [
+        "s|fk|public.taskboard.taskboard_owner_id_user_id_fkey",
+        "n|fk|public.taskboard.taskboard_owner_id_user_id_fkey",
+        "e|fk|public.taskboard.taskboard_owner_id_user_id_fkey",
+        "n|con|public.taskboard.taskboard_owner_id_user_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.taskboard",
+        "n|sch|public",
+        "n|tbl|public.user",
+        "n|sch|public",
+        "n|col|public.taskboard.owner_id",
+        "n|col|public.user.id",
+        "e|uniqueness|public.user.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "taskboard",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "category",
+        "name": "taskboard_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taskboard",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taskboard",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taskboard",
+        "name": "owner_id",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taskboard",
+        "name": "position",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taskboard",
+        "name": "created_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taskboard",
+        "name": "updated_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "category",
+        "name": "category_taskboardId_position_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "taskboard_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taskboard",
+        "name": "taskboard_ownerId_position_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "owner_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "position",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "category",
+        "name": "category_taskboard_id_taskboard_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "taskboard_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "taskboard",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taskboard",
+        "name": "taskboard_owner_id_user_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "owner_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "user",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "taskboard",
+        "name": "taskboard_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

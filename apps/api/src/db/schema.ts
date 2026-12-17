@@ -14,6 +14,24 @@ import { user, session, account, verification } from "./auth-schema.js";
 
 export { user, session, account, verification };
 
+// A board of categories (and their notes). Every category belongs to exactly one taskboard, and for
+// now only its owner can use it; roles for other members come later.
+export const taskboardsTable = pgTable(
+  "taskboard",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // Order in the board switcher; same fractional-position idea as categories and notes.
+    position: doublePrecision("position").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (table) => [index("taskboard_ownerId_position_idx").on(table.ownerId, table.position)],
+);
+
 export const categoriesTable = pgTable(
   "category",
   {
@@ -22,12 +40,18 @@ export const categoriesTable = pgTable(
     // categories exist without an owner; all new categories require a userId
     // and queries always scope by userId = authenticated user.
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
+    // Nullable only until existing categories are backfilled into a taskboard; it becomes not null
+    // right after. Deleting a taskboard deletes its categories (and their notes).
+    taskboardId: uuid("taskboard_id").references(() => taskboardsTable.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     position: doublePrecision("position").notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
-  (table) => [index("category_userId_idx").on(table.userId)],
+  (table) => [
+    index("category_userId_idx").on(table.userId),
+    index("category_taskboardId_position_idx").on(table.taskboardId, table.position),
+  ],
 );
 
 
@@ -78,6 +102,7 @@ export const relations = defineRelations(
     session,
     account,
     verification,
+    taskboardsTable,
     categoriesTable,
     notesTable,
   },
@@ -95,6 +120,10 @@ export const relations = defineRelations(
         from: r.user.id,
         to: r.categoriesTable.userId,
       }),
+      taskboards: r.many.taskboardsTable({
+        from: r.user.id,
+        to: r.taskboardsTable.ownerId,
+      }),
     },
     session: {
       user: r.one.user({
@@ -108,10 +137,24 @@ export const relations = defineRelations(
         to: r.user.id,
       }),
     },
+    taskboardsTable: {
+      owner: r.one.user({
+        from: r.taskboardsTable.ownerId,
+        to: r.user.id,
+      }),
+      categories: r.many.categoriesTable({
+        from: r.taskboardsTable.id,
+        to: r.categoriesTable.taskboardId,
+      }),
+    },
     categoriesTable: {
       user: r.one.user({
         from: r.categoriesTable.userId,
         to: r.user.id,
+      }),
+      taskboard: r.one.taskboardsTable({
+        from: r.categoriesTable.taskboardId,
+        to: r.taskboardsTable.id,
       }),
       notes: r.many.notesTable({
         from: r.categoriesTable.id,
