@@ -1,7 +1,8 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import type { Db } from "../db/index.js";
-import { user, session, account, verification, taskboardsTable } from "../db/schema.js";
+import { user, session, account, verification } from "../db/schema.js";
+import TaskboardService from "../taskboard/taskboard.service.js";
 import type { Bindings } from "../common/types/app.js";
 import { sendEmail } from "../common/email/index.js";
 
@@ -53,7 +54,7 @@ export function createAuth(db: Db, env: Bindings) {
             // Every account starts with one taskboard. If this fails the signup still works: the home page
             // has an "Add board" button, so the user is never stuck.
             try {
-              await db.insert(taskboardsTable).values({ name: "Board one", ownerId: createdUser.id, position: 1 });
+              await TaskboardService.createTaskboard(db, createdUser.id, { name: "Board one" });
             } catch (err) {
               console.error("[auth] could not create the first taskboard:", err);
             }

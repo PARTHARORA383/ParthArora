@@ -1,10 +1,17 @@
 import { and, asc, eq } from "drizzle-orm"
 import ApiError from "../common/utils/error.js"
-import { taskboardsTable } from "../db/schema.js"
+import { categoriesTable, notesTable, taskboardsTable } from "../db/schema.js"
 import type { Db } from "../db/index.js"
 import type { taskboardInput, updateTaskboardInput } from "./taskboard.types.js"
 
 export const MAX_TASKBOARDS_PER_USER = 10
+
+// What every new taskboard starts with: three categories, each with one example note.
+export const STARTER_CONTENT = [
+    { category: "To do", note: "Add your first task" },
+    { category: "In progress", note: "Drag a note here when you start it" },
+    { category: "Done", note: "Tick a note to mark it done" },
+] as const
 
 const TaskboardService = {
 
@@ -42,17 +49,37 @@ const TaskboardService = {
         // Default: last in the list.
         const position = input.position ?? existing.reduce((max, row) => Math.max(max, row.position), 0) + 1
 
-        const [newTaskboard] = await db.insert(taskboardsTable).values({
-            name: input.name,
-            ownerId: userId,
-            position,
-        }).returning()
+        // One transaction: a board is never left half-seeded.
+        return db.transaction(async (tx) => {
+            const [newTaskboard] = await tx.insert(taskboardsTable).values({
+                name: input.name,
+                ownerId: userId,
+                position,
+            }).returning()
 
-        if (!newTaskboard) {
-            throw ApiError.internal("Failed to create taskboard")
-        }
+            if (!newTaskboard) {
+                throw ApiError.internal("Failed to create taskboard")
+            }
 
-        return newTaskboard
+            const categories = await tx.insert(categoriesTable).values(
+                STARTER_CONTENT.map((item, index) => ({
+                    userId,
+                    taskboardId: newTaskboard.id,
+                    title: item.category,
+                    position: index + 1,
+                })),
+            ).returning()
+
+            await tx.insert(notesTable).values(
+                categories.map((category, index) => ({
+                    categoryId: category.id,
+                    title: STARTER_CONTENT[index]!.note,
+                    position: 1,
+                })),
+            )
+
+            return newTaskboard
+        })
     }
     ,
     updateTaskboard: async (db: Db, userId: string, id: string, input: updateTaskboardInput) => {

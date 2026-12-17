@@ -6,7 +6,7 @@ import { eq, inArray } from "drizzle-orm"
 import ApiError from "../src/common/utils/error.js"
 import { createDb, type Db } from "../src/db/index.js"
 import { categoriesTable, notesTable, taskboardsTable, user as userTable } from "../src/db/schema.js"
-import TaskboardService, { MAX_TASKBOARDS_PER_USER } from "../src/taskboard/taskboard.service.js"
+import TaskboardService, { MAX_TASKBOARDS_PER_USER, STARTER_CONTENT } from "../src/taskboard/taskboard.service.js"
 import { taskboardSchema, updateTaskboardSchema } from "../src/taskboard/taskboard.types.js"
 
 describe("Taskboard validation schemas", () => {
@@ -71,6 +71,16 @@ describe("Taskboard service integration", { skip: !hasDatabaseUrl }, () => {
 
         const mine = await TaskboardService.getTaskboards(db, userAId)
         assert.deepEqual(mine.map((b) => b.name), ["First", "Second"])
+    })
+
+    it("starts every new board with three categories, each holding one note", async () => {
+        const board = await TaskboardService.createTaskboard(db, userAId, { name: "Starter check" })
+        const cats = await db.select().from(categoriesTable).where(eq(categoriesTable.taskboardId, board.id)).orderBy(categoriesTable.position)
+        assert.deepEqual(cats.map((c) => c.title), STARTER_CONTENT.map((i) => i.category))
+        assert.ok(cats.every((c) => c.userId === userAId))
+        const notes = await db.select().from(notesTable).where(inArray(notesTable.categoryId, cats.map((c) => c.id)))
+        assert.equal(notes.length, 3)
+        assert.deepEqual(new Set(notes.map((n) => n.categoryId)), new Set(cats.map((c) => c.id)))
     })
 
     it("fetches one board, but only for its owner", async () => {

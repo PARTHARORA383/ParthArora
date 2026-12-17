@@ -6,6 +6,7 @@ import { inArray } from "drizzle-orm"
 import ApiError from "../src/common/utils/error.js"
 import { createDb, type Db } from "../src/db/index.js"
 import { user as userTable } from "../src/db/schema.js"
+import { STARTER_CONTENT } from "../src/taskboard/taskboard.service.js"
 import CategoryService, { MAX_CATEGORIES_PER_TASKBOARD } from "../src/category/category.service.js"
 import { categorySchema, getCategoriesQuerySchema, updateCategorySchema } from "../src/category/category.types.js"
 import TaskboardService from "../src/taskboard/taskboard.service.js"
@@ -54,6 +55,11 @@ describe("Categories per taskboard (integration)", { skip: !hasDatabaseUrl }, ()
         if (client) await client.end()
     })
 
+    // New boards come with starter categories; these tests only care about the ones they add.
+    const starterTitles = new Set<string>(STARTER_CONTENT.map((item) => item.category))
+    const own = async (userId: string, taskboardId?: string) =>
+        (await CategoryService.getCategories(db, userId, taskboardId)).filter((c) => !starterTitles.has(c.title))
+
     async function rejects(promise: Promise<unknown>, status: number) {
         await assert.rejects(promise, (err) => err instanceof ApiError && err.status === status)
     }
@@ -64,14 +70,14 @@ describe("Categories per taskboard (integration)", { skip: !hasDatabaseUrl }, ()
         assert.equal(onOne.taskboardId, boardA1)
         assert.equal(onTwo.taskboardId, boardA2)
 
-        assert.deepEqual((await CategoryService.getCategories(db, userAId, boardA1)).map((c) => c.title), ["On one"])
-        assert.deepEqual((await CategoryService.getCategories(db, userAId, boardA2)).map((c) => c.title), ["On two"])
+        assert.deepEqual((await own(userAId, boardA1)).map((c) => c.title), ["On one"])
+        assert.deepEqual((await own(userAId, boardA2)).map((c) => c.title), ["On two"])
     })
 
     it("without a taskboard id: creates on the user's first taskboard and lists all of theirs", async () => {
         const created = await CategoryService.createCategory(db, userAId, { title: "Legacy client", position: 2 })
         assert.equal(created.taskboardId, boardA1)
-        const all = await CategoryService.getCategories(db, userAId)
+        const all = await own(userAId)
         assert.deepEqual(all.map((c) => c.title).sort(), ["Legacy client", "On one", "On two"])
     })
 
