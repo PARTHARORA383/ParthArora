@@ -153,6 +153,8 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
         const prevPosition = finalNotes[finalIndex - 1]?.position
         const nextPosition = finalNotes[finalIndex + 1]?.position
 
+        // Dim and lock the card until the save settles (see SortableNoteCard).
+        useBoardStore.getState().setNoteReordering(note.id, true)
         try {
             let version: number | undefined
             if (targetCategoryId !== start.categoryId) {
@@ -177,6 +179,8 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
                 moveNote(latest.categoryId, start.categoryId, note.id, start.index)
             }
             statusToast.error(getApiErrorMessage(err, "Failed to move note"))
+        } finally {
+            useBoardStore.getState().setNoteReordering(note.id, false)
         }
     }
 

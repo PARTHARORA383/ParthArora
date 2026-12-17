@@ -71,6 +71,7 @@ async function moveToBottom(categoryId: string, noteId: string) {
     const after = useBoardStore.getState().notesByCategoryId[categoryId] ?? []
     const prevPosition = after[after.length - 2]?.position
 
+    useBoardStore.getState().setNoteReordering(noteId, true)
     try {
         const reordered = await reorderNote(noteId, { prevPosition })
         // No refetch: the store already holds the right order, and re-rendering the whole list while
@@ -81,6 +82,8 @@ async function moveToBottom(categoryId: string, noteId: string) {
         pendingFlip.delete(categoryId)
         useBoardStore.getState().moveNote(categoryId, categoryId, noteId, index)
         statusToast.error(getApiErrorMessage(err, "Failed to move note"))
+    } finally {
+        useBoardStore.getState().setNoteReordering(noteId, false)
     }
 }
 

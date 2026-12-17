@@ -21,6 +21,9 @@ type BoardState = {
     // Create requests still in flight, shown as skeleton placeholders until the real item (or an
     // error) arrives. Counts, so two quick clicks show two skeletons.
     creatingCategories: number
+    // Notes whose reorder request is still in flight: shown dimmed and locked until it settles.
+    reorderingNoteIds: Record<string, true>
+    setNoteReordering: (noteId: string, reordering: boolean) => void
     creatingNotesByCategoryId: Record<string, number>
     adjustCreatingCategories: (delta: number) => void
     adjustCreatingNotes: (categoryId: string, delta: number) => void
@@ -58,6 +61,16 @@ export const useBoardStore = create<BoardState>((set) => ({
     pendingEditorAction: null,
     creatingCategories: 0,
     creatingNotesByCategoryId: {},
+    reorderingNoteIds: {},
+
+    setNoteReordering: (noteId, reordering) =>
+        set((state) => {
+            if (!!state.reorderingNoteIds[noteId] === reordering) return state
+            const next = { ...state.reorderingNoteIds }
+            if (reordering) next[noteId] = true
+            else delete next[noteId]
+            return { reorderingNoteIds: next }
+        }),
 
     adjustCreatingCategories: (delta) =>
         set((state) => ({ creatingCategories: Math.max(0, state.creatingCategories + delta) })),
@@ -214,5 +227,6 @@ export const useBoardStore = create<BoardState>((set) => ({
             pendingEditorAction: null,
             creatingCategories: 0,
             creatingNotesByCategoryId: {},
+            reorderingNoteIds: {},
         }),
 }))
