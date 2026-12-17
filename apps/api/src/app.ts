@@ -8,6 +8,7 @@ import categoryRoutes from "./category/category.routes.js";
 import notesRoutes from "./notes/notes.routes.js";
 import ApiError from "./common/utils/error.js";
 import requestRoutes from "./request/request.routes.js"
+import taskboardRoutes from "./taskboard/taskboard.routes.js"
 
 const app = new Hono<AppEnv>();
 
@@ -60,6 +61,7 @@ app.all("/api/auth/*", (c) => {
 app.route("/category", categoryRoutes);
 app.route("/notes", notesRoutes);
 app.route('/request', requestRoutes);
+app.route('/taskboards', taskboardRoutes);
 
 app.onError((err, c) => {
   if (!(err instanceof ApiError)) {
