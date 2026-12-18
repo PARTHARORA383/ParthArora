@@ -1,12 +1,13 @@
 "use client"
 
 import Link from "next/link"
-import { LogOut, Pencil, Trash2 } from "lucide-react"
+import { LogOut, Pencil, Trash2, Users } from "lucide-react"
 import { useState } from "react"
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "ui/components/context-menu"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "ui/components/dialog"
 import { PillButton } from "ui/components/pill-button"
 import { Folder } from "@/components/folder"
+import { MembersDialog } from "./members-dialog"
 import { TaskboardNameDialog } from "./taskboard-name-dialog"
 import { statusToast } from "@/components/task/status-toast"
 import { getApiErrorMessage } from "@/lib/axios/error"
@@ -21,11 +22,13 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
     const [renaming, setRenaming] = useState(false)
     const [deleting, setDeleting] = useState(false)
     const [leaving, setLeaving] = useState(false)
+    const [sharing, setSharing] = useState(false)
     const { data: session } = authClient.useSession()
     const { mutateAsync: removeMember, isPending: isLeaving } = useRemoveMember()
     // What this user may do here comes from their role on this board (the server enforces it too).
     const canRename = taskboard.permissions.includes("board.rename")
     const canDelete = taskboard.permissions.includes("board.delete")
+    const canShare = taskboard.permissions.includes("members.manage")
     const isOwner = taskboard.role === "owner"
     const { mutateAsync: updateTaskboard } = useUpdateTaskboard()
     const { mutateAsync: deleteTaskboard, isPending: isDeleting } = useDeleteTaskboard()
@@ -92,7 +95,13 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
                             Edit name
                         </ContextMenuItem>
                     )}
-                    {canRename && canDelete && <ContextMenuSeparator />}
+                    {canShare && (
+                        <ContextMenuItem onSelect={() => setSharing(true)}>
+                            <Users />
+                            Share
+                        </ContextMenuItem>
+                    )}
+                    {(canRename || canShare) && canDelete && <ContextMenuSeparator />}
                     {canDelete && (
                         <ContextMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
                             <Trash2 />
@@ -137,6 +146,10 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
                     </DialogFooter>
                 </DialogContent>
             </Dialog>
+
+            {canShare && (
+                <MembersDialog taskboardId={taskboard.id} taskboardName={taskboard.name} open={sharing} onOpenChange={setSharing} />
+            )}
 
             <Dialog open={leaving} onOpenChange={(open) => { if (!isLeaving) setLeaving(open) }}>
                 <DialogContent>
