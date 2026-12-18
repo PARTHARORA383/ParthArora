@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import axios from "axios";
-import { useEffect } from "react";
+import { Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { PillButton } from "ui/components/pill-button";
 import { TaskHeader } from "@/components/task/task-header";
 import { CategoryPanelHeader } from "@/components/task/category/category-panel-header";
 import { CategorySkeleton } from "@/components/task/category/category-skeleton";
@@ -11,7 +13,8 @@ import { CategoryDropZone } from "@/components/task/category/category-drop-zone"
 import { BOARD_AREA_ATTRIBUTE, NotesDndProvider } from "@/components/task/notes/notes-dnd-context";
 import { NoteEditorSheet } from "@/components/task/notes/note-editor-sheet";
 import { AuthGate } from "@/components/auth-gate";
-import { useTaskboardId } from "@/components/task/taskboard-context";
+import { useTaskboardAccess, useTaskboardId } from "@/components/task/taskboard-context";
+import { MembersDialog } from "@/components/taskboard/members-dialog";
 import { useBoardStore } from "@/lib/store/board-store";
 import { useTaskboard } from "@/lib/axios/query/taskboard";
 import { useCategories } from "@/lib/axios/query/category";
@@ -24,6 +27,8 @@ function AuthenticatedBoard() {
     const creatingCategories = useBoardStore((state) => state.creatingCategories);
     const { data: taskboard, error: taskboardError } = useTaskboard(taskboardId);
     const { data } = useCategories(taskboardId);
+    const { role, can } = useTaskboardAccess();
+    const [membersOpen, setMembersOpen] = useState(false);
 
     useEffect(() => {
         if (data) setCategories(data);
@@ -49,7 +54,21 @@ function AuthenticatedBoard() {
                 not stacked — the editor spans the full page height, not an overlay. */}
             <div className="flex h-screen">
                 <div className="flex h-full flex-1 flex-col overflow-hidden">
-                    <TaskHeader heading={taskboard?.name ?? "Task Board"} taskboardId={taskboardId} backHref="/" />
+                    <TaskHeader
+                        heading={taskboard?.name ?? "Task Board"}
+                        taskboardId={can("category.manage") ? taskboardId : undefined}
+                        backHref="/"
+                        actions={
+                            can("members.manage") ? (
+                                <PillButton variant="secondary" onClick={() => setMembersOpen(true)}>
+                                    <Users />
+                                    Share
+                                </PillButton>
+                            ) : role === "contributor" ? (
+                                <span className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground">View only</span>
+                            ) : null
+                        }
+                    />
 
                     <div
                         className="flex flex-1 overflow-x-auto overflow-y-hidden"
@@ -76,6 +95,10 @@ function AuthenticatedBoard() {
                 </div>
 
                 <NoteEditorSheet />
+
+                {taskboard && can("members.manage") && (
+                    <MembersDialog taskboardId={taskboardId} taskboardName={taskboard.name} open={membersOpen} onOpenChange={setMembersOpen} />
+                )}
             </div>
         </NotesDndProvider>
     );

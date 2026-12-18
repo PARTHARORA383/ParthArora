@@ -26,6 +26,7 @@ import {
 } from "ui/components/dialog"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "ui/components/tooltip"
 import { cn } from "@/lib/utils"
+import { useTaskboardAccess } from "../taskboard-context"
 import { useBoardStore } from "@/lib/store/board-store"
 import { getApiErrorMessage } from "@/lib/axios/error"
 import { queryClient } from "@/lib/axios/query/query-client"
@@ -207,7 +208,9 @@ function NoteEditorPanel({ note }: { note: Note }) {
         [title, content, deadline, done],
     )
     const isDirty = currentSnapshot !== baseline.snapshot
-    const isBusy = isSaving || isDeleting
+    const readOnly = !useTaskboardAccess().can("note.manage")
+    // Saving/deleting in flight, or a viewer who may look but not change anything.
+    const isBusy = isSaving || isDeleting || readOnly
 
     useEffect(() => {
         setNoteEditorDirty(isDirty)
@@ -378,7 +381,7 @@ function NoteEditorPanel({ note }: { note: Note }) {
                     </div>
 
                     <div className="flex items-center gap-1">
-                        <Tooltip>
+                        {!readOnly && <Tooltip>
                             <TooltipTrigger asChild>
                                 <button
                                     type="button"
@@ -394,7 +397,7 @@ function NoteEditorPanel({ note }: { note: Note }) {
                                 </button>
                             </TooltipTrigger>
                             <TooltipContent>Delete note</TooltipContent>
-                        </Tooltip>
+                        </Tooltip>}
 
                         <Deadline value={deadline} onChange={setDeadline} disabled={isBusy} />
                     </div>
@@ -473,12 +476,14 @@ function NoteEditorPanel({ note }: { note: Note }) {
 
             <div className="flex shrink-0 items-center justify-end gap-2 border-t p-4">
                 <div className="flex items-center gap-2">
-                    <PillButton variant="secondary" onClick={requestCloseNoteEditor} disabled={isBusy}>
+                    <PillButton variant="secondary" onClick={requestCloseNoteEditor} disabled={isSaving || isDeleting}>
                         {isDirty ? "Cancel" : "Close"}
                     </PillButton>
-                    <PillButton onClick={handleSave} disabled={isBusy}>
-                        {isSaving ? "Saving..." : "Save"}
-                    </PillButton>
+                    {!readOnly && (
+                        <PillButton onClick={handleSave} disabled={isBusy}>
+                            {isSaving ? "Saving..." : "Save"}
+                        </PillButton>
+                    )}
                 </div>
             </div>
 

@@ -8,6 +8,7 @@ import {
   boolean,
   timestamp,
   index,
+  primaryKey,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { user, session, account, verification } from "./auth-schema.js";
@@ -30,6 +31,49 @@ export const taskboardsTable = pgTable(
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
   (table) => [index("taskboard_ownerId_position_idx").on(table.ownerId, table.position)],
+);
+
+// Who is on a taskboard and what they can do there. The owner has a row too (role "owner"), so every
+// access check asks the same question: "what is this user's role on this board?".
+export const taskboardMembersTable = pgTable(
+  "taskboard_member",
+  {
+    taskboardId: uuid("taskboard_id")
+      .notNull()
+      .references(() => taskboardsTable.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // "owner" | "admin" | "contributor" (see taskboard/access.ts)
+    role: text("role").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.taskboardId, table.userId] }),
+    index("taskboard_member_userId_idx").on(table.userId),
+  ],
+);
+
+// An emailed invitation to join a taskboard. Only a hash of the token is stored; the token itself
+// travels in the email link.
+export const taskboardInvitesTable = pgTable(
+  "taskboard_invite",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    taskboardId: uuid("taskboard_id")
+      .notNull()
+      .references(() => taskboardsTable.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    role: text("role").notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    invitedBy: text("invited_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at").notNull(),
+    acceptedAt: timestamp("accepted_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("taskboard_invite_taskboardId_idx").on(table.taskboardId)],
 );
 
 export const categoriesTable = pgTable(
@@ -103,6 +147,8 @@ export const relations = defineRelations(
     account,
     verification,
     taskboardsTable,
+    taskboardMembersTable,
+    taskboardInvitesTable,
     categoriesTable,
     notesTable,
   },

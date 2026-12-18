@@ -28,6 +28,12 @@ function GitHubIcon() {
   );
 }
 
+// Where to go after signing in: the page they came from (only a path on this site, never another origin).
+function nextPath(): string {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
@@ -36,7 +42,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (!isPending && session?.user) {
-      router.replace("/");
+      router.replace(nextPath());
     }
   }, [isPending, session, router]);
 
@@ -47,7 +53,7 @@ export default function LoginPage() {
     try {
       const result = await authClient.signIn.social({
         provider,
-        callbackURL: `${window.location.origin}/`,
+        callbackURL: `${window.location.origin}${nextPath()}`,
       });
 
       if (result?.error) {

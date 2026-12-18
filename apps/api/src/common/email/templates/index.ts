@@ -1,3 +1,4 @@
+import { invite } from "./invite.js"
 import { signup } from "./signup.js"
 import type { RenderedEmail } from "./types.js"
 
@@ -8,6 +9,7 @@ import type { RenderedEmail } from "./types.js"
  */
 export const emailTemplates = {
   signup,
+  invite,
 } as const
 
 export type EmailName = keyof typeof emailTemplates

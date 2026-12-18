@@ -20,6 +20,7 @@ import { getApiErrorMessage } from "@/lib/axios/error"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { categoryKeys, useUpdateCategory, useDeleteCategory } from "@/lib/axios/query/category"
 import { noteKeys, useCreateNote } from "@/lib/axios/query/notes"
+import { useTaskboardAccess } from "../taskboard-context"
 import { useBoardStore } from "@/lib/store/board-store"
 import type { Category } from "@/lib/axios/types/category"
 
@@ -29,6 +30,9 @@ import type { Category } from "@/lib/axios/types/category"
 const EMPTY_NOTES: never[] = []
 
 export function CategoryPanelHeader({ category }: { category: Category }) {
+    const { can } = useTaskboardAccess()
+    const canEditCategory = can("category.manage")
+    const canAddNote = can("note.manage")
     const updateCategoryInStore = useBoardStore((state) => state.updateCategory)
     const removeCategory = useBoardStore((state) => state.removeCategory)
     const notes = useBoardStore((state) => state.notesByCategoryId[category.id] ?? EMPTY_NOTES)
@@ -105,11 +109,12 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
                 variant="plain"
                 className="flex-1 truncate whitespace-nowrap text-base font-medium text-foreground"
                 aria-label="Category title"
+                readOnly={!canEditCategory}
             />
 
             <TooltipProvider>
                 <div className="flex shrink-0 items-center gap-1">
-                    <Tooltip>
+                    {canAddNote && <Tooltip>
                         <TooltipTrigger asChild>
                             <button
                                 type="button"
@@ -122,9 +127,9 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
                             </button>
                         </TooltipTrigger>
                         <TooltipContent>Add note</TooltipContent>
-                    </Tooltip>
+                    </Tooltip>}
 
-                    <DropdownMenu>
+                    {canEditCategory && <DropdownMenu>
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <DropdownMenuTrigger asChild>
@@ -145,7 +150,7 @@ export function CategoryPanelHeader({ category }: { category: Category }) {
                                 Delete
                             </DropdownMenuItem>
                         </DropdownMenuContent>
-                    </DropdownMenu>
+                    </DropdownMenu>}
                 </div>
             </TooltipProvider>
         </div>

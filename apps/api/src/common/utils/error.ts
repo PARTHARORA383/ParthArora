@@ -37,6 +37,10 @@ class ApiError extends Error {
     return new ApiError(401, message, errors)
   }
 
+  static forbidden(message: string = 'forbidden', errors: unknown[] = []) {
+    return new ApiError(403, message, errors)
+  }
+
   static notFound(message: string = 'not found', errors: unknown[] = []) {
     return new ApiError(404, message, errors)
   }

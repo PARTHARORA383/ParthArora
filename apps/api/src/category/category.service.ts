@@ -1,21 +1,18 @@
 import ApiError from "../common/utils/error.js"
-import { categoriesTable, taskboardsTable } from "../db/schema.js"
+import { categoriesTable, taskboardMembersTable, taskboardsTable } from "../db/schema.js"
+import { requireCategoryAccess, requireRole } from "../taskboard/access.js"
 import { type categoryInput, type updateCategoryInput } from "./category.types.js"
 import { and, asc, count, eq } from "drizzle-orm"
 import type { Db } from "../db/index.js"
 
 export const MAX_CATEGORIES_PER_TASKBOARD = 50
 
-// The taskboard a request is about: the one named, if it is the caller's; otherwise (a client that
-// doesn't send one yet) the caller's first taskboard.
-async function resolveTaskboardId(db: Db, userId: string, taskboardId?: string) {
+// The taskboard a new category goes on: the one named (the user must be allowed to manage categories
+// there); otherwise (a client that doesn't send one yet) the user's first own taskboard.
+async function resolveTaskboardForCreate(db: Db, userId: string, taskboardId?: string) {
     if (taskboardId) {
-        const [board] = await db
-            .select({ id: taskboardsTable.id })
-            .from(taskboardsTable)
-            .where(and(eq(taskboardsTable.id, taskboardId), eq(taskboardsTable.ownerId, userId)))
-        if (!board) throw ApiError.notFound("Taskboard not found")
-        return board.id
+        await requireRole(db, userId, taskboardId, "category.manage")
+        return taskboardId
     }
 
     const [first] = await db
@@ -30,27 +27,32 @@ async function resolveTaskboardId(db: Db, userId: string, taskboardId?: string) 
 
 const CategoryService = {
 
-    // With a taskboardId: that taskboard's categories. Without one (older clients): all of the user's.
+    // With a taskboardId: that taskboard's categories (any member may read them). Without one (older
+    // clients): the categories of every taskboard the user is on.
     getCategories: async (db: Db, userId: string, taskboardId?: string) => {
         if (taskboardId) {
-            const board = await resolveTaskboardId(db, userId, taskboardId)
+            await requireRole(db, userId, taskboardId, "board.view")
             return db
                 .select()
                 .from(categoriesTable)
-                .where(eq(categoriesTable.taskboardId, board))
+                .where(eq(categoriesTable.taskboardId, taskboardId))
                 .orderBy(asc(categoriesTable.position))
         }
 
-        return db
-            .select()
+        const rows = await db
+            .select({ category: categoriesTable })
             .from(categoriesTable)
-            .where(eq(categoriesTable.userId, userId))
+            .innerJoin(
+                taskboardMembersTable,
+                and(eq(taskboardMembersTable.taskboardId, categoriesTable.taskboardId), eq(taskboardMembersTable.userId, userId)),
+            )
             .orderBy(asc(categoriesTable.position))
+        return rows.map((row) => row.category)
     }
     ,
     createCategory: async (db: Db, userId: string, input: categoryInput) => {
         const { title, position } = input
-        const taskboardId = await resolveTaskboardId(db, userId, input.taskboardId)
+        const taskboardId = await resolveTaskboardForCreate(db, userId, input.taskboardId)
 
         const [existing] = await db
             .select({ total: count() })
@@ -75,9 +77,11 @@ const CategoryService = {
     }
     ,
     updateCategory: async (db: Db, userId: string, id: string, input: updateCategoryInput) => {
+        await requireCategoryAccess(db, userId, id, "category.manage")
+
         const [updatedCategory] = await db.update(categoriesTable)
             .set({ ...input, updatedAt: new Date() })
-            .where(and(eq(categoriesTable.id, id), eq(categoriesTable.userId, userId)))
+            .where(eq(categoriesTable.id, id))
             .returning()
 
         if (!updatedCategory) {
@@ -88,8 +92,10 @@ const CategoryService = {
     }
     ,
     deleteCategory: async (db: Db, userId: string, id: string) => {
+        await requireCategoryAccess(db, userId, id, "category.manage")
+
         const [deleted] = await db.delete(categoriesTable)
-            .where(and(eq(categoriesTable.id, id), eq(categoriesTable.userId, userId)))
+            .where(eq(categoriesTable.id, id))
             .returning()
 
         if (!deleted) {

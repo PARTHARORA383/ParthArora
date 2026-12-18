@@ -9,6 +9,13 @@ import { renderEmail, type EmailData, type EmailName } from "../src/common/email
 // One sample per email. Typed on purpose: adding a template without a sample here is a type error.
 const samples: { [K in EmailName]: EmailData<K> } = {
   signup: { name: "Parth Arora", email: "parth@example.com" },
+  invite: {
+    inviterName: "Parth Arora",
+    boardName: "Launch plan",
+    role: "admin",
+    acceptUrl: "https://example.com/invite?token=sample",
+    email: "nipun@example.com",
+  },
 }
 
 const outDir = join(process.cwd(), ".email-preview")

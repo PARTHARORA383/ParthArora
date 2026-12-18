@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { Pencil, Trash2 } from "lucide-react"
+import { LogOut, Pencil, Trash2 } from "lucide-react"
 import { useState } from "react"
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "ui/components/context-menu"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "ui/components/dialog"
@@ -11,13 +11,22 @@ import { TaskboardNameDialog } from "./taskboard-name-dialog"
 import { statusToast } from "@/components/task/status-toast"
 import { getApiErrorMessage } from "@/lib/axios/error"
 import { queryClient } from "@/lib/axios/query/query-client"
+import { useRemoveMember } from "@/lib/axios/query/member"
 import { taskboardKeys, useDeleteTaskboard, useUpdateTaskboard } from "@/lib/axios/query/taskboard"
+import { authClient } from "@/lib/auth-client"
 import type { Taskboard } from "@/lib/axios/types/taskboard"
 
 /** One taskboard on the home page: a blue folder with its name, linking to the board. Right-click for rename / delete. */
 export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
     const [renaming, setRenaming] = useState(false)
     const [deleting, setDeleting] = useState(false)
+    const [leaving, setLeaving] = useState(false)
+    const { data: session } = authClient.useSession()
+    const { mutateAsync: removeMember, isPending: isLeaving } = useRemoveMember()
+    // What this user may do here comes from their role on this board (the server enforces it too).
+    const canRename = taskboard.permissions.includes("board.rename")
+    const canDelete = taskboard.permissions.includes("board.delete")
+    const isOwner = taskboard.role === "owner"
     const { mutateAsync: updateTaskboard } = useUpdateTaskboard()
     const { mutateAsync: deleteTaskboard, isPending: isDeleting } = useDeleteTaskboard()
 
@@ -46,6 +55,19 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
         }
     }
 
+    const handleLeave = async () => {
+        if (!session?.user.id) return
+        try {
+            await removeMember({ taskboardId: taskboard.id, userId: session.user.id })
+            queryClient.setQueryData<Taskboard[]>(taskboardKeys.all, (old) => old?.filter((b) => b.id !== taskboard.id))
+            queryClient.removeQueries({ queryKey: ["categories", taskboard.id] })
+            setLeaving(false)
+        } catch (err) {
+            setLeaving(false)
+            statusToast.error(getApiErrorMessage(err, "Failed to leave taskboard"))
+        }
+    }
+
     return (
         <>
             <ContextMenu>
@@ -58,18 +80,31 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
                             <Folder color="blue" size="sm" />
                         </div>
                         <span className="max-w-full truncate px-3 text-sm font-medium text-foreground">{taskboard.name}</span>
+                        {!isOwner && (
+                            <span className="-mt-1 text-xs capitalize text-muted-foreground">Shared &middot; {taskboard.role}</span>
+                        )}
                     </Link>
                 </ContextMenuTrigger>
                 <ContextMenuContent>
-                    <ContextMenuItem onSelect={() => setRenaming(true)}>
-                        <Pencil />
-                        Edit name
-                    </ContextMenuItem>
-                    <ContextMenuSeparator />
-                    <ContextMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
-                        <Trash2 />
-                        Delete board
-                    </ContextMenuItem>
+                    {canRename && (
+                        <ContextMenuItem onSelect={() => setRenaming(true)}>
+                            <Pencil />
+                            Edit name
+                        </ContextMenuItem>
+                    )}
+                    {canRename && canDelete && <ContextMenuSeparator />}
+                    {canDelete && (
+                        <ContextMenuItem variant="destructive" onSelect={() => setDeleting(true)}>
+                            <Trash2 />
+                            Delete board
+                        </ContextMenuItem>
+                    )}
+                    {!isOwner && (
+                        <ContextMenuItem variant="destructive" onSelect={() => setLeaving(true)}>
+                            <LogOut />
+                            Leave board
+                        </ContextMenuItem>
+                    )}
                 </ContextMenuContent>
             </ContextMenu>
 
@@ -98,6 +133,25 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
                         </PillButton>
                         <PillButton type="button" variant="destructive" onClick={handleDelete} disabled={isDeleting}>
                             {isDeleting ? "Deleting..." : "Delete board"}
+                        </PillButton>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={leaving} onOpenChange={(open) => { if (!isLeaving) setLeaving(open) }}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Leave board?</DialogTitle>
+                        <DialogDescription>
+                            You&apos;ll lose access to &ldquo;{taskboard.name}&rdquo;. The owner can invite you again.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <PillButton type="button" variant="secondary" onClick={() => setLeaving(false)} disabled={isLeaving}>
+                            Cancel
+                        </PillButton>
+                        <PillButton type="button" variant="destructive" onClick={handleLeave} disabled={isLeaving}>
+                            {isLeaving ? "Leaving..." : "Leave board"}
                         </PillButton>
                     </DialogFooter>
                 </DialogContent>

@@ -14,7 +14,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
     useEffect(() => {
         if (!isPending && !session?.user) {
             resetBoard()
-            router.replace("/login")
+            // Remember where they were going (e.g. an invitation link) so sign-in can bring them back.
+            const here = `${window.location.pathname}${window.location.search}`
+            router.replace(here === "/" ? "/login" : `/login?next=${encodeURIComponent(here)}`)
         }
     }, [isPending, session, resetBoard, router])
 

@@ -5,7 +5,7 @@ import { after, before, describe, it } from "node:test"
 import { eq, inArray } from "drizzle-orm"
 import ApiError from "../src/common/utils/error.js"
 import { createDb, type Db } from "../src/db/index.js"
-import { categoriesTable, notesTable, user as userTable } from "../src/db/schema.js"
+import { categoriesTable, notesTable, taskboardMembersTable, taskboardsTable, user as userTable } from "../src/db/schema.js"
 import NotesService from "../src/notes/notes.service.js"
 import { createNoteSchema, MAX_SUBTASKS_PER_NOTE, updateNoteSchema } from "../src/notes/notes.types.js"
 
@@ -139,12 +139,25 @@ describe("Note subtasks service integration", { skip: !hasDatabaseUrl }, () => {
             { id: userBId, name: "User B", email: `${userBId}@example.test` },
         ])
 
+        // Each user owns one taskboard (and is its owner member); access to notes goes through it.
+        const [boardA, boardB] = await db
+            .insert(taskboardsTable)
+            .values([
+                { name: "A", ownerId: userAId, position: 1 },
+                { name: "B", ownerId: userBId, position: 1 },
+            ])
+            .returning()
+        await db.insert(taskboardMembersTable).values([
+            { taskboardId: boardA!.id, userId: userAId, role: "owner" },
+            { taskboardId: boardB!.id, userId: userBId, role: "owner" },
+        ])
+
         const [catA1, catA2, catB1] = await db
             .insert(categoriesTable)
             .values([
-                { userId: userAId, title: "A Todo", position: 1 },
-                { userId: userAId, title: "A Done", position: 2 },
-                { userId: userBId, title: "B Todo", position: 1 },
+                { userId: userAId, taskboardId: boardA!.id, title: "A Todo", position: 1 },
+                { userId: userAId, taskboardId: boardA!.id, title: "A Done", position: 2 },
+                { userId: userBId, taskboardId: boardB!.id, title: "B Todo", position: 1 },
             ])
             .returning()
 

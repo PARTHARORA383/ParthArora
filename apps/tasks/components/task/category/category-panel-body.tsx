@@ -12,6 +12,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "ui/components/dialog"
+import { useTaskboardAccess } from "../taskboard-context"
 import { useBoardStore } from "@/lib/store/board-store"
 import { getApiErrorMessage } from "@/lib/axios/error"
 import { queryClient } from "@/lib/axios/query/query-client"
@@ -46,12 +47,15 @@ const NoteItem = memo(function NoteItem({
     selected,
     actions,
     onOpenNote,
+    canEdit,
 }: {
     note: Note
     categoryId: string
     selected: boolean
     actions: RefObject<NoteActions>
     onOpenNote: (note: Note) => void
+    /** False for a read-only viewer: the card then has no tick, delete or drag handle. */
+    canEdit: boolean
 }) {
     return (
         <SortableNoteCard
@@ -64,14 +68,16 @@ const NoteItem = memo(function NoteItem({
             deadline={note.deadline}
             subtasks={note.subtasks}
             onOpen={() => onOpenNote(note)}
-            onDoneChange={(done) => actions.current.markDone(note.id, done)}
-            onSubtaskDoneChange={(subtaskId, done) => actions.current.markSubtaskDone(note.id, subtaskId, done)}
-            onDelete={() => actions.current.askDelete(note)}
+            canDrag={canEdit}
+            onDoneChange={canEdit ? (done) => actions.current.markDone(note.id, done) : undefined}
+            onSubtaskDoneChange={canEdit ? (subtaskId, done) => actions.current.markSubtaskDone(note.id, subtaskId, done) : undefined}
+            onDelete={canEdit ? () => actions.current.askDelete(note) : undefined}
         />
     )
 })
 
 export function CategoryPanelBody({ category }: { category: Category }) {
+    const canEdit = useTaskboardAccess().can("note.manage")
     const openNoteId = useBoardStore((state) => state.noteEditor?.id)
     const creatingNotes = useBoardStore((state) => state.creatingNotesByCategoryId[category.id] ?? 0)
     // This array's order IS the display order — the notes DnD provider owns
@@ -265,6 +271,7 @@ export function CategoryPanelBody({ category }: { category: Category }) {
                         selected={note.id === openNoteId}
                         actions={actionsRef}
                         onOpenNote={requestOpenNoteEditor}
+                        canEdit={canEdit}
                     />
                 ))}
                 {Array.from({ length: creatingNotes }, (_, index) => (

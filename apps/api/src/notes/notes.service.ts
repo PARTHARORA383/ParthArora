@@ -3,6 +3,7 @@ import { categoriesTable, notesTable } from "../db/schema.js"
 import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm"
 import type { createNoteInput, updateNoteInput, reorderNoteInput } from "./notes.types.js"
 import type { Db } from "../db/index.js"
+import { requireCategoryAccess, requireNoteAccess, type DbExecutor } from "../taskboard/access.js"
 import { extractSubtaskIds, normalizeSubtaskContent } from "./notes.doc.js"
 
 export const MAX_NOTES_PER_CATEGORY = 500
@@ -12,29 +13,9 @@ const MIN_GAP = 1
 
 type NoteRow = typeof notesTable.$inferSelect
 export type NoteWithSubtasks = NoteRow & { subtasks: NoteRow[] }
-type DbExecutor = Db | Parameters<Parameters<Db["transaction"]>[0]>[0]
 
 function sameTimestamp(a: Date | null, b: Date | null) {
     return (a?.getTime() ?? null) === (b?.getTime() ?? null)
-}
-
-async function findOwnedCategory(db: DbExecutor, userId: string, categoryId: string) {
-    const [category] = await db
-        .select()
-        .from(categoriesTable)
-        .where(and(eq(categoriesTable.id, categoryId), eq(categoriesTable.userId, userId)))
-
-    return category ?? null
-}
-
-async function findOwnedNote(db: DbExecutor, userId: string, noteId: string) {
-    const [row] = await db
-        .select({ note: notesTable })
-        .from(notesTable)
-        .innerJoin(categoriesTable, eq(notesTable.categoryId, categoriesTable.id))
-        .where(and(eq(notesTable.id, noteId), eq(categoriesTable.userId, userId)))
-
-    return row?.note ?? null
 }
 
 async function fetchSubtasksForParents(db: DbExecutor, categoryId: string, parentIds: string[]) {
@@ -127,11 +108,7 @@ const NotesService = {
         categoryId: string,
         { limit, offset }: { limit?: number; offset?: number } = {},
     ): Promise<NoteWithSubtasks[]> => {
-        const category = await findOwnedCategory(db, userId, categoryId)
-
-        if (!category) {
-            throw ApiError.notFound("Category not found")
-        }
+        await requireCategoryAccess(db, userId, categoryId, "board.view")
 
         const baseQuery = db
             .select()
@@ -164,11 +141,7 @@ const NotesService = {
         const content = input.content ? normalizeSubtaskContent(input.content) : (input.content ?? null)
 
         return db.transaction(async (tx) => {
-            const category = await findOwnedCategory(tx, userId, categoryId)
-
-            if (!category) {
-                throw ApiError.badRequest("Category not found")
-            }
+            const category = await requireCategoryAccess(tx, userId, categoryId, "note.manage")
 
             const [existing] = await tx
                 .select({ total: count() })
@@ -234,11 +207,7 @@ const NotesService = {
         }
 
         return db.transaction(async (tx) => {
-            const owned = await findOwnedNote(tx, userId, id)
-
-            if (!owned) {
-                throw ApiError.notFound("Note not found")
-            }
+            const owned = await requireNoteAccess(tx, userId, id, "note.manage")
 
             if (owned.parentId !== null) {
                 throw ApiError.badRequest("Subtasks cannot be updated directly; update the parent note")
@@ -262,11 +231,7 @@ const NotesService = {
             }
 
             if (input.categoryId && input.categoryId !== existing.categoryId) {
-                const category = await findOwnedCategory(tx, userId, input.categoryId)
-
-                if (!category) {
-                    throw ApiError.badRequest("Category not found")
-                }
+                await requireCategoryAccess(tx, userId, input.categoryId, "note.manage")
             }
 
             const targetCategoryId = input.categoryId ?? existing.categoryId
@@ -424,11 +389,7 @@ const NotesService = {
     }
     ,
     deleteNote: async (db: Db, userId: string, id: string) => {
-        const existing = await findOwnedNote(db, userId, id)
-
-        if (!existing) {
-            throw ApiError.notFound("Note not found")
-        }
+        const existing = await requireNoteAccess(db, userId, id, "note.manage")
 
         if (existing.parentId !== null) {
             throw ApiError.badRequest("Subtasks must be deleted by updating the parent note")
@@ -446,11 +407,7 @@ const NotesService = {
     // first; when repeated drops have squeezed the gap too thin, rebalances
     // the whole category's parent notes with even spacing and places it there.
     reorderNote: async (db: Db, userId: string, id: string, input: reorderNoteInput) => {
-        const note = await findOwnedNote(db, userId, id)
-
-        if (!note) {
-            throw ApiError.notFound("Note not found")
-        }
+        const note = await requireNoteAccess(db, userId, id, "note.manage")
 
         if (note.parentId !== null) {
             throw ApiError.badRequest("Subtasks must be reordered by updating the parent note")

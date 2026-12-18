@@ -11,10 +11,12 @@ import type { NotesProps } from "./notes"
 
 type SortableNoteCardProps = Omit<NotesProps, "dragHandleProps"> & {
     categoryId: string
+    /** False for a read-only viewer: no grab handle, and the card can't be dragged. */
+    canDrag?: boolean
 }
 
 /** Wraps a `Notes` card as a dnd-kit sortable item, scoped to its category. */
-function SortableNoteCardImpl({ categoryId, ...notesProps }: SortableNoteCardProps) {
+function SortableNoteCardImpl({ categoryId, canDrag = true, ...notesProps }: SortableNoteCardProps) {
     // A boolean selector: only the card whose own flag flips re-renders, not the whole list.
     const reordering = useBoardStore((state) => !!state.reorderingNoteIds[notesProps.id])
 
@@ -22,7 +24,7 @@ function SortableNoteCardImpl({ categoryId, ...notesProps }: SortableNoteCardPro
         id: notesProps.id,
         data: { categoryId },
         // Can't be picked up again while its last move is still being saved.
-        disabled: reordering,
+        disabled: reordering || !canDrag,
     })
 
     // A fresh object every render would defeat Notes' memo; attributes/listeners are themselves stable.
@@ -50,7 +52,7 @@ function SortableNoteCardImpl({ categoryId, ...notesProps }: SortableNoteCardPro
                             inert={reordering}
                             className={cn("transition-opacity duration-200", reordering && "pointer-events-none opacity-50")}
                         >
-                            <Notes {...notesProps} dragHandleProps={dragHandleProps} />
+                            <Notes {...notesProps} dragHandleProps={canDrag ? dragHandleProps : undefined} />
                         </div>
                     </div>
                 </TooltipTrigger>
