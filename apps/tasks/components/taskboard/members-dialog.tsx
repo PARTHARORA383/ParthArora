@@ -1,8 +1,9 @@
 "use client"
 
-import { Mail, Trash2, X } from "lucide-react"
+import { Check, ChevronDown, Mail, Trash2, X } from "lucide-react"
 import { useState, type FormEvent } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "ui/components/dialog"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "ui/components/dropdown-menu"
 import { PillButton } from "ui/components/pill-button"
 import { statusToast } from "@/components/task/status-toast"
 import { getApiErrorMessage } from "@/lib/axios/error"
@@ -10,26 +11,66 @@ import { queryClient } from "@/lib/axios/query/query-client"
 import { memberKeys, useCreateInvite, useMembers, useRemoveMember, useRevokeInvite, useUpdateMemberRole } from "@/lib/axios/query/member"
 import type { AssignableRole } from "@/lib/axios/types/member"
 
-const ROLE_LABEL: Record<AssignableRole, string> = {
-    admin: "Admin",
-    contributor: "Contributor",
-}
+const ROLES: { value: AssignableRole; label: string; description: string }[] = [
+    { value: "admin", label: "Admin", description: "Add, edit and delete notes and categories" },
+    { value: "contributor", label: "Contributor", description: "Can only view the board" },
+]
+
+const ROLE_LABEL: Record<AssignableRole, string> = { admin: "Admin", contributor: "Contributor" }
 
 const FIELD_CLASS =
     "h-9 rounded-md border bg-transparent px-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
 
-function RoleSelect({ value, onChange, disabled, label }: { value: AssignableRole; onChange: (role: AssignableRole) => void; disabled?: boolean; label: string }) {
+/**
+ * A role picker as a dropdown: each role with a short description and a tick on the current one.
+ * Pass `onRemove` to add a "Remove" entry at the bottom (used on a member's row).
+ */
+function RoleDropdown({ value, onChange, disabled, label, onRemove, bordered }: {
+    value: AssignableRole
+    onChange: (role: AssignableRole) => void
+    disabled?: boolean
+    label: string
+    onRemove?: () => void
+    /** Outlined trigger (the invite form) rather than a filled one (a member's row). */
+    bordered?: boolean
+}) {
     return (
-        <select
-            aria-label={label}
-            value={value}
-            disabled={disabled}
-            onChange={(event) => onChange(event.target.value as AssignableRole)}
-            className={`${FIELD_CLASS} bg-background pr-2 disabled:opacity-50`}
-        >
-            <option value="admin">{ROLE_LABEL.admin}</option>
-            <option value="contributor">{ROLE_LABEL.contributor}</option>
-        </select>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <button
+                    type="button"
+                    aria-label={label}
+                    disabled={disabled}
+                    className={`inline-flex h-9 shrink-0 items-center gap-2 rounded-md px-3 text-sm outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-50 ${
+                        bordered ? "border hover:bg-muted/50" : "bg-muted/60 hover:bg-muted"
+                    }`}
+                >
+                    {ROLE_LABEL[value]}
+                    <ChevronDown className="size-4 text-muted-foreground" />
+                </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+                <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">Access</DropdownMenuLabel>
+                {ROLES.map((role) => (
+                    <DropdownMenuItem key={role.value} onSelect={() => { if (role.value !== value) onChange(role.value) }} className="items-start gap-3 py-2">
+                        <div className="min-w-0 flex-1">
+                            <p className="text-sm font-medium text-foreground">{role.label}</p>
+                            <p className="text-xs text-muted-foreground">{role.description}</p>
+                        </div>
+                        {role.value === value && <Check className="mt-0.5 size-4 text-foreground" />}
+                    </DropdownMenuItem>
+                ))}
+                {onRemove && (
+                    <>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem variant="destructive" onSelect={onRemove}>
+                            <Trash2 />
+                            Remove
+                        </DropdownMenuItem>
+                    </>
+                )}
+            </DropdownMenuContent>
+        </DropdownMenu>
     )
 }
 
@@ -100,7 +141,7 @@ export function MembersDialog({ taskboardId, taskboardName, open, onOpenChange }
                         onChange={(event) => setEmail(event.target.value)}
                         className={`${FIELD_CLASS} min-w-0 flex-1`}
                     />
-                    <RoleSelect value={role} onChange={setRole} label="Role for the invitation" />
+                    <RoleDropdown bordered value={role} onChange={setRole} label="Role for the invitation" />
                     <PillButton type="submit" disabled={isInviting || !email.trim()}>
                         <Mail />
                         {isInviting ? "Sending..." : "Invite"}
@@ -122,30 +163,17 @@ export function MembersDialog({ taskboardId, taskboardName, open, onOpenChange }
                                 <ul className="space-y-1">
                                     {data.members.map((member) => (
                                         <li key={member.userId} className="flex items-center gap-2 py-1">
-                                            <div className="min-w-0 flex-1">
-                                                <p className="truncate text-sm font-medium">{member.name || member.email}</p>
-                                                <p className="truncate text-xs text-muted-foreground">{member.email}</p>
-                                            </div>
+                                            <p className="min-w-0 flex-1 truncate text-sm">{member.email}</p>
                                             {member.role === "owner" ? (
-                                                <span className="text-xs text-muted-foreground">Owner</span>
+                                                <span className="px-3 text-sm text-muted-foreground">Owner</span>
                                             ) : (
-                                                <>
-                                                    <RoleSelect
-                                                        label={`Role for ${member.email}`}
-                                                        value={member.role as AssignableRole}
-                                                        disabled={busyId === member.userId}
-                                                        onChange={(next) => run(member.userId, () => updateRole({ taskboardId, userId: member.userId, role: next }), "Failed to change role")}
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        aria-label={`Remove ${member.email}`}
-                                                        disabled={busyId === member.userId}
-                                                        onClick={() => run(member.userId, () => removeMember({ taskboardId, userId: member.userId }), "Failed to remove member")}
-                                                        className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-50"
-                                                    >
-                                                        <Trash2 className="size-4" />
-                                                    </button>
-                                                </>
+                                                <RoleDropdown
+                                                    label={`Role for ${member.email}`}
+                                                    value={member.role as AssignableRole}
+                                                    disabled={busyId === member.userId}
+                                                    onChange={(next) => run(member.userId, () => updateRole({ taskboardId, userId: member.userId, role: next }), "Failed to change role")}
+                                                    onRemove={() => run(member.userId, () => removeMember({ taskboardId, userId: member.userId }), "Failed to remove member")}
+                                                />
                                             )}
                                         </li>
                                     ))}
