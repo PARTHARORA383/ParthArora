@@ -21,7 +21,7 @@ function SelectionBox({ size }: { size: { width: number; height: number } | null
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: reduce ? 1 : 0.98 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="pointer-events-none absolute -inset-x-0.5 -inset-y-[3px]"
+            className="pointer-events-none absolute -inset-x-2 -inset-y-1.5"
             style={{ border: `1px solid ${BLUE}` }}
         >
             {CORNERS.map((position) => (
