@@ -64,7 +64,7 @@ export default function HomePage() {
             <main className="flex-1 overflow-y-auto px-4 pb-8">
                 <section className="max-w-xl pt-8 pb-2 sm:pt-12">
                     <h1 className="text-2xl font-medium tracking-[-0.02em] text-balance text-foreground sm:text-3xl">
-                        Simple task manager<br className="hidden sm:block" /> built for smaller teams
+                        Plan your work, stay in sync,<br className="hidden sm:block" /> and get things done.
                     </h1>
                     <p className="mt-3 text-[15px] leading-6 text-pretty text-muted-foreground">
                         Keep your team&apos;s work organized in one place. Create boards, manage tasks and subtasks, set deadlines, and collaborate with
