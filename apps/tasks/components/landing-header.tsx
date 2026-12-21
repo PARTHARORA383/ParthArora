@@ -1,7 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import { PillButton } from "ui/components/pill-button"
 import { LoginDialog } from "@/components/login-dialog"
 import { TaskHeader } from "@/components/task/task-header"
@@ -9,14 +10,21 @@ import { TaskboardLogo } from "@/components/taskboard-logo"
 import { authClient } from "@/lib/auth-client"
 
 /**
- * The landing page's top bar. Signed in: the app's own header, so the logo, an Open Taskboard button and your avatar menu.
+ * The landing page's top bar, which also sends signed-in visitors on to /tasks. Signed in (briefly, while redirecting): the app's own header, so the logo, an Open Taskboard button and your avatar menu.
  * Signed out: the logo and a blue Login button.
  */
 export function LandingHeader() {
     const { data: session, isPending } = authClient.useSession()
+    const router = useRouter()
     const [loginOpen, setLoginOpen] = useState(false)
 
-    if (session?.user) {
+    // Signed in: the home page is the boards list. Signed out visitors stay on the landing page.
+    const signedIn = !!session?.user
+    useEffect(() => {
+        if (signedIn) router.replace("/tasks")
+    }, [signedIn, router])
+
+    if (signedIn) {
         return (
             <TaskHeader
                 heading={<TaskboardLogo />}
