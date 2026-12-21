@@ -1,63 +1,47 @@
 "use client"
 
-import { useState } from "react"
-import { motion, useReducedMotion } from "motion/react"
+import { useRef, useState } from "react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { cn } from "@/lib/utils"
 
-// A rounded board; pathLength 1 lets the dash animation be expressed as fractions of the outline.
-const BOARD = "M12 3H15A6 6 0 0 1 21 9V15A6 6 0 0 1 15 21H9A6 6 0 0 1 3 15V9A6 6 0 0 1 9 3Z"
+const BLUE = "#3074FE"
 
-// Three columns of cards: the same idea as the app's board.
-const COLUMNS = [
-    { x: 7.25, height: 7.5 },
-    { x: 10.75, height: 4.5 },
-    { x: 14.25, height: 9.5 },
-] as const
+const CORNERS = ["-left-[3.5px] -top-[3.5px]", "-right-[3.5px] -top-[3.5px]", "-bottom-[3.5px] -left-[3.5px]", "-right-[3.5px] -bottom-[3.5px]"] as const
 
-const DASH = 0.2292 // how much of the outline the moving highlight covers
-
-/** The mark: a soft filled board with a bright segment that draws on, then travels around it on hover. */
-function BoardMark({ active, className }: { active: boolean; className?: string }) {
+/**
+ * A design-tool style selection: a thin blue frame with a handle on each corner, and a chip under it
+ * with the element's size. It fades in smoothly and sits around whatever it is placed in.
+ */
+function SelectionBox({ size }: { size: { width: number; height: number } | null }) {
     const reduce = useReducedMotion()
     return (
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden className={cn("shrink-0 text-[#3074FE]", className)}>
-            <path d={BOARD} fill="currentColor" opacity={0.28} />
-            {COLUMNS.map((column, index) => (
-                <motion.rect
-                    key={column.x}
-                    x={column.x}
-                    y={16.5 - column.height}
-                    width={2.5}
-                    height={column.height}
-                    rx={1.25}
-                    fill="currentColor"
-                    initial={reduce ? false : { scaleY: 0, opacity: 0 }}
-                    animate={{ scaleY: 1, opacity: 1 }}
-                    transition={{ delay: 0.25 + index * 0.1, type: "spring", stiffness: 260, damping: 18 }}
-                    style={{ transformBox: "fill-box", transformOrigin: "bottom" }}
-                />
+        <motion.span
+            aria-hidden
+            initial={{ opacity: 0, scale: reduce ? 1 : 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: reduce ? 1 : 0.98 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="pointer-events-none absolute -inset-x-0.5 -inset-y-[3px]"
+            style={{ border: `1px solid ${BLUE}` }}
+        >
+            {CORNERS.map((position) => (
+                <span key={position} className={cn("absolute size-[7px] bg-white", position)} style={{ border: `1px solid ${BLUE}` }} />
             ))}
-            <motion.path
-                d={BOARD}
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                pathLength={1}
-                initial={reduce ? false : { strokeDasharray: "0 1", strokeDashoffset: 0 }}
-                animate={{ strokeDasharray: `${DASH} ${1 - DASH}`, strokeDashoffset: active && !reduce ? -1 : 0 }}
-                transition={{
-                    strokeDasharray: { duration: 0.8, ease: "easeOut" },
-                    strokeDashoffset: active ? { duration: 1.1, ease: "easeInOut" } : { duration: 0 },
-                }}
-            />
-        </svg>
+            {size && (
+                <span
+                    className="absolute top-full left-1/2 mt-2 -translate-x-1/2 rounded-[5px] px-2 py-[3px] font-mono text-[11px] leading-none font-medium whitespace-nowrap text-white"
+                    style={{ backgroundColor: BLUE }}
+                >
+                    {size.width} × {size.height}
+                </span>
+            )}
+        </motion.span>
     )
 }
 
 /**
- * The Taskboard logo: the board mark plus a two-tone wordmark ("Task" strong, "board" muted).
- * Hover or focus: the highlight travels once around the mark and "board" warms up to full strength.
+ * The Taskboard logo: a two-tone wordmark ("Task" strong, "board" muted). Hover or focus selects "Task"
+ * with a selection box that shows its measured size, and "board" warms up to full strength.
  */
 export function TaskboardLogo({
     className,
@@ -70,24 +54,35 @@ export function TaskboardLogo({
     tone?: "auto" | "light" | "dark"
 }) {
     const [active, setActive] = useState(false)
+    const [size, setSize] = useState<{ width: number; height: number } | null>(null)
+    const wordRef = useRef<HTMLSpanElement>(null)
+
     const strong = tone === "light" ? "text-neutral-950" : tone === "dark" ? "text-neutral-50" : "text-neutral-950 dark:text-neutral-50"
     const muted = tone === "dark" ? "text-neutral-500" : "text-neutral-400"
+
+    const show = () => {
+        // Measured when shown, so it is right for the real font and any zoom.
+        const box = wordRef.current?.getBoundingClientRect()
+        if (box) setSize({ width: Math.round(box.width), height: Math.round(box.height) })
+        setActive(true)
+    }
+
     return (
         <a
             href={href}
             aria-label="Taskboard"
-            onMouseEnter={() => setActive(true)}
+            onMouseEnter={show}
             onMouseLeave={() => setActive(false)}
-            onFocus={() => setActive(true)}
+            onFocus={show}
             onBlur={() => setActive(false)}
-            className={cn("relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap outline-none", className)}
+            className={cn("relative inline-flex shrink-0 items-center whitespace-nowrap outline-none", className)}
         >
-            <BoardMark active={active} className="size-[18px]" />
             <span className={cn("text-[15px] leading-none font-semibold tracking-[-0.02em] antialiased", strong)}>
-                <span className="inline-block">Task</span>
-                <span className={cn("inline-block transition-colors duration-200 ease-out", active ? strong : muted)}>
-                    board
+                <span ref={wordRef} className="relative inline-block">
+                    Task
+                    <AnimatePresence>{active && <SelectionBox size={size} />}</AnimatePresence>
                 </span>
+                <span className={cn("inline-block transition-colors duration-200 ease-out", active ? strong : muted)}>board</span>
             </span>
         </a>
     )
