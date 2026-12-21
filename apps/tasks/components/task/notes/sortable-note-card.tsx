@@ -6,6 +6,7 @@ import { CSS } from "@dnd-kit/utilities"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "ui/components/tooltip"
 import { cn } from "@/lib/utils"
 import { useBoardStore } from "@/lib/store/board-store"
+import { usePresenceStore } from "@/lib/store/presence-store"
 import { Notes } from "./notes"
 import type { NotesProps } from "./notes"
 
@@ -21,6 +22,11 @@ function SortableNoteCardImpl({ categoryId, canDrag = true, ...notesProps }: Sor
     const reordering = useBoardStore((state) => !!state.reorderingNoteIds[notesProps.id])
     // Who just changed this note (live, from a teammate): highlighted for a few seconds.
     const changedBy = useBoardStore((state) => state.remoteChanges[notesProps.id])
+    // Someone else has this note open right now (a name, so only this card re-renders when it changes).
+    const editingBy = usePresenceStore(
+        (state) => state.users.find((user) => user.noteId === notesProps.id && user.userId !== state.selfId)?.name,
+    )
+    const badge = editingBy !== undefined ? `${editingBy || "Someone"} is editing` : changedBy !== undefined ? `${changedBy} edited` : undefined
 
     const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
         id: notesProps.id,
@@ -41,7 +47,9 @@ function SortableNoteCardImpl({ categoryId, canDrag = true, ...notesProps }: Sor
                         data-note-id={notesProps.id}
                         className={cn(
                             "no-scrollbar relative rounded-lg transition-shadow duration-500",
-                            changedBy !== undefined && "ring-2 ring-amber-400/70",
+                            editingBy !== undefined
+                                ? "ring-2 ring-sky-400/70"
+                                : changedBy !== undefined && "ring-2 ring-amber-400/70",
                         )}
                         style={{
                             transform: CSS.Transform.toString(transform),
@@ -59,9 +67,15 @@ function SortableNoteCardImpl({ categoryId, canDrag = true, ...notesProps }: Sor
                         >
                             <Notes {...notesProps} dragHandleProps={canDrag ? dragHandleProps : undefined} />
                         </div>
-                        {changedBy !== undefined && (
-                            <span className="pointer-events-none absolute -top-2 right-3 rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-medium text-amber-950">
-                                {changedBy} edited
+                        {badge !== undefined && (
+                            <span
+                                className={cn(
+                                    "pointer-events-none absolute -top-2 right-3 flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium",
+                                    editingBy !== undefined ? "bg-sky-400 text-sky-950" : "bg-amber-400 text-amber-950",
+                                )}
+                            >
+                                {editingBy !== undefined && <span className="size-1.5 animate-pulse rounded-full bg-sky-950" />}
+                                {badge}
                             </span>
                         )}
                     </div>

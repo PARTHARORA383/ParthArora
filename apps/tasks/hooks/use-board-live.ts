@@ -27,6 +27,7 @@ export function useBoardLive(taskboardId: string): SocketStatus {
     const userIdRef = useRef(userId)
     useEffect(() => {
         userIdRef.current = userId
+        usePresenceStore.getState().setSelfId(userId ?? null)
     }, [userId])
 
     useEffect(() => {
