@@ -2,12 +2,12 @@
 
 import Link from "next/link"
 import { LogOut, Pencil, Trash2, Users } from "lucide-react"
-import { useState } from "react"
+import { Fragment, useState } from "react"
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator, ContextMenuTrigger } from "ui/components/context-menu"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "ui/components/dialog"
 import { PillButton } from "ui/components/pill-button"
 import { Folder } from "@/components/folder"
-import { BOARD_COLORS, boardColorOf } from "@/lib/board-colors"
+import { BOARD_COLORS, DEFAULT_BOARD_COLOR, boardColorOf } from "@/lib/board-colors"
 import { cn } from "@/lib/utils"
 import { MembersDialog } from "./members-dialog"
 import { TaskboardNameDialog } from "./taskboard-name-dialog"
@@ -18,6 +18,9 @@ import { useRemoveMember } from "@/lib/axios/query/member"
 import { taskboardKeys, useDeleteTaskboard, useUpdateTaskboard } from "@/lib/axios/query/taskboard"
 import { authClient } from "@/lib/auth-client"
 import type { Taskboard } from "@/lib/axios/types/taskboard"
+
+const DEFAULT_COLOR = BOARD_COLORS.find((c) => c.key === DEFAULT_BOARD_COLOR)!
+const OTHER_COLORS = BOARD_COLORS.filter((c) => c.key !== DEFAULT_BOARD_COLOR)
 
 /** One taskboard on the home page: a blue folder with its name, linking to the board. Right-click for rename / delete. */
 export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
@@ -111,34 +114,41 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
                             Edit name
                         </ContextMenuItem>
                     )}
-                    {canRename && (
-                        <div role="radiogroup" aria-label="Folder color" className="flex items-center gap-1.5 px-2 py-1.5">
-                            {BOARD_COLORS.map((c) => {
-                                const selected = c.key === boardColorOf(taskboard.color)
-                                return (
-                                    <button
-                                        key={c.key}
-                                        type="button"
-                                        role="radio"
-                                        aria-checked={selected}
-                                        aria-label={c.label}
-                                        title={c.label}
-                                        onClick={() => handleColor(c.key)}
-                                        className={cn(
-                                            "size-5 rounded-full outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
-                                            selected && "ring-2 ring-foreground ring-offset-2 ring-offset-popover",
-                                        )}
-                                        style={{ backgroundColor: c.swatch }}
-                                    />
-                                )
-                            })}
-                        </div>
-                    )}
                     {canShare && (
                         <ContextMenuItem onSelect={() => setSharing(true)}>
                             <Users />
                             Share
                         </ContextMenuItem>
+                    )}
+                    {canRename && (
+                        <div role="radiogroup" aria-label="Folder color" className="flex items-center gap-1.5 px-2 py-1.5">
+                            {[DEFAULT_COLOR, ...OTHER_COLORS].map((c, i) => {
+                                const selected = c.key === boardColorOf(taskboard.color)
+                                return (
+                                    <Fragment key={c.key}>
+                                        <button
+                                            type="button"
+                                            role="radio"
+                                            aria-checked={selected}
+                                            aria-label={i === 0 ? `${c.label} (default)` : c.label}
+                                            title={i === 0 ? `${c.label} (default)` : c.label}
+                                            onClick={() => handleColor(c.key)}
+                                            className={cn(
+                                                "size-5 shrink-0 rounded-full outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
+                                                selected && "ring-2 ring-foreground ring-offset-2 ring-offset-popover",
+                                            )}
+                                            style={{ backgroundColor: c.swatch }}
+                                        />
+                                        {i === 0 && (
+                                            <>
+                                                <span className="mr-1 text-xs text-muted-foreground">Default</span>
+                                                <span aria-hidden className="mx-1 h-4 w-px bg-border" />
+                                            </>
+                                        )}
+                                    </Fragment>
+                                )
+                            })}
+                        </div>
                     )}
                     {(canRename || canShare) && canDelete && <ContextMenuSeparator />}
                     {canDelete && (
