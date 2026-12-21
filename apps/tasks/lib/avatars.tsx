@@ -1,7 +1,7 @@
 // Built-in avatars a user can pick instead of their Google/GitHub picture ("Default").
 // The keys must match apps/api/src/lib/avatars.ts, which validates what is saved.
 
-export const AVATAR_KEYS = ["avatar-1", "avatar-2", "avatar-3", "avatar-4", "avatar-5", "avatar-6"] as const
+export const AVATAR_KEYS = ["avatar-1", "avatar-2", "avatar-3", "avatar-4", "avatar-5", "avatar-6", "avatar-7", "avatar-8"] as const
 export type AvatarKey = (typeof AVATAR_KEYS)[number]
 
 export function isAvatarKey(value: unknown): value is AvatarKey {
@@ -18,6 +18,8 @@ export const AVATAR_LABELS: Record<AvatarKey, string> = {
     "avatar-4": "Avatar 4",
     "avatar-5": "Avatar 5",
     "avatar-6": "Avatar 6",
+    "avatar-7": "Avatar 7",
+    "avatar-8": "Avatar 8",
 }
 
 /** A built-in avatar picture that fills its container (make the container round). */
