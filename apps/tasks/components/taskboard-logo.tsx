@@ -40,8 +40,8 @@ function SelectionBox({ size }: { size: { width: number; height: number } | null
 }
 
 /**
- * The Taskboard logo: a two-tone wordmark ("Task" strong, "board" muted). Hover or focus selects "Task"
- * with a selection box that shows its measured size, and "board" warms up to full strength.
+ * The Taskboard logo: a two-tone wordmark ("Task" strong, "board" muted). Hover or focus selects the whole
+ * word with a selection box that shows its measured size, and "board" warms up to full strength.
  */
 export function TaskboardLogo({
     className,
@@ -77,12 +77,10 @@ export function TaskboardLogo({
             onBlur={() => setActive(false)}
             className={cn("relative inline-flex shrink-0 items-center whitespace-nowrap outline-none", className)}
         >
-            <span className={cn("text-[15px] leading-none font-semibold tracking-[-0.02em] antialiased", strong)}>
-                <span ref={wordRef} className="relative inline-block">
-                    Task
-                    <AnimatePresence>{active && <SelectionBox size={size} />}</AnimatePresence>
-                </span>
+            <span ref={wordRef} className={cn("relative inline-block text-[15px] leading-none font-semibold tracking-[-0.02em] antialiased", strong)}>
+                Task
                 <span className={cn("inline-block transition-colors duration-200 ease-out", active ? strong : muted)}>board</span>
+                <AnimatePresence>{active && <SelectionBox size={size} />}</AnimatePresence>
             </span>
         </a>
     )
