@@ -142,9 +142,9 @@ export function TaskHeader({
                             <button
                                 type="button"
                                 aria-label="Account menu"
-                                className="rounded-full outline-none ring-offset-background transition-shadow hover:ring-2 hover:ring-muted-foreground/30 hover:ring-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[state=open]:ring-2 data-[state=open]:ring-muted-foreground/30 data-[state=open]:ring-offset-2"
+                                className="flex size-8 pointer-coarse:size-11 shrink-0 items-center justify-center overflow-hidden rounded-full p-0 outline-none ring-offset-background transition-shadow hover:ring-2 hover:ring-muted-foreground/30 hover:ring-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[state=open]:ring-2 data-[state=open]:ring-muted-foreground/30 data-[state=open]:ring-offset-2"
                             >
-                                <UserAvatar user={user} className="size-8 text-xs font-semibold" />
+                                <UserAvatar user={user} className="size-full text-xs font-semibold" />
                             </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-64">
