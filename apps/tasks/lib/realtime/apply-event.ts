@@ -1,0 +1,134 @@
+import type { QueryClient } from "@tanstack/react-query"
+import type { Category } from "@/lib/axios/types/category"
+import type { Note } from "@/lib/axios/types/notes"
+import type { Taskboard } from "@/lib/axios/types/taskboard"
+import { categoryKeys } from "@/lib/axios/query/category"
+import { memberKeys } from "@/lib/axios/query/member"
+import { noteKeys } from "@/lib/axios/query/notes"
+import { taskboardKeys } from "@/lib/axios/query/taskboard"
+import { CLIENT_ID } from "./client-id"
+import type { BoardEvent } from "./types"
+
+// Turns a live event into a change of the React Query cache. The board components already copy
+// that cache into the board store, so patching the cache is all that is needed: there is one
+// place that decides what the screen shows. Categories or notes that were never loaded are left
+// alone, they will be fetched fresh when opened.
+
+const byPosition = <T extends { position: number; createdAt: string }>(a: T, b: T) =>
+    a.position - b.position || a.createdAt.localeCompare(b.createdAt)
+
+function upsertNote(queryClient: QueryClient, note: Note) {
+    const key = noteKeys.byCategory(note.categoryId)
+    queryClient.setQueryData<Note[]>(key, (current) => {
+        if (!current) return current
+        const existing = current.find((item) => item.id === note.id)
+        // Never replace a note with an older copy (events can race a refetch).
+        if (existing && existing.version > note.version) return current
+        const next = existing
+            ? current.map((item) => (item.id === note.id ? note : item))
+            : [...current, note]
+        return next.sort(byPosition)
+    })
+}
+
+function removeNote(queryClient: QueryClient, categoryId: string, noteId: string) {
+    queryClient.setQueryData<Note[]>(noteKeys.byCategory(categoryId), (current) =>
+        current ? current.filter((note) => note.id !== noteId) : current,
+    )
+}
+
+/** A note changed category: drop it from the column it used to be in. */
+function removeFromOtherCategories(queryClient: QueryClient, note: Note, fromCategoryId?: string) {
+    const lists = queryClient.getQueriesData<Note[]>({ queryKey: ["notes"] })
+    for (const [key, list] of lists) {
+        const categoryId = key[1] as string
+        if (categoryId === note.categoryId) continue
+        if (fromCategoryId && categoryId !== fromCategoryId) continue
+        if (list?.some((item) => item.id === note.id)) removeNote(queryClient, categoryId, note.id)
+    }
+}
+
+type Context = {
+    taskboardId: string
+    currentUserId: string | undefined
+}
+
+export function applyBoardEvent(queryClient: QueryClient, { taskboardId, currentUserId }: Context, event: BoardEvent) {
+    // This tab made the change itself and already shows it.
+    if (event.clientId && event.clientId === CLIENT_ID) return
+
+    switch (event.type) {
+        case "note.created":
+        case "note.updated":
+            removeFromOtherCategories(queryClient, event.note)
+            upsertNote(queryClient, event.note)
+            return
+
+        case "note.moved":
+            removeFromOtherCategories(queryClient, event.note, event.fromCategoryId)
+            upsertNote(queryClient, event.note)
+            return
+
+        case "note.deleted":
+            removeNote(queryClient, event.categoryId, event.noteId)
+            return
+
+        case "notes.reordered":
+            for (const categoryId of event.categoryIds) {
+                void queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(categoryId) })
+            }
+            return
+
+        case "category.created":
+            queryClient.setQueryData<Category[]>(categoryKeys.byTaskboard(taskboardId), (current) => {
+                if (!current || current.some((category) => category.id === event.category.id)) return current
+                return [...current, event.category].sort(byPosition)
+            })
+            return
+
+        case "category.updated":
+            queryClient.setQueryData<Category[]>(categoryKeys.byTaskboard(taskboardId), (current) =>
+                current
+                    ?.map((category) => (category.id === event.category.id ? { ...category, ...event.category } : category))
+                    .sort(byPosition),
+            )
+            return
+
+        case "category.deleted":
+            queryClient.setQueryData<Category[]>(categoryKeys.byTaskboard(taskboardId), (current) =>
+                current?.filter((category) => category.id !== event.categoryId),
+            )
+            queryClient.removeQueries({ queryKey: noteKeys.byCategory(event.categoryId) })
+            return
+
+        case "board.renamed":
+            queryClient.setQueryData<Taskboard>(taskboardKeys.detail(taskboardId), (current) =>
+                current ? { ...current, name: event.board.name } : current,
+            )
+            void queryClient.invalidateQueries({ queryKey: taskboardKeys.all, exact: true })
+            return
+
+        case "member.role_changed":
+            // The user's own role decides what the UI offers: reload it. Others only show in the share dialog.
+            if (event.userId === currentUserId) {
+                void queryClient.invalidateQueries({ queryKey: taskboardKeys.detail(taskboardId) })
+            }
+            void queryClient.invalidateQueries({ queryKey: memberKeys.byTaskboard(taskboardId) })
+            return
+
+        case "member.removed":
+            void queryClient.invalidateQueries({ queryKey: memberKeys.byTaskboard(taskboardId) })
+            return
+
+        case "board.deleted":
+            // The socket is closed by the server; the hook reacts to that.
+            return
+    }
+}
+
+/** After a reconnect or a missed event: refetch everything this board shows. */
+export function resyncBoard(queryClient: QueryClient, taskboardId: string) {
+    void queryClient.invalidateQueries({ queryKey: taskboardKeys.detail(taskboardId) })
+    void queryClient.invalidateQueries({ queryKey: categoryKeys.byTaskboard(taskboardId) })
+    void queryClient.invalidateQueries({ queryKey: ["notes"] })
+}
