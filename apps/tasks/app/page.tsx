@@ -30,7 +30,7 @@ function Hero({ onStart }: { onStart: () => void }) {
                         className="-mx-6 h-40 w-44 shrink-0"
                         style={{ transform: `translateY(${slot === 0 ? 0 : 10}px) rotate(${slot * 7}deg) scale(0.7)`, zIndex: slot === 0 ? 1 : 0 }}
                     >
-                        <Folder color="blue" size="sm" />
+                        <Folder color={slot === -1 ? "yellow" : slot === 0 ? "red" : "blue"} size="sm" />
                     </div>
                 ))}
             </div>

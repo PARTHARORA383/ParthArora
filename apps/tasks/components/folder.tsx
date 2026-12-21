@@ -44,6 +44,32 @@ const themes = {
     cardLineFill: "#D4D4D4",
     cardInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0",
   },
+  yellow: {
+    backFill: "#FFC83D",
+    backInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.35 0",
+    backInsetShadow: "inset 0 0 6px 2px rgba(255,255,255,0.35)",
+    flapFill: "#EDAA12",
+    flapFillOpacity: 0.45,
+    flapStroke: "#FFE08A",
+    flapInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.12 0",
+    cardFill: "#F1F1F1",
+    cardStroke: "#E0E0E0",
+    cardLineFill: "#D4D4D4",
+    cardInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0",
+  },
+  red: {
+    backFill: "#FF6259",
+    backInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.35 0",
+    backInsetShadow: "inset 0 0 6px 2px rgba(255,255,255,0.35)",
+    flapFill: "#E5423A",
+    flapFillOpacity: 0.45,
+    flapStroke: "#FF9C96",
+    flapInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.12 0",
+    cardFill: "#F1F1F1",
+    cardStroke: "#E0E0E0",
+    cardLineFill: "#D4D4D4",
+    cardInsetColor: "0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0",
+  },
 } as const;
 
 const sizeScales = {
@@ -53,7 +79,7 @@ const sizeScales = {
 } as const;
 
 type FolderComponentProps = Omit<React.ComponentProps<"div">, "color"> & {
-  color?: "black" | "white" | "blue";
+  color?: "black" | "white" | "blue" | "yellow" | "red";
   size?: "sm" | "md" | "lg";
 };
 
