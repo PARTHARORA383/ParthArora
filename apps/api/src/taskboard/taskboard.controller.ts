@@ -2,6 +2,7 @@ import type { Context } from "hono"
 import type { AppEnv } from "../common/types/app.js"
 import ApiResponse from "../common/utils/response.js"
 import TaskboardService from "./taskboard.service.js"
+import { publishToBoard } from "../realtime/publish.js"
 import type { taskboardInput, updateTaskboardInput } from "./taskboard.types.js"
 
 const TaskboardController = {
@@ -38,6 +39,7 @@ const TaskboardController = {
             id,
             c.get('validatedBody') as updateTaskboardInput,
         )
+        publishToBoard(c, id, { type: "board.renamed", board: { id: taskboard.id, name: taskboard.name } })
         return ApiResponse.success(c, taskboard, 'Taskboard updated successfully')
     }
     ,
@@ -45,6 +47,7 @@ const TaskboardController = {
         const userId = c.get('user').id
         const id = c.req.param('id') as string
         const taskboard = await TaskboardService.deleteTaskboard(c.get('db'), userId, id)
+        publishToBoard(c, id, { type: "board.deleted" })
         return ApiResponse.success(c, taskboard, 'Taskboard deleted successfully')
     }
 

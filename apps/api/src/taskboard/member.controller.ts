@@ -2,6 +2,8 @@ import type { Context } from "hono"
 import type { AppEnv } from "../common/types/app.js"
 import ApiResponse from "../common/utils/response.js"
 import MemberService from "./member.service.js"
+import { publishToBoard } from "../realtime/publish.js"
+import type { Role } from "./access.js"
 import type { inviteInput, updateMemberInput, acceptInviteInput } from "./member.types.js"
 
 const MemberController = {
@@ -14,15 +16,19 @@ const MemberController = {
     ,
     updateMemberRole: async (c: Context<AppEnv>) => {
         const userId = c.get('user').id
+        const taskboardId = c.req.param('id') as string
         const member = await MemberService.updateMemberRole(
-            c.get('db'), userId, c.req.param('id') as string, c.req.param('userId') as string, c.get('validatedBody') as updateMemberInput,
+            c.get('db'), userId, taskboardId, c.req.param('userId') as string, c.get('validatedBody') as updateMemberInput,
         )
+        publishToBoard(c, taskboardId, { type: "member.role_changed", userId: member.userId, role: member.role as Role })
         return ApiResponse.success(c, member, 'Member updated successfully')
     }
     ,
     removeMember: async (c: Context<AppEnv>) => {
         const userId = c.get('user').id
-        const member = await MemberService.removeMember(c.get('db'), userId, c.req.param('id') as string, c.req.param('userId') as string)
+        const taskboardId = c.req.param('id') as string
+        const member = await MemberService.removeMember(c.get('db'), userId, taskboardId, c.req.param('userId') as string)
+        publishToBoard(c, taskboardId, { type: "member.removed", userId: member.userId })
         return ApiResponse.success(c, member, 'Member removed successfully')
     }
     ,
