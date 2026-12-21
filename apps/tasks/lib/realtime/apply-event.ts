@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
 import type { Category } from "@/lib/axios/types/category"
 import type { Note } from "@/lib/axios/types/notes"
 import type { Taskboard } from "@/lib/axios/types/taskboard"
@@ -6,6 +7,7 @@ import { categoryKeys } from "@/lib/axios/query/category"
 import { memberKeys } from "@/lib/axios/query/member"
 import { noteKeys } from "@/lib/axios/query/notes"
 import { taskboardKeys } from "@/lib/axios/query/taskboard"
+import { useBoardStore } from "@/lib/store/board-store"
 import { CLIENT_ID } from "./client-id"
 import type { BoardEvent } from "./types"
 
@@ -66,15 +68,18 @@ export function applyBoardEvent(queryClient: QueryClient, { taskboardId, current
         case "note.updated":
             removeFromOtherCategories(queryClient, event.note)
             upsertNote(queryClient, event.note)
+            useBoardStore.getState().markRemoteChange(event.note.id, event.actor.name || "Someone")
             return
 
         case "note.moved":
             removeFromOtherCategories(queryClient, event.note, event.fromCategoryId)
             upsertNote(queryClient, event.note)
+            useBoardStore.getState().markRemoteChange(event.note.id, event.actor.name || "Someone")
             return
 
         case "note.deleted":
             removeNote(queryClient, event.categoryId, event.noteId)
+            toast(`${event.actor.name || "Someone"} deleted a note`)
             return
 
         case "notes.reordered":
@@ -103,6 +108,7 @@ export function applyBoardEvent(queryClient: QueryClient, { taskboardId, current
                 current?.filter((category) => category.id !== event.categoryId),
             )
             queryClient.removeQueries({ queryKey: noteKeys.byCategory(event.categoryId) })
+            toast(`${event.actor.name || "Someone"} deleted a category`)
             return
 
         case "board.renamed":

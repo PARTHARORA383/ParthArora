@@ -24,6 +24,9 @@ type BoardState = {
     // Notes whose reorder request is still in flight: shown dimmed and locked until it settles.
     reorderingNoteIds: Record<string, true>
     setNoteReordering: (noteId: string, reordering: boolean) => void
+    // Notes a teammate just changed (noteId -> their name), shown highlighted for a few seconds.
+    remoteChanges: Record<string, string>
+    markRemoteChange: (noteId: string, actorName: string) => void
     creatingNotesByCategoryId: Record<string, number>
     adjustCreatingCategories: (delta: number) => void
     adjustCreatingNotes: (categoryId: string, delta: number) => void
@@ -53,6 +56,9 @@ type BoardState = {
     resetBoard: () => void
 }
 
+const REMOTE_CHANGE_MS = 4000
+const remoteChangeTimers = new Map<string, ReturnType<typeof setTimeout>>()
+
 export const useBoardStore = create<BoardState>((set) => ({
     categories: [],
     notesByCategoryId: {},
@@ -62,6 +68,23 @@ export const useBoardStore = create<BoardState>((set) => ({
     creatingCategories: 0,
     creatingNotesByCategoryId: {},
     reorderingNoteIds: {},
+    remoteChanges: {},
+
+    markRemoteChange: (noteId, actorName) => {
+        set((state) => ({ remoteChanges: { ...state.remoteChanges, [noteId]: actorName } }))
+        clearTimeout(remoteChangeTimers.get(noteId))
+        remoteChangeTimers.set(
+            noteId,
+            setTimeout(() => {
+                remoteChangeTimers.delete(noteId)
+                set((state) => {
+                    const rest = { ...state.remoteChanges }
+                    delete rest[noteId]
+                    return { remoteChanges: rest }
+                })
+            }, REMOTE_CHANGE_MS),
+        )
+    },
 
     setNoteReordering: (noteId, reordering) =>
         set((state) => {
@@ -228,5 +251,6 @@ export const useBoardStore = create<BoardState>((set) => ({
             creatingCategories: 0,
             creatingNotesByCategoryId: {},
             reorderingNoteIds: {},
+            remoteChanges: {},
         }),
 }))
