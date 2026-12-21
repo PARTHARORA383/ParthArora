@@ -139,22 +139,20 @@ export function TaskHeader({
                 {user && (
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <PillButton
-                                variant="secondary"
-                                className="gap-2"
+                            <button
+                                type="button"
                                 aria-label="Account menu"
+                                className="rounded-full outline-none ring-offset-background transition-shadow hover:ring-2 hover:ring-muted-foreground/30 hover:ring-offset-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 data-[state=open]:ring-2 data-[state=open]:ring-muted-foreground/30 data-[state=open]:ring-offset-2"
                             >
-                                <UserAvatar user={user} className="size-5 text-[10px] font-semibold" />
-                                <span className="hidden max-w-32 truncate sm:inline">
-                                    {user.name || user.email}
-                                </span>
-                            </PillButton>
+                                <UserAvatar user={user} className="size-8 text-xs font-semibold" />
+                            </button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuLabel className="font-normal">
-                                <div className="flex flex-col space-y-0.5">
-                                    <p className="text-sm font-medium leading-none">{user.name}</p>
-                                    <p className="text-xs text-muted-foreground leading-none">
+                        <DropdownMenuContent align="end" className="w-64">
+                            <DropdownMenuLabel className="flex items-center gap-3 font-normal">
+                                <UserAvatar user={user} className="size-9 text-sm font-semibold" />
+                                <div className="flex min-w-0 flex-col gap-0.5">
+                                    <p className="truncate text-sm font-medium leading-none">{user.name}</p>
+                                    <p className="truncate text-xs leading-none text-muted-foreground">
                                         {user.email}
                                     </p>
                                 </div>
@@ -164,6 +162,7 @@ export function TaskHeader({
                                 <ImageIcon />
                                 Change avatar
                             </DropdownMenuItem>
+                            <DropdownMenuSeparator />
                             <ThemeTabs />
                             <DropdownMenuSeparator />
                             <DropdownMenuItem

@@ -30,7 +30,7 @@ function Tile({
             aria-checked={selected}
             aria-label={label}
             onClick={onSelect}
-            className="group flex w-16 flex-col items-center gap-1.5 rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="group flex w-[4.5rem] flex-col items-center gap-1.5 rounded-lg p-1 outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
             <span
                 className={cn(
@@ -75,22 +75,28 @@ function AvatarPicker({ user, onDone }: { user: AvatarUser; onDone: () => void }
 
     return (
         <>
-            <div role="radiogroup" aria-label="Avatar" className="flex items-start gap-4">
-                <Tile selected={choice === "default"} label="Default" onSelect={() => setChoice("default")}>
-                    <UserAvatar user={user} ignoreChoice className="size-14 text-lg" />
-                </Tile>
-
-                <div className="self-stretch border-l" aria-hidden />
-
-                <div className="grid grid-cols-4 gap-x-2 gap-y-3">
-                    {AVATAR_KEYS.map((key) => (
-                        <Tile key={key} selected={choice === key} label={AVATAR_LABELS[key]} onSelect={() => setChoice(key)}>
-                            <span className="size-14 overflow-hidden rounded-full">
-                                <PresetAvatar avatar={key} className="size-full" />
-                            </span>
+            <div role="radiogroup" aria-label="Avatar" className="flex flex-col gap-5">
+                <section className="flex flex-col gap-2">
+                    <h3 className="text-xs font-medium text-muted-foreground">Your account picture</h3>
+                    <div className="flex">
+                        <Tile selected={choice === "default"} label="Default" onSelect={() => setChoice("default")}>
+                            <UserAvatar user={user} ignoreChoice className="size-14 text-lg" />
                         </Tile>
-                    ))}
-                </div>
+                    </div>
+                </section>
+
+                <section className="flex flex-col gap-2">
+                    <h3 className="text-xs font-medium text-muted-foreground">Or pick an avatar</h3>
+                    <div className="grid grid-cols-4 justify-items-center gap-y-3">
+                        {AVATAR_KEYS.map((key) => (
+                            <Tile key={key} selected={choice === key} label={AVATAR_LABELS[key]} onSelect={() => setChoice(key)}>
+                                <span className="size-14 overflow-hidden rounded-full">
+                                    <PresetAvatar avatar={key} className="size-full" />
+                                </span>
+                            </Tile>
+                        ))}
+                    </div>
+                </section>
             </div>
 
             <DialogFooter>

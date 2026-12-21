@@ -26,7 +26,9 @@ export function ThemeTabs() {
     )
 
     return (
-        <div role="radiogroup" aria-label="Theme" className="mx-1 my-1 flex gap-0.5 rounded-lg bg-muted p-1">
+        <div className="px-2 py-1.5">
+        <p className="mb-1.5 px-0.5 text-xs font-medium text-muted-foreground">Theme</p>
+        <div role="radiogroup" aria-label="Theme" className="flex gap-0.5 rounded-lg bg-muted p-1">
             {OPTIONS.map(({ value, label, Icon }) => {
                 const active = mounted && theme === value
                 return (
@@ -51,6 +53,7 @@ export function ThemeTabs() {
                     </DropdownMenuItem>
                 )
             })}
+        </div>
         </div>
     )
 }
