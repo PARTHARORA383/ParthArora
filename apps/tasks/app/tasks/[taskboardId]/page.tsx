@@ -59,16 +59,17 @@ function AuthenticatedBoard() {
                 <div className="flex h-full flex-1 flex-col overflow-hidden">
                     <TaskHeader
                         heading={taskboard?.name ?? "Task Board"}
+                        presence={
+                            liveStatus === "offline" ? (
+                                <span className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground">Reconnecting...</span>
+                            ) : (
+                                <PresenceAvatars />
+                            )
+                        }
                         taskboardId={can("category.manage") ? taskboardId : undefined}
                         backHref="/"
                         actions={
                             <>
-                                <PresenceAvatars />
-                                {liveStatus === "offline" && (
-                                    <span className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground">
-                                        Reconnecting...
-                                    </span>
-                                )}
                                 {can("members.manage") ? (
                                     <PillButton variant="secondary" onClick={() => setMembersOpen(true)}>
                                         <Users />

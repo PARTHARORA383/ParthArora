@@ -28,6 +28,7 @@ export function TaskHeader({
     taskboardId,
     backHref,
     actions,
+    presence,
 }: {
     heading: string
     /** Set on a taskboard page: shows "Add Category", which adds to this board. */
@@ -36,6 +37,8 @@ export function TaskHeader({
     backHref?: string
     /** Extra buttons for the page, shown where "Add Category" would be. */
     actions?: ReactNode
+    /** Shown in place of "Request a feature" (e.g. who is online on a taskboard). */
+    presence?: ReactNode
 }) {
     const router = useRouter()
     const { data: session } = authClient.useSession()
@@ -122,9 +125,11 @@ export function TaskHeader({
                 <h1 className="truncate text-xl font-medium">{heading}</h1>
             </div>
             <div className="flex items-center gap-2">
-                <PillButton variant="secondary" onClick={() => setRequestOpen(true)}>
-                    Request a feature
-                </PillButton>
+                {presence ?? (
+                    <PillButton variant="secondary" onClick={() => setRequestOpen(true)}>
+                        Request a feature
+                    </PillButton>
+                )}
                 <ThemeToggle />
                 {taskboardId && (
                     <PillButton onClick={handleAddCategory} disabled={isCreating}>
