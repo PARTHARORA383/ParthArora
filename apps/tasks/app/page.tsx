@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { TaskboardLogo } from "@/components/taskboard-logo"
+import { LandingHeader } from "@/components/landing-header"
 
 const FEATURES = [
     { title: "Live boards", text: "See changes the moment a teammate makes them, and who has a note open, without refreshing." },
@@ -20,20 +20,7 @@ const buttonBase =
 export default function LandingPage() {
     return (
         <div className="min-h-screen bg-background text-foreground">
-            <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
-                <TaskboardLogo />
-                <nav className="flex items-center gap-2">
-                    <a href="#features" className="hidden px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline">
-                        Features
-                    </a>
-                    <Link href="/login" className={`${buttonBase} border text-foreground hover:bg-muted`}>
-                        Sign in
-                    </Link>
-                    <Link href="/tasks" className={`${buttonBase} bg-blue-600 text-white hover:bg-blue-500`}>
-                        Open Taskboard
-                    </Link>
-                </nav>
-            </header>
+            <LandingHeader />
 
             <main>
                 <section className="mx-auto max-w-3xl px-5 pt-16 pb-12 text-center sm:pt-24">

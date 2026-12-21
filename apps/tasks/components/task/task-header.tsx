@@ -32,15 +32,16 @@ export function TaskHeader({
     actions,
     presence,
 }: {
-    heading: string
+    /** The page title, or any node (e.g. the logo on the landing page). */
+    heading: ReactNode
     /** Set on a taskboard page: shows "Add Category", which adds to this board. */
     taskboardId?: string
     /** Shows a back arrow before the heading that goes here. */
     backHref?: string
     /** Extra buttons for the page, shown where "Add Category" would be. */
     actions?: ReactNode
-    /** Shown in place of "Request a feature" (e.g. who is online on a taskboard). */
-    presence?: ReactNode
+    /** Shown in place of "Request a feature" (e.g. who is online on a taskboard). `false` shows nothing there. */
+    presence?: ReactNode | false
 }) {
     const router = useRouter()
     const { data: session } = authClient.useSession()
@@ -121,14 +122,14 @@ export function TaskHeader({
                         <ArrowLeft className="size-4" />
                     </Link>
                 )}
-                <h1 className="truncate text-xl font-medium">{heading}</h1>
+                {typeof heading === "string" ? <h1 className="truncate text-xl font-medium">{heading}</h1> : heading}
             </div>
             <div className="flex items-center gap-2">
-                {presence ?? (
+                {presence === false ? null : (presence ?? (
                     <PillButton variant="secondary" onClick={() => setRequestOpen(true)}>
                         Request a feature
                     </PillButton>
-                )}
+                ))}
                 {taskboardId && (
                     <PillButton onClick={handleAddCategory} disabled={isCreating}>
                         <Plus />

@@ -77,7 +77,7 @@ export function TaskboardLogo({
             onBlur={() => setActive(false)}
             className={cn("relative inline-flex shrink-0 items-center whitespace-nowrap outline-none", className)}
         >
-            <span ref={wordRef} className={cn("relative inline-block text-[15px] leading-none font-semibold tracking-[-0.02em] antialiased", strong)}>
+            <span ref={wordRef} className={cn("relative inline-block text-[22px] leading-none font-semibold tracking-[-0.02em] antialiased", strong)}>
                 Task
                 <span className={cn("inline-block transition-colors duration-200 ease-out", active ? strong : muted)}>board</span>
                 <AnimatePresence>{active && <SelectionBox size={size} />}</AnimatePresence>
