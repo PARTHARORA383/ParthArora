@@ -2,32 +2,11 @@
 
 import type { ReactElement } from "react"
 import { AvatarGroup, AvatarGroupTooltip } from "@animate-ui/react/primitives/avatar-group"
+import { colorFor, initialsOf } from "@/lib/avatars"
 import { cn } from "@/lib/utils"
 import { usePresenceStore } from "@/lib/store/presence-store"
 
 const MAX_SHOWN = 6
-
-const COLORS = [
-    "bg-rose-200 text-rose-900",
-    "bg-sky-200 text-sky-900",
-    "bg-emerald-200 text-emerald-900",
-    "bg-amber-200 text-amber-900",
-    "bg-violet-200 text-violet-900",
-    "bg-teal-200 text-teal-900",
-]
-
-/** The same person always gets the same colour. */
-export function colorFor(userId: string) {
-    let hash = 0
-    for (const char of userId) hash = (hash * 31 + char.charCodeAt(0)) | 0
-    return COLORS[Math.abs(hash) % COLORS.length]!
-}
-
-export function initialsOf(name: string) {
-    const parts = name.trim().split(/\s+/).filter(Boolean)
-    if (parts.length === 0) return "?"
-    return (parts[0]![0]! + (parts.length > 1 ? parts[parts.length - 1]![0]! : "")).toUpperCase()
-}
 
 const TOOLTIP_CLASS = "z-50 rounded-md bg-foreground px-2.5 py-1 text-xs font-medium text-background"
 
