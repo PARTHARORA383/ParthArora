@@ -18,6 +18,7 @@ import { MembersDialog } from "@/components/taskboard/members-dialog";
 import { useBoardStore } from "@/lib/store/board-store";
 import { useTaskboard } from "@/lib/axios/query/taskboard";
 import { useCategories } from "@/lib/axios/query/category";
+import { useBoardLive } from "@/hooks/use-board-live";
 
 function AuthenticatedBoard() {
     const taskboardId = useTaskboardId();
@@ -29,6 +30,7 @@ function AuthenticatedBoard() {
     const { data } = useCategories(taskboardId);
     const { role, can } = useTaskboardAccess();
     const [membersOpen, setMembersOpen] = useState(false);
+    const liveStatus = useBoardLive(taskboardId);
 
     useEffect(() => {
         if (data) setCategories(data);
@@ -59,14 +61,21 @@ function AuthenticatedBoard() {
                         taskboardId={can("category.manage") ? taskboardId : undefined}
                         backHref="/"
                         actions={
-                            can("members.manage") ? (
-                                <PillButton variant="secondary" onClick={() => setMembersOpen(true)}>
-                                    <Users />
-                                    Share
-                                </PillButton>
-                            ) : role === "contributor" ? (
-                                <span className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground">View only</span>
-                            ) : null
+                            <>
+                                {liveStatus === "offline" && (
+                                    <span className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground">
+                                        Reconnecting...
+                                    </span>
+                                )}
+                                {can("members.manage") ? (
+                                    <PillButton variant="secondary" onClick={() => setMembersOpen(true)}>
+                                        <Users />
+                                        Share
+                                    </PillButton>
+                                ) : role === "contributor" ? (
+                                    <span className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground">View only</span>
+                                ) : null}
+                            </>
                         }
                     />
 
