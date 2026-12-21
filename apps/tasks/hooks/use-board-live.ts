@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { authClient } from "@/lib/auth-client"
-import { applyBoardEvent, resyncBoard } from "@/lib/realtime/apply-event"
+import { applyBoardEvent, resyncBoard, type LeaveReason } from "@/lib/realtime/apply-event"
 import { connectBoardSocket, type SocketStatus } from "@/lib/realtime/board-socket"
 
 /**
@@ -29,16 +29,22 @@ export function useBoardLive(taskboardId: string): SocketStatus {
     useEffect(() => {
         if (!taskboardId || !signedIn) return
 
+        // The removal event and the socket close both announce this: react once.
+        let left = false
+        const leave = (reason: LeaveReason) => {
+            if (left) return
+            left = true
+            toast.error(reason === "removed" ? "You were removed from this board" : "This board was deleted")
+            router.replace("/")
+        }
+
         return connectBoardSocket({
             taskboardId,
             onStatus: setStatus,
             onEvent: (event) =>
-                applyBoardEvent(queryClient, { taskboardId, currentUserId: userIdRef.current }, event),
+                applyBoardEvent(queryClient, { taskboardId, currentUserId: userIdRef.current, onLeave: leave }, event),
             onResync: () => resyncBoard(queryClient, taskboardId),
-            onClosedByServer: (reason) => {
-                toast.error(reason === "removed" ? "You were removed from this board" : "This board was deleted")
-                router.replace("/")
-            },
+            onClosedByServer: leave,
         })
     }, [taskboardId, signedIn, queryClient, router])
 

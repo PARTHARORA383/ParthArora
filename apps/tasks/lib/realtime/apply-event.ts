@@ -48,14 +48,18 @@ function removeFromOtherCategories(queryClient: QueryClient, note: Note, fromCat
     }
 }
 
+export type LeaveReason = "removed" | "board_deleted"
+
 type Context = {
     taskboardId: string
     currentUserId: string | undefined
+    /** The user can no longer be on this board: show a message and go back to the board list. */
+    onLeave?: (reason: LeaveReason) => void
 }
 
-export function applyBoardEvent(queryClient: QueryClient, { taskboardId, currentUserId }: Context, event: BoardEvent) {
-    // This tab made the change itself and already shows it.
-    if (event.clientId && event.clientId === CLIENT_ID) return
+export function applyBoardEvent(queryClient: QueryClient, { taskboardId, currentUserId, onLeave }: Context, event: BoardEvent) {
+    // This tab made the change itself and already shows it. (Except for losing access: that always applies.)
+    if (event.clientId && event.clientId === CLIENT_ID && event.type !== "member.removed" && event.type !== "board.deleted") return
 
     switch (event.type) {
         case "note.created":
@@ -117,11 +121,15 @@ export function applyBoardEvent(queryClient: QueryClient, { taskboardId, current
             return
 
         case "member.removed":
+            if (event.userId === currentUserId) {
+                onLeave?.("removed")
+                return
+            }
             void queryClient.invalidateQueries({ queryKey: memberKeys.byTaskboard(taskboardId) })
             return
 
         case "board.deleted":
-            // The socket is closed by the server; the hook reacts to that.
+            onLeave?.("board_deleted")
             return
     }
 }

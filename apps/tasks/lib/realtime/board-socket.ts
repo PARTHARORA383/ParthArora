@@ -1,3 +1,4 @@
+import type { LeaveReason } from "./apply-event"
 import type { BoardEvent, RoomMessage } from "./types"
 
 export type SocketStatus = "connecting" | "live" | "offline"
@@ -9,7 +10,7 @@ type Options = {
     onResync: () => void
     onStatus?: (status: SocketStatus) => void
     /** The server closed the socket on purpose (removed from the board, or the board was deleted). */
-    onClosedByServer?: (reason: "removed" | "board_deleted") => void
+    onClosedByServer?: (reason: LeaveReason) => void
 }
 
 // Application close codes sent by the BoardRoom.
