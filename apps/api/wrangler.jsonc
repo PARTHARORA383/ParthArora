@@ -54,6 +54,24 @@
       }
     }
   ],
+  // One BoardRoom Durable Object per taskboard: live events and presence over WebSocket.
+  // The class is exported from src/worker.ts. SQLite-backed, so it is available on any plan.
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "BOARD_ROOM",
+        "class_name": "BoardRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "BoardRoom"
+      ]
+    }
+  ],
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",

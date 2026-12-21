@@ -6,7 +6,16 @@ export type RateLimiter = {
     limit(options: { key: string }): Promise<{ success: boolean }>;
 };
 
+/** Cloudflare Durable Object namespace (declared under "durable_objects" in wrangler.jsonc). */
+export type DurableObjectNamespaceLike = {
+    idFromName(name: string): unknown;
+    get(id: unknown): { fetch(request: Request): Promise<Response> };
+};
+
 export type Bindings = {
+    /** One BoardRoom per taskboard. Absent outside Cloudflare (local Node server, tests), where realtime is skipped. */
+    BOARD_ROOM?: DurableObjectNamespaceLike;
+
     /** Per-user limiters. Absent outside Cloudflare (e.g. the local Node server), where limiting is skipped. */
     CREATE_LIMITER?: RateLimiter;
     UPDATE_LIMITER?: RateLimiter;
