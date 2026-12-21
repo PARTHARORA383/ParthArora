@@ -67,8 +67,8 @@ export default function HomePage() {
                         Simple task manager<br className="hidden sm:block" /> built for smaller teams
                     </h1>
                     <p className="mt-3 text-[15px] leading-6 text-pretty text-muted-foreground">
-                        Taskboard keeps your team&apos;s daily work in one place. Create boards, add notes with subtasks and deadlines, share them with
-                        teammates, and watch every change appear live, with no refreshing.
+                        Keep your team&apos;s work organized in one place. Create boards, manage tasks and subtasks, set deadlines, and collaborate with
+                        teammates in real time.
                     </p>
                 </section>
 
