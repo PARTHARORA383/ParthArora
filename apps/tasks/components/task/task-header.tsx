@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, LogOut, Plus } from "lucide-react"
+import { ArrowLeft, ImageIcon, LogOut, Plus } from "lucide-react"
 import { statusToast } from "@/components/task/status-toast"
 import { PillButton } from "ui/components/pill-button"
 import {
@@ -21,6 +21,8 @@ import { useCreateNote } from "@/lib/axios/query/notes"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { useBoardStore } from "@/lib/store/board-store"
 import { ThemeTabs } from "@/components/task/theme-tabs"
+import { ChangeAvatarDialog } from "@/components/task/change-avatar-dialog"
+import { UserAvatar } from "@/components/user-avatar"
 import { RequestDialog } from "@/components/request/request"
 
 export function TaskHeader({
@@ -51,6 +53,7 @@ export function TaskHeader({
     const { mutateAsync: createNote } = useCreateNote()
     const [isSigningOut, setIsSigningOut] = useState(false)
     const [requestOpen, setRequestOpen] = useState(false)
+    const [avatarOpen, setAvatarOpen] = useState(false)
 
     const handleAddCategory = async () => {
         if (!taskboardId) return
@@ -105,10 +108,6 @@ export function TaskHeader({
     }
 
     const user = session?.user
-    const initials = (user?.name || user?.email || "U")
-        .trim()
-        .slice(0, 2)
-        .toUpperCase()
 
     return (
         <div className="flex items-center justify-between px-4 py-3">
@@ -145,9 +144,7 @@ export function TaskHeader({
                                 className="gap-2"
                                 aria-label="Account menu"
                             >
-                                <span className="flex size-5 items-center justify-center rounded-full bg-muted text-[10px] font-semibold">
-                                    {initials}
-                                </span>
+                                <UserAvatar user={user} className="size-5 text-[10px] font-semibold" />
                                 <span className="hidden max-w-32 truncate sm:inline">
                                     {user.name || user.email}
                                 </span>
@@ -163,6 +160,10 @@ export function TaskHeader({
                                 </div>
                             </DropdownMenuLabel>
                             <DropdownMenuSeparator />
+                            <DropdownMenuItem onSelect={() => setAvatarOpen(true)}>
+                                <ImageIcon />
+                                Change avatar
+                            </DropdownMenuItem>
                             <ThemeTabs />
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
@@ -178,6 +179,7 @@ export function TaskHeader({
                 )}
             </div>
             <RequestDialog open={requestOpen} onOpenChange={setRequestOpen} />
+            {user && <ChangeAvatarDialog user={user} open={avatarOpen} onOpenChange={setAvatarOpen} />}
         </div>
     )
 }
