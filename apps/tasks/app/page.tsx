@@ -98,14 +98,11 @@ export default function HomePage() {
                         You don&apos;t have a taskboard yet. Use &ldquo;Add board&rdquo; to create your first one.
                     </p>
                 ) : (
-                    <>
-                        <h2 className="mt-8 text-base font-medium text-foreground">Your taskboards</h2>
-                        <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                            {taskboards.map((taskboard) => (
-                                <TaskboardCard key={taskboard.id} taskboard={taskboard} />
-                            ))}
-                        </div>
-                    </>
+                    <div className={GRID}>
+                        {taskboards.map((taskboard) => (
+                            <TaskboardCard key={taskboard.id} taskboard={taskboard} />
+                        ))}
+                    </div>
                 )}
             </main>
 
