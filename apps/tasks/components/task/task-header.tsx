@@ -20,7 +20,7 @@ import { categoryKeys, useCreateCategory } from "@/lib/axios/query/category"
 import { useCreateNote } from "@/lib/axios/query/notes"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { useBoardStore } from "@/lib/store/board-store"
-import { ThemeToggle } from "@/components/task/theme-toggle"
+import { ThemeTabs } from "@/components/task/theme-tabs"
 import { RequestDialog } from "@/components/request/request"
 
 export function TaskHeader({
@@ -130,7 +130,6 @@ export function TaskHeader({
                         Request a feature
                     </PillButton>
                 )}
-                <ThemeToggle />
                 {taskboardId && (
                     <PillButton onClick={handleAddCategory} disabled={isCreating}>
                         <Plus />
@@ -163,6 +162,8 @@ export function TaskHeader({
                                     </p>
                                 </div>
                             </DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <ThemeTabs />
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                                 variant="destructive"
