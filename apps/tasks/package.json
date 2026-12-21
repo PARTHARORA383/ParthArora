@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@animate-ui/react": "^2.5.1",
     "@better-auth/infra": "^0.4.36",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
@@ -21,7 +22,7 @@
     "clsx": "^2.1.1",
     "cn": "^0.5.2",
     "lucide-react": "^0.576.0",
-    "motion": "^12.0.0",
+    "motion": "^15.0.3",
     "next": "16.1.6",
     "next-themes": "^0.4.6",
     "radix-ui": "^1.8.4",
