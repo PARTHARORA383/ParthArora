@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import axios from "axios"
-import { ChevronsRight } from "lucide-react"
+import { ChevronsRight, Pencil } from "lucide-react"
 import { DeleteIcon } from "@/assets/icons"
 import { statusToast } from "@/components/task/status-toast"
 import { cancelMoveToBottom, scheduleMoveToBottom } from "./move-done-note"
@@ -421,8 +421,21 @@ function NoteEditorPanel({ note }: { note: Note }) {
             </TooltipProvider>
 
             {otherEditor !== undefined && (
-                <div role="status" className="shrink-0 border-b bg-sky-50 px-4 py-2 text-sm text-sky-900 dark:bg-sky-950/40 dark:text-sky-100">
-                    {otherEditor || "Someone"} has this note open right now. If you both save, one of you will be asked to review the other&apos;s changes.
+                // Same look as the status toasts: white card, dark text, 16px type, round icon.
+                <div className="shrink-0 px-4 pt-3">
+                    <div
+                        role="status"
+                        className="flex items-start gap-3 rounded-xl border border-black/10 bg-white px-5 py-4 text-base leading-6 text-[#0a0a0a] shadow-sm"
+                    >
+                        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white">
+                            <Pencil className="size-3.5" />
+                        </span>
+                        <p>
+                            <span className="font-semibold">Note: </span>
+                            <span className="font-semibold">{otherEditor || "Someone"}</span> is editing this note. Try to save only once
+                            they are done, as it might cause stale issues.
+                        </p>
+                    </div>
                 </div>
             )}
 
