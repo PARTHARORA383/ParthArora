@@ -82,7 +82,7 @@ function AvatarPicker({ user, onDone }: { user: AvatarUser; onDone: () => void }
 
                 <div className="self-stretch border-l" aria-hidden />
 
-                <div className="grid grid-cols-4 gap-x-2 gap-y-3">
+                <div className="grid grid-cols-3 gap-x-2 gap-y-3">
                     {AVATAR_KEYS.map((key) => (
                         <Tile key={key} selected={choice === key} label={AVATAR_LABELS[key]} onSelect={() => setChoice(key)}>
                             <span className="size-14 overflow-hidden rounded-full">

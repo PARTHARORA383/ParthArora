@@ -14,10 +14,10 @@ describe("avatars", () => {
     })
 
     it("rejects anything that is not a built-in key", () => {
-        for (const bad of ["nope", "https://evil.example/x.png", "SUNRISE", 5, {}, "sunrise "]) {
+        for (const bad of ["nope", "sunrise", "https://evil.example/x.png", "SUNRISE", 5, {}, "sunrise "]) {
             assert.throws(() => normalizeAvatar(bad), RangeError)
         }
-        assert.equal(isAvatarKey("ocean"), true)
+        assert.equal(isAvatarKey("avatar-2"), true)
         assert.equal(isAvatarKey("x"), false)
     })
 })
