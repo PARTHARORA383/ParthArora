@@ -67,3 +67,15 @@ export async function boardIdOfCategory(db: Db, categoryId: string): Promise<str
         .where(eq(categoriesTable.id, categoryId))
     return row?.taskboardId ?? undefined
 }
+
+/** Same as `publishToBoard`, for changes that only know a category. Skips the lookup when realtime is off. */
+export async function publishForCategory(c: Context<AppEnv>, categoryId: string, event: BoardEventBody): Promise<void> {
+    if (!c.env.BOARD_ROOM) return
+    try {
+        const boardId = await boardIdOfCategory(c.get("db"), categoryId)
+        if (boardId) publishToBoard(c, boardId, event)
+    } catch (err) {
+        // The change is already saved: never turn a failed lookup into a failed request.
+        console.error(`[realtime] could not publish ${event.type}:`, err)
+    }
+}
