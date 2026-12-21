@@ -191,8 +191,12 @@ function NoteEditorPanel({ note }: { note: Note }) {
     const editorRef = useRef<TiptapEditor | null>(null)
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
+    // `version` is the server version this draft was started from. It is sent when saving, so a
+    // change a teammate saved meanwhile (it also lands in `note` live) is caught as a conflict
+    // instead of being silently overwritten.
     const [baseline, setBaseline] = useState(() => ({
         updatedAt: note.updatedAt,
+        version: note.version,
         snapshot: serializeDraft({
             title: note.title,
             content: toEditorContent(note),
@@ -227,6 +231,7 @@ function NoteEditorPanel({ note }: { note: Note }) {
         setDone(note.done)
         setBaseline({
             updatedAt: note.updatedAt,
+            version: note.version,
             snapshot: serializeDraft({
                 title: note.title,
                 content: nextContent,
@@ -303,7 +308,7 @@ function NoteEditorPanel({ note }: { note: Note }) {
             const updated = await updateNote({
                 id: note.id,
                 input: {
-                    version: note.version,
+                    version: baseline.version,
                     categoryId: note.categoryId,
                     title: trimmedTitle,
                     content: layout,
@@ -325,7 +330,7 @@ function NoteEditorPanel({ note }: { note: Note }) {
 
             // Stay open: the saved draft becomes the new baseline, so the note reads as
             // clean until the next edit.
-            setBaseline({ updatedAt: updated.updatedAt, snapshot: savedSnapshot })
+            setBaseline({ updatedAt: updated.updatedAt, version: updated.version, snapshot: savedSnapshot })
             updateNoteInStore(updated.categoryId, updated.id, updated)
             await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(updated.categoryId) })
             // Marked done in the editor: it slides to the bottom of its category, like a card tick.
@@ -338,6 +343,9 @@ function NoteEditorPanel({ note }: { note: Note }) {
                 // Someone else saved first. Pull the latest copy (it updates `note.version`),
                 // but keep this draft: saving again deliberately overwrites.
                 await queryClient.invalidateQueries({ queryKey: noteKeys.byCategory(note.categoryId) })
+                // Adopt the latest server version: the next Save deliberately overwrites it.
+                const latest = queryClient.getQueryData<Note[]>(noteKeys.byCategory(note.categoryId))?.find((item) => item.id === note.id)
+                if (latest) setBaseline((previous) => ({ ...previous, version: latest.version }))
                 statusToast.error("This note was changed elsewhere. The latest version was loaded; press Save again to overwrite it.")
                 return
             }
