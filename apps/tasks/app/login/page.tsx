@@ -31,7 +31,7 @@ function GitHubIcon() {
 // Where to go after signing in: the page they came from (only a path on this site, never another origin).
 function nextPath(): string {
   const next = new URLSearchParams(window.location.search).get("next");
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/tasks";
 }
 
 export default function LoginPage() {

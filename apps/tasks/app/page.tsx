@@ -1,92 +1,86 @@
-"use client";
+import Link from "next/link"
+import { TaskboardLogo } from "@/components/taskboard-logo"
 
-import { Plus } from "lucide-react";
-import { useState } from "react";
-import { PillButton } from "ui/components/pill-button";
-import { AuthGate } from "@/components/auth-gate";
-import { TaskHeader } from "@/components/task/task-header";
-import { statusToast } from "@/components/task/status-toast";
-import { TaskboardNameDialog } from "@/components/taskboard/taskboard-name-dialog";
-import { TaskboardCard, TaskboardCardSkeleton } from "@/components/taskboard/taskboard-card";
-import { getApiErrorMessage } from "@/lib/axios/error";
-import { queryClient } from "@/lib/axios/query/query-client";
-import { taskboardKeys, useCreateTaskboard, useTaskboards } from "@/lib/axios/query/taskboard";
-import type { Taskboard } from "@/lib/axios/types/taskboard";
+const FEATURES = [
+    { title: "Live boards", text: "See changes the moment a teammate makes them, and who has a note open, without refreshing." },
+    { title: "Share with roles", text: "Invite people by email as admins who edit or contributors who view. Owners stay in control." },
+    { title: "Notes that go deep", text: "Rich text, subtasks, deadlines and a done tick, all inside a note." },
+] as const
 
-/** Home: every taskboard the user has, and a button to add one. */
-function Home() {
-    const { data: taskboards, isPending, isError, refetch } = useTaskboards();
-    const { mutateAsync: createTaskboard } = useCreateTaskboard();
-    const [adding, setAdding] = useState(false);
+const COLUMNS = [
+    { name: "To do", notes: ["Plan the launch", "Draft release notes"] },
+    { name: "In progress", notes: ["Design the new header", "Review pull requests", "Fix login redirect"] },
+    { name: "Done", notes: ["Set up the team board"] },
+] as const
 
-    const handleAddBoard = async (name: string) => {
-        try {
-            const taskboard = await createTaskboard({ name });
-            queryClient.setQueryData<Taskboard[]>(taskboardKeys.all, (old) => [...(old ?? []), taskboard]);
-            return true;
-        } catch (err) {
-            statusToast.error(getApiErrorMessage(err, "Failed to create taskboard"));
-            return false;
-        }
-    };
+const buttonBase =
+    "inline-flex h-9 items-center rounded-full px-4 text-sm font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/30 focus-visible:outline-none"
 
+/** Home: the landing page. The boards themselves live at /tasks. */
+export default function LandingPage() {
     return (
-        <div className="flex h-screen flex-col overflow-hidden">
-            <TaskHeader
-                heading="Task Board"
-                actions={
-                    <PillButton onClick={() => setAdding(true)}>
-                        <Plus />
-                        Add board
-                    </PillButton>
-                }
-            />
-            <main className="flex-1 overflow-y-auto px-4 pb-8">
-                <h2 className="text-base font-medium text-foreground">Your taskboards</h2>
+        <div className="min-h-screen bg-background text-foreground">
+            <header className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+                <TaskboardLogo />
+                <nav className="flex items-center gap-2">
+                    <a href="#features" className="hidden px-3 text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground sm:inline">
+                        Features
+                    </a>
+                    <Link href="/login" className={`${buttonBase} border text-foreground hover:bg-muted`}>
+                        Sign in
+                    </Link>
+                    <Link href="/tasks" className={`${buttonBase} bg-blue-600 text-white hover:bg-blue-500`}>
+                        Open Taskboard
+                    </Link>
+                </nav>
+            </header>
 
-                {isError ? (
-                    <div className="mt-6 flex flex-col items-start gap-3 text-sm text-muted-foreground">
-                        Couldn&apos;t load your taskboards.
-                        <PillButton variant="secondary" onClick={() => refetch()}>
-                            Try again
-                        </PillButton>
-                    </div>
-                ) : isPending ? (
-                    <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                        {[0, 1, 2].map((index) => (
-                            <TaskboardCardSkeleton key={index} />
-                        ))}
-                    </div>
-                ) : taskboards.length === 0 ? (
-                    <p className="mt-6 text-sm text-muted-foreground">
-                        You don&apos;t have a taskboard yet. Use &ldquo;Add board&rdquo; to create your first one.
+            <main>
+                <section className="mx-auto max-w-3xl px-5 pt-16 pb-12 text-center sm:pt-24">
+                    <h1 className="text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-6xl">Plan the work. Ship it together.</h1>
+                    <p className="mx-auto mt-5 max-w-xl text-base text-pretty text-muted-foreground sm:text-lg">
+                        Taskboard is a calm place for your team&apos;s notes and tasks. Boards update live, so everyone sees the same thing.
                     </p>
-                ) : (
-                    <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                        {taskboards.map((taskboard) => (
-                            <TaskboardCard key={taskboard.id} taskboard={taskboard} />
+                    <div className="mt-8 flex justify-center gap-3">
+                        <Link href="/tasks" className={`${buttonBase} h-11 bg-blue-600 px-6 text-base text-white hover:bg-blue-500`}>
+                            Get started
+                        </Link>
+                        <a href="#features" className={`${buttonBase} h-11 border px-6 text-base hover:bg-muted`}>
+                            See how it works
+                        </a>
+                    </div>
+                </section>
+
+                <section aria-hidden className="mx-auto max-w-5xl px-5 pb-20">
+                    <div className="grid gap-3 rounded-2xl border bg-muted/40 p-3 sm:grid-cols-3 sm:p-4">
+                        {COLUMNS.map((column) => (
+                            <div key={column.name} className="rounded-xl bg-background/60 p-3">
+                                <p className="mb-3 px-1 text-xs font-medium text-muted-foreground">{column.name}</p>
+                                <div className="flex flex-col gap-2">
+                                    {column.notes.map((note) => (
+                                        <div key={note} className="rounded-lg border bg-card px-3 py-3 text-sm">
+                                            {note}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
                         ))}
                     </div>
-                )}
+                </section>
+
+                <section id="features" className="mx-auto max-w-5xl scroll-mt-8 px-5 pb-24">
+                    <div className="grid gap-8 sm:grid-cols-3">
+                        {FEATURES.map((feature) => (
+                            <div key={feature.title}>
+                                <h2 className="text-base font-semibold">{feature.title}</h2>
+                                <p className="mt-2 text-sm text-muted-foreground">{feature.text}</p>
+                            </div>
+                        ))}
+                    </div>
+                </section>
             </main>
 
-            <TaskboardNameDialog
-                open={adding}
-                onOpenChange={setAdding}
-                title="New board"
-                description="Name your new taskboard."
-                submitLabel="Create"
-                pendingLabel="Creating..."
-                onSubmit={handleAddBoard}
-            />
+            <footer className="border-t px-5 py-6 text-center text-xs text-muted-foreground">Taskboard</footer>
         </div>
-    );
-}
-
-export default function HomePage() {
-    return (
-        <AuthGate>
-            <Home />
-        </AuthGate>
-    );
+    )
 }

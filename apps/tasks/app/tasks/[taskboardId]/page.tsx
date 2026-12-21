@@ -44,7 +44,7 @@ function AuthenticatedBoard() {
         return (
             <div className="flex h-screen flex-col items-center justify-center gap-3 bg-background text-sm text-muted-foreground">
                 This taskboard doesn&apos;t exist, or isn&apos;t yours.
-                <Link href="/" className="text-foreground underline underline-offset-4">
+                <Link href="/tasks" className="text-foreground underline underline-offset-4">
                     Back to all taskboards
                 </Link>
             </div>
@@ -67,7 +67,7 @@ function AuthenticatedBoard() {
                             )
                         }
                         taskboardId={can("category.manage") ? taskboardId : undefined}
-                        backHref="/"
+                        backHref="/tasks"
                         actions={
                             <>
                                 {can("members.manage") ? (
