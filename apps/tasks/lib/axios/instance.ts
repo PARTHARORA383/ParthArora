@@ -17,9 +17,9 @@ api.interceptors.response.use(
       typeof window !== "undefined" &&
       axios.isAxiosError(error) &&
       error.response?.status === 401 &&
-      window.location.pathname !== "/login"
+      window.location.pathname !== "/"
     ) {
-      window.location.replace("/login");
+      window.location.replace("/");
     }
     return Promise.reject(error);
   }

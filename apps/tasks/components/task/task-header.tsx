@@ -104,7 +104,7 @@ export function TaskHeader({
         } finally {
             resetBoard()
             queryClient.clear()
-            router.replace("/login")
+            router.replace("/")
         }
     }
 

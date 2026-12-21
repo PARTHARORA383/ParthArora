@@ -1,7 +1,9 @@
 "use client"
 
 import Link from "next/link"
+import { useState } from "react"
 import { PillButton } from "ui/components/pill-button"
+import { LoginDialog } from "@/components/login-dialog"
 import { TaskHeader } from "@/components/task/task-header"
 import { TaskboardLogo } from "@/components/taskboard-logo"
 import { authClient } from "@/lib/auth-client"
@@ -12,6 +14,7 @@ import { authClient } from "@/lib/auth-client"
  */
 export function LandingHeader() {
     const { data: session, isPending } = authClient.useSession()
+    const [loginOpen, setLoginOpen] = useState(false)
 
     if (session?.user) {
         return (
@@ -32,10 +35,9 @@ export function LandingHeader() {
             <TaskboardLogo />
             {/* Nothing on the right until we know whether they are signed in, so it doesn't flash. */}
             {!isPending && (
-                <PillButton asChild>
-                    <Link href="/login">Login</Link>
-                </PillButton>
+                <PillButton onClick={() => setLoginOpen(true)}>Login</PillButton>
             )}
+            <LoginDialog open={loginOpen} onOpenChange={setLoginOpen} />
         </div>
     )
 }
