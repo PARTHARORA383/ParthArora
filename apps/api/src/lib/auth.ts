@@ -1,10 +1,12 @@
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter/relations-v2";
 import type { Db } from "../db/index.js";
 import { user, session, account, verification } from "../db/schema.js";
 import TaskboardService from "../taskboard/taskboard.service.js";
 import type { Bindings } from "../common/types/app.js";
 import { sendEmail } from "../common/email/index.js";
+import { normalizeAvatar } from "./avatars.js";
 
 export function parseAllowedOrigins(frontendUrl: string | undefined): string[] {
   if (!frontendUrl) return [];
@@ -46,8 +48,25 @@ export function createAuth(db: Db, env: Bindings) {
       },
     },
 
+    user: {
+      additionalFields: {
+        // Which built-in avatar the user picked; empty = the picture from their Google/GitHub account.
+        avatar: { type: "string", required: false, input: true },
+      },
+    },
+
     databaseHooks: {
       user: {
+        update: {
+          before: async (data) => {
+            if (!("avatar" in data)) return;
+            try {
+              return { data: { ...data, avatar: normalizeAvatar(data.avatar) } };
+            } catch {
+              throw new APIError("BAD_REQUEST", { message: "Unknown avatar" });
+            }
+          },
+        },
         create: {
           // Runs once, when an account is first created (the first Google/GitHub sign-in).
           after: async (createdUser) => {
