@@ -65,6 +65,7 @@ const TaskboardService = {
         return db.transaction(async (tx) => {
             const [newTaskboard] = await tx.insert(taskboardsTable).values({
                 name: input.name,
+                ...(input.color ? { color: input.color } : {}),
                 ownerId: userId,
                 position,
             }).returning()

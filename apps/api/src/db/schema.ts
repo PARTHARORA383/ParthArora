@@ -22,6 +22,8 @@ export const taskboardsTable = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     name: text("name").notNull(),
+    // Folder colour on the home page; one of BOARD_COLORS (checked by the API).
+    color: text("color").notNull().default("blue"),
     ownerId: text("owner_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),

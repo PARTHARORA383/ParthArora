@@ -12,6 +12,8 @@ export type Permission =
 export interface Taskboard {
     id: string
     name: string
+    /** Folder colour on the home page: one of the keys in lib/board-colors.ts. */
+    color: string
     ownerId: string
     position: number
     createdAt: string
@@ -23,6 +25,7 @@ export interface Taskboard {
 
 export interface UpdateTaskboardInput {
     name?: string
+    color?: string
     position?: number
 }
 

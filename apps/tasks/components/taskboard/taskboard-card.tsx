@@ -7,6 +7,8 @@ import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuSeparator,
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "ui/components/dialog"
 import { PillButton } from "ui/components/pill-button"
 import { Folder } from "@/components/folder"
+import { BOARD_COLORS, boardColorOf } from "@/lib/board-colors"
+import { cn } from "@/lib/utils"
 import { MembersDialog } from "./members-dialog"
 import { TaskboardNameDialog } from "./taskboard-name-dialog"
 import { statusToast } from "@/components/task/status-toast"
@@ -45,6 +47,20 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
         }
     }
 
+    // Recolour: shows at once, and goes back if the server says no.
+    const handleColor = async (color: string) => {
+        if (color === boardColorOf(taskboard.color)) return
+        const previous = queryClient.getQueryData<Taskboard[]>(taskboardKeys.all)
+        queryClient.setQueryData<Taskboard[]>(taskboardKeys.all, (old) => old?.map((b) => (b.id === taskboard.id ? { ...b, color } : b)))
+        try {
+            const updated = await updateTaskboard({ id: taskboard.id, input: { color } })
+            queryClient.setQueryData(taskboardKeys.detail(updated.id), updated)
+        } catch (err) {
+            queryClient.setQueryData(taskboardKeys.all, previous)
+            statusToast.error(getApiErrorMessage(err, "Failed to change the color"))
+        }
+    }
+
     const handleDelete = async () => {
         try {
             await deleteTaskboard(taskboard.id)
@@ -80,7 +96,7 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
                         className="flex flex-col items-center gap-2 rounded-xl pb-3 pt-10 outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
                     >
                         <div className="h-44 w-full">
-                            <Folder color="blue" size="sm" />
+                            <Folder color={boardColorOf(taskboard.color)} size="sm" />
                         </div>
                         <span className="max-w-full truncate px-3 text-sm font-medium text-foreground">{taskboard.name}</span>
                         {!isOwner && (
@@ -94,6 +110,29 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
                             <Pencil />
                             Edit name
                         </ContextMenuItem>
+                    )}
+                    {canRename && (
+                        <div role="radiogroup" aria-label="Folder color" className="flex items-center gap-1.5 px-2 py-1.5">
+                            {BOARD_COLORS.map((c) => {
+                                const selected = c.key === boardColorOf(taskboard.color)
+                                return (
+                                    <button
+                                        key={c.key}
+                                        type="button"
+                                        role="radio"
+                                        aria-checked={selected}
+                                        aria-label={c.label}
+                                        title={c.label}
+                                        onClick={() => handleColor(c.key)}
+                                        className={cn(
+                                            "size-5 rounded-full outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring",
+                                            selected && "ring-2 ring-foreground ring-offset-2 ring-offset-popover",
+                                        )}
+                                        style={{ backgroundColor: c.swatch }}
+                                    />
+                                )
+                            })}
+                        </div>
                     )}
                     {canShare && (
                         <ContextMenuItem onSelect={() => setSharing(true)}>

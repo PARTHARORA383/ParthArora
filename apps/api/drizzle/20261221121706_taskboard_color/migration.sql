@@ -1,0 +1,1 @@
+ALTER TABLE "taskboard" ADD COLUMN "color" text DEFAULT 'blue' NOT NULL;

@@ -3,6 +3,7 @@ import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import { after, before, describe, it } from "node:test"
 import { eq, inArray } from "drizzle-orm"
+import { BOARD_COLORS } from "../src/lib/board-colors.js"
 import ApiError from "../src/common/utils/error.js"
 import { createDb, type Db } from "../src/db/index.js"
 import { categoriesTable, notesTable, taskboardsTable, user as userTable } from "../src/db/schema.js"
@@ -22,6 +23,16 @@ describe("Taskboard validation schemas", () => {
         assert.equal(taskboardSchema.safeParse({ name: "x".repeat(101) }).success, false)
         assert.equal(taskboardSchema.safeParse({ name: "ok", position: 0 }).success, false)
         assert.equal(taskboardSchema.safeParse({ name: "ok", position: -1 }).success, false)
+    })
+
+    it("accepts only the preset colours, defaulting to none on create", () => {
+        assert.equal(taskboardSchema.parse({ name: "x" }).color, undefined)
+        for (const color of BOARD_COLORS) assert.equal(taskboardSchema.safeParse({ name: "x", color }).success, true)
+        assert.equal(updateTaskboardSchema.safeParse({ color: "green" }).success, true)
+        for (const bad of ["pink", "#ff0000", "", "BLUE", 3, null]) {
+            assert.equal(taskboardSchema.safeParse({ name: "x", color: bad }).success, false, String(bad))
+            assert.equal(updateTaskboardSchema.safeParse({ color: bad }).success, false, String(bad))
+        }
     })
 
     it("requires something to change on update, and ignores unknown fields", () => {
@@ -100,6 +111,21 @@ describe("Taskboard service integration", { skip: !hasDatabaseUrl }, () => {
         await rejects(TaskboardService.updateTaskboard(db, userBId, board!.id, { name: "Hijack" }), 404)
         const reread = await TaskboardService.getTaskboard(db, userAId, board!.id)
         assert.equal(reread.name, "Renamed")
+    })
+
+    it("new boards are blue unless a colour is given, and the owner can recolour; others cannot", async () => {
+        const plain = await TaskboardService.createTaskboard(db, userBId, { name: "Plain" })
+        assert.equal(plain.color, "blue")
+        const red = await TaskboardService.createTaskboard(db, userBId, { name: "Red one", color: "red" })
+        assert.equal(red.color, "red")
+
+        const recoloured = await TaskboardService.updateTaskboard(db, userBId, plain.id, { color: "purple" })
+        assert.equal(recoloured.color, "purple")
+        assert.equal(recoloured.name, "Plain")
+        assert.equal((await TaskboardService.getTaskboard(db, userBId, plain.id)).color, "purple")
+
+        await rejects(TaskboardService.updateTaskboard(db, userAId, plain.id, { color: "green" }), 404)
+        assert.equal((await TaskboardService.getTaskboard(db, userBId, plain.id)).color, "purple")
     })
 
     it("caps the number of boards per user", async () => {
