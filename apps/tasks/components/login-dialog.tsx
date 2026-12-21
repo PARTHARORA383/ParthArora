@@ -3,6 +3,8 @@
 import { useState } from "react"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "ui/components/dialog"
 import { PillButton } from "ui/components/pill-button"
+import { Folder } from "@/components/folder"
+import { TaskboardLogo } from "@/components/taskboard-logo"
 import { authClient } from "@/lib/auth-client"
 
 function GoogleIcon() {
@@ -74,39 +76,58 @@ export function LoginDialog({
         >
             <DialogContent
                 overlayClassName="bg-transparent"
-                className="max-w-sm gap-6 bg-muted/50 p-6 shadow-2xl backdrop-blur sm:max-w-sm"
+                className="max-w-md gap-0 overflow-hidden bg-muted/50 p-0 shadow-2xl backdrop-blur sm:max-w-md"
             >
-                <DialogHeader className="items-center text-center sm:text-center">
-                    <DialogTitle className="text-xl font-semibold tracking-tight">Welcome to Taskboard</DialogTitle>
-                    <DialogDescription>Sign in to access your boards and notes.</DialogDescription>
+                <DialogHeader className="items-center gap-3 px-8 pt-9 pb-7 text-center sm:text-center">
+                    <DialogTitle className="flex items-center justify-center gap-2 text-[22px] leading-none font-semibold tracking-[-0.02em]">
+                        Sign in to <TaskboardLogo href={null} />
+                    </DialogTitle>
+                    <DialogDescription className="max-w-xs text-sm leading-6">
+                        Create boards, manage tasks and subtasks, and collaborate with your team in real time.
+                    </DialogDescription>
                 </DialogHeader>
 
-                <div className="flex flex-col gap-3">
-                    <PillButton
-                        variant="secondary"
-                        className="h-10 w-full justify-center gap-2 text-sm"
-                        disabled={loadingProvider !== null}
-                        onClick={() => handleSocialLogin("google")}
-                    >
-                        <GoogleIcon />
-                        {loadingProvider === "google" ? "Redirecting to Google..." : "Continue with Google"}
-                    </PillButton>
-                    <PillButton
-                        variant="secondary"
-                        className="h-10 w-full justify-center gap-2 text-sm"
-                        disabled={loadingProvider !== null}
-                        onClick={() => handleSocialLogin("github")}
-                    >
-                        <GitHubIcon />
-                        {loadingProvider === "github" ? "Redirecting to GitHub..." : "Continue with GitHub"}
-                    </PillButton>
+                <div className="border-t border-border/60 p-4">
+                    <div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-background/70 p-4">
+                        <PillButton
+                            className="h-11 w-full justify-center gap-2 text-sm"
+                            disabled={loadingProvider !== null}
+                            onClick={() => handleSocialLogin("google")}
+                        >
+                            <GoogleIcon />
+                            {loadingProvider === "google" ? "Redirecting to Google..." : "Continue with Google"}
+                        </PillButton>
+                        <PillButton
+                            variant="secondary"
+                            className="h-11 w-full justify-center gap-2 text-sm"
+                            disabled={loadingProvider !== null}
+                            onClick={() => handleSocialLogin("github")}
+                        >
+                            <GitHubIcon />
+                            {loadingProvider === "github" ? "Redirecting to GitHub..." : "Continue with GitHub"}
+                        </PillButton>
+                        {error && (
+                            <p role="alert" className="text-center text-xs text-destructive">
+                                {error}
+                            </p>
+                        )}
+                    </div>
                 </div>
 
-                {error && (
-                    <p role="alert" className="text-center text-xs text-destructive">
-                        {error}
-                    </p>
-                )}
+                {/* A peek at what you get: your boards as folders, cut off by the bottom edge. */}
+                <div aria-hidden className="relative h-36 overflow-hidden border-t border-border/60 bg-background/40">
+                    <div className="absolute inset-x-0 top-6 flex justify-center">
+                        {[-1, 0, 1].map((slot) => (
+                            <div
+                                key={slot}
+                                className="-mx-5 h-44 w-48 shrink-0"
+                                style={{ transform: `translateY(${slot === 0 ? 0 : 14}px) rotate(${slot * 5}deg)`, zIndex: slot === 0 ? 1 : 0 }}
+                            >
+                                <Folder color="blue" size="sm" />
+                            </div>
+                        ))}
+                    </div>
+                </div>
             </DialogContent>
         </Dialog>
     )

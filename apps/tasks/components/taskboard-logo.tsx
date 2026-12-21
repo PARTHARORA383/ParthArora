@@ -53,7 +53,8 @@ export function TaskboardLogo({
     size: scale = "md",
 }: {
     className?: string
-    href?: string
+    /** Where it links. `null` renders it as plain, non-clickable text (e.g. inside a title). */
+    href?: string | null
     /** "auto" follows the site's light/dark theme; "light" is for light backgrounds, "dark" for dark ones. */
     tone?: "auto" | "light" | "dark"
     /** "md" for headers, "xl" for a hero. */
@@ -73,9 +74,10 @@ export function TaskboardLogo({
         setActive(true)
     }
 
+    const Root = href === null ? "span" : "a"
     return (
-        <a
-            href={href}
+        <Root
+            {...(href === null ? {} : { href })}
             aria-label="Taskboard"
             onMouseEnter={show}
             onMouseLeave={() => setActive(false)}
@@ -88,6 +90,6 @@ export function TaskboardLogo({
                 <span className={cn("inline-block transition-colors duration-200 ease-out", active ? strong : muted)}>board</span>
                 <AnimatePresence>{active && <SelectionBox size={size} large={scale === "xl"} />}</AnimatePresence>
             </span>
-        </a>
+        </Root>
     )
 }
