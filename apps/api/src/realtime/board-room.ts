@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers"
 import type { Bindings } from "../common/types/app.js"
-import type { Role } from "../taskboard/access.js"
-import type { BoardEvent, PublishRequest, RoomHello } from "./events.js"
+import { can, type Role } from "../taskboard/access.js"
+import type { BoardEvent, ClientMessage, PresenceUser, PublishRequest, RoomHello, RoomPresence } from "./events.js"
 
 // One BoardRoom per taskboard (Worker side: env.BOARD_ROOM.idFromName(boardId)).
 //
@@ -20,6 +20,9 @@ type SocketInfo = {
     userId: string
     name: string
     role: Role
+    /** The note this socket's user has open for editing, and when they last said so. */
+    noteId: string | null
+    editingAt: number
 }
 
 // App-specific WebSocket close codes (4000-4999 are free for applications).
@@ -29,8 +32,18 @@ const CLOSE_BOARD_DELETED = 4004
 /** Safety cap: 10 members, a few tabs each. Beyond this the room refuses new sockets. */
 const MAX_SOCKETS = 50
 
+// "Editing" is a soft hint: browsers repeat it about every 20s, and it lapses if they stop
+// (closed laptop, hung tab), so a stale chip never lingers.
+const EDITING_TTL_MS = 45_000
+const SWEEP_INTERVAL_MS = 15_000
+
+// A client message is tiny; anything bigger or faster than this is ignored.
+const MAX_MESSAGE_CHARS = 200
+const MIN_MESSAGE_INTERVAL_MS = 150
+
 export class BoardRoom extends DurableObject<Bindings> {
     private seq = 0
+    private lastMessageAt = new WeakMap<CfWebSocket, number>()
 
     constructor(ctx: DurableObjectState, env: Bindings) {
         super(ctx, env)
@@ -67,11 +80,12 @@ export class BoardRoom extends DurableObject<Bindings> {
         const server = pair[1]
 
         this.ctx.acceptWebSocket(server)
-        const info: SocketInfo = { userId, name, role }
+        const info: SocketInfo = { userId, name, role, noteId: null, editingAt: 0 }
         server.serializeAttachment(info)
 
         const hello: RoomHello = { type: "hello", seq: this.seq }
         server.send(JSON.stringify(hello))
+        this.broadcastPresence()
 
         return new Response(null, { status: 101, webSocket: client } as ResponseInit & { webSocket: CfWebSocket })
     }
@@ -130,8 +144,11 @@ export class BoardRoom extends DurableObject<Bindings> {
         if (event.type === "member.role_changed") {
             for (const ws of this.socketsOf(event.userId)) {
                 const info = ws.deserializeAttachment() as SocketInfo
-                ws.serializeAttachment({ ...info, role: event.role } satisfies SocketInfo)
+                // A user who can no longer edit stops showing as editing.
+                const noteId = can(event.role, "note.manage") ? info.noteId : null
+                ws.serializeAttachment({ ...info, role: event.role, noteId } satisfies SocketInfo)
             }
+            this.broadcastPresence()
         }
     }
 
@@ -139,8 +156,33 @@ export class BoardRoom extends DurableObject<Bindings> {
         return this.ctx.getWebSockets().filter((ws) => (ws.deserializeAttachment() as SocketInfo | null)?.userId === userId)
     }
 
-    // Browsers send nothing yet (presence arrives in a later phase). Ignore anything they send.
-    async webSocketMessage(): Promise<void> {}
+    // Browsers send one kind of message: which note they have open for editing (or null when they close it).
+    async webSocketMessage(ws: CfWebSocket, message: string | ArrayBuffer): Promise<void> {
+        if (typeof message !== "string" || message.length > MAX_MESSAGE_CHARS) return
+
+        const now = Date.now()
+        if (now - (this.lastMessageAt.get(ws) ?? 0) < MIN_MESSAGE_INTERVAL_MS) return
+        this.lastMessageAt.set(ws, now)
+
+        let parsed: ClientMessage
+        try {
+            parsed = JSON.parse(message) as ClientMessage
+        } catch {
+            return
+        }
+        if (parsed?.type !== "editing") return
+        const noteId = parsed.noteId
+        if (noteId !== null && (typeof noteId !== "string" || noteId.length === 0 || noteId.length > 64)) return
+
+        const info = ws.deserializeAttachment() as SocketInfo | null
+        // Viewers cannot edit, so they never show as editing.
+        if (!info || (noteId !== null && !can(info.role, "note.manage"))) return
+
+        const changed = info.noteId !== noteId
+        ws.serializeAttachment({ ...info, noteId, editingAt: now } satisfies SocketInfo)
+        if (changed) this.broadcastPresence()
+        if (noteId !== null) await this.scheduleSweep()
+    }
 
     async webSocketClose(ws: CfWebSocket, code: number): Promise<void> {
         // Complete the closing handshake. 1005/1006 are reserved and cannot be sent back.
@@ -148,6 +190,70 @@ export class BoardRoom extends DurableObject<Bindings> {
             ws.close(code === 1005 || code === 1006 ? 1000 : code)
         } catch {
             // Already closed.
+        }
+        this.broadcastPresence(ws)
+    }
+
+    /** Expires "editing" hints that were not renewed, then tells everyone if anything changed. */
+    async alarm(): Promise<void> {
+        const now = Date.now()
+        let changed = false
+        let stillEditing = false
+        for (const ws of this.ctx.getWebSockets()) {
+            const info = ws.deserializeAttachment() as SocketInfo | null
+            if (!info?.noteId) continue
+            if (now - info.editingAt > EDITING_TTL_MS) {
+                ws.serializeAttachment({ ...info, noteId: null } satisfies SocketInfo)
+                changed = true
+            } else {
+                stillEditing = true
+            }
+        }
+        if (changed) this.broadcastPresence()
+        if (stillEditing) await this.ctx.storage.setAlarm(now + SWEEP_INTERVAL_MS)
+    }
+
+    private async scheduleSweep() {
+        if ((await this.ctx.storage.getAlarm()) === null) {
+            await this.ctx.storage.setAlarm(Date.now() + SWEEP_INTERVAL_MS)
+        }
+    }
+
+    /** One entry per person (several tabs count once); `noteId` is the note they edited most recently. */
+    private presence(exclude?: CfWebSocket): PresenceUser[] {
+        const now = Date.now()
+        const byUser = new Map<string, PresenceUser & { editingAt: number }>()
+        for (const ws of this.ctx.getWebSockets()) {
+            if (ws === exclude) continue
+            const info = ws.deserializeAttachment() as SocketInfo | null
+            if (!info) continue
+            const editing = info.noteId !== null && now - info.editingAt <= EDITING_TTL_MS
+            const current = byUser.get(info.userId)
+            if (!current) {
+                byUser.set(info.userId, {
+                    userId: info.userId,
+                    name: info.name,
+                    noteId: editing ? info.noteId : null,
+                    editingAt: editing ? info.editingAt : 0,
+                })
+            } else if (editing && info.editingAt > current.editingAt) {
+                current.noteId = info.noteId
+                current.editingAt = info.editingAt
+            }
+        }
+        return [...byUser.values()].map(({ userId, name, noteId }) => ({ userId, name, noteId }))
+    }
+
+    private broadcastPresence(exclude?: CfWebSocket) {
+        const message: RoomPresence = { type: "presence", users: this.presence(exclude) }
+        const payload = JSON.stringify(message)
+        for (const ws of this.ctx.getWebSockets()) {
+            if (ws === exclude) continue
+            try {
+                ws.send(payload)
+            } catch {
+                // Closing already.
+            }
         }
     }
 

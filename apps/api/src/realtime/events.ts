@@ -62,7 +62,16 @@ export type BoardEvent = BoardEventBody & {
 /** First message on every socket: where the room's sequence is now. */
 export type RoomHello = { type: "hello"; seq: number }
 
-export type RoomMessage = BoardEvent | RoomHello
+/** One person on the board. `noteId` is the note they have open for editing, if any (never what they type). */
+export type PresenceUser = { userId: string; name: string; noteId: string | null }
+
+/** Who is online right now. Ephemeral: no `seq`, and the whole list is sent each time (a board has at most 10 people). */
+export type RoomPresence = { type: "presence"; users: PresenceUser[] }
+
+export type RoomMessage = BoardEvent | RoomHello | RoomPresence
+
+/** What a browser may send to the room. */
+export type ClientMessage = { type: "editing"; noteId: string | null }
 
 /** What the Worker sends to the room's internal /publish endpoint. */
 export type PublishRequest = {
