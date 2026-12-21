@@ -73,8 +73,8 @@ export function LoginDialog({
             }}
         >
             <DialogContent
-                overlayClassName="bg-background/20 backdrop-blur-md"
-                className="max-w-sm gap-6 border-white/30 bg-background/60 p-6 shadow-2xl backdrop-blur-xl backdrop-saturate-150 sm:max-w-sm dark:border-white/10"
+                overlayClassName="bg-transparent"
+                className="max-w-sm gap-6 bg-muted/50 p-6 shadow-2xl backdrop-blur sm:max-w-sm"
             >
                 <DialogHeader className="items-center text-center sm:text-center">
                     <DialogTitle className="text-xl font-semibold tracking-tight">Welcome to Taskboard</DialogTitle>
