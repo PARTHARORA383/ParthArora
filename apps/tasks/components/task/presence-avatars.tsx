@@ -1,7 +1,6 @@
 "use client"
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "ui/components/tooltip"
-import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
 import { usePresenceStore } from "@/lib/store/presence-store"
 
@@ -31,9 +30,9 @@ export function initialsOf(name: string) {
 
 /** Avatars of the other people on this board right now. Renders nothing when you are alone. */
 export function PresenceAvatars() {
-    const { data: session } = authClient.useSession()
     const users = usePresenceStore((state) => state.users)
-    const others = users.filter((user) => user.userId !== session?.user?.id)
+    const selfId = usePresenceStore((state) => state.selfId)
+    const others = users.filter((user) => user.userId !== selfId)
     if (others.length === 0) return null
 
     const shown = others.slice(0, MAX_SHOWN)
@@ -41,13 +40,13 @@ export function PresenceAvatars() {
 
     return (
         <TooltipProvider>
-            <div className="flex items-center -space-x-2" aria-label={`${others.length} other ${others.length === 1 ? "person" : "people"} on this board`}>
+            <div className="flex items-center -space-x-1.5" aria-label={`${others.length} other ${others.length === 1 ? "person" : "people"} on this board`}>
                 {shown.map((user) => (
                     <Tooltip key={user.userId}>
                         <TooltipTrigger asChild>
                             <span
                                 className={cn(
-                                    "flex size-7 items-center justify-center rounded-full text-[11px] font-medium ring-2 ring-background",
+                                    "flex size-8 items-center justify-center rounded-full text-xs font-medium ring-2 ring-background",
                                     colorFor(user.userId),
                                 )}
                             >
@@ -60,7 +59,7 @@ export function PresenceAvatars() {
                 {hidden.length > 0 && (
                     <Tooltip>
                         <TooltipTrigger asChild>
-                            <span className="flex size-7 items-center justify-center rounded-full bg-muted text-[11px] font-medium text-muted-foreground ring-2 ring-background">
+                            <span className="flex size-8 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground ring-2 ring-background">
                                 +{hidden.length}
                             </span>
                         </TooltipTrigger>
