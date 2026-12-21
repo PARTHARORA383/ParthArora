@@ -123,7 +123,7 @@ export function LoginDialog({
                                 className="-mx-5 h-44 w-48 shrink-0"
                                 style={{ transform: `translateY(${slot === 0 ? 0 : 14}px) rotate(${slot * 5}deg)`, zIndex: slot === 0 ? 1 : 0 }}
                             >
-                                <Folder color={slot === -1 ? "yellow" : slot === 0 ? "red" : "blue"} size="sm" />
+                                <Folder color={slot === -1 ? "yellow" : slot === 0 ? "green" : "blue"} size="sm" />
                             </div>
                         ))}
                     </div>
