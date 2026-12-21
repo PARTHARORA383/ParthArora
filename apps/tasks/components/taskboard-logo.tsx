@@ -12,7 +12,7 @@ const CORNERS = ["-left-[3.5px] -top-[3.5px]", "-right-[3.5px] -top-[3.5px]", "-
  * A design-tool style selection: a thin blue frame with a handle on each corner, and a chip under it
  * with the element's size. It fades in smoothly and sits around whatever it is placed in.
  */
-function SelectionBox({ size }: { size: { width: number; height: number } | null }) {
+function SelectionBox({ size, large }: { size: { width: number; height: number } | null; large: boolean }) {
     const reduce = useReducedMotion()
     return (
         <motion.span
@@ -21,7 +21,7 @@ function SelectionBox({ size }: { size: { width: number; height: number } | null
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: reduce ? 1 : 0.98 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="pointer-events-none absolute -inset-x-2 -inset-y-1.5"
+            className={cn("pointer-events-none absolute", large ? "-inset-x-4 -inset-y-3" : "-inset-x-2 -inset-y-1.5")}
             style={{ border: `1px solid ${BLUE}` }}
         >
             {CORNERS.map((position) => (
@@ -29,7 +29,10 @@ function SelectionBox({ size }: { size: { width: number; height: number } | null
             ))}
             {size && (
                 <span
-                    className="absolute top-full left-1/2 mt-2 -translate-x-1/2 rounded-[5px] px-2 py-[3px] font-mono text-[11px] leading-none font-medium whitespace-nowrap text-white"
+                    className={cn(
+                        "absolute top-full left-1/2 -translate-x-1/2 rounded-[5px] px-2 py-[3px] font-mono text-[11px] leading-none font-medium whitespace-nowrap text-white",
+                        large ? "mt-4" : "mt-2",
+                    )}
                     style={{ backgroundColor: BLUE }}
                 >
                     {size.width} × {size.height}
@@ -47,11 +50,14 @@ export function TaskboardLogo({
     className,
     href = "/",
     tone = "auto",
+    size: scale = "md",
 }: {
     className?: string
     href?: string
     /** "auto" follows the site's light/dark theme; "light" is for light backgrounds, "dark" for dark ones. */
     tone?: "auto" | "light" | "dark"
+    /** "md" for headers, "xl" for a hero. */
+    size?: "md" | "xl"
 }) {
     const [active, setActive] = useState(false)
     const [size, setSize] = useState<{ width: number; height: number } | null>(null)
@@ -77,10 +83,10 @@ export function TaskboardLogo({
             onBlur={() => setActive(false)}
             className={cn("relative inline-flex shrink-0 items-center whitespace-nowrap outline-none", className)}
         >
-            <span ref={wordRef} className={cn("relative inline-block text-[22px] leading-none font-semibold tracking-[-0.02em] antialiased", strong)}>
+            <span ref={wordRef} className={cn("relative inline-block leading-none font-semibold antialiased", scale === "xl" ? "text-6xl tracking-[-0.04em] sm:text-7xl" : "text-[22px] tracking-[-0.02em]", strong)}>
                 Task
                 <span className={cn("inline-block transition-colors duration-200 ease-out", active ? strong : muted)}>board</span>
-                <AnimatePresence>{active && <SelectionBox size={size} />}</AnimatePresence>
+                <AnimatePresence>{active && <SelectionBox size={size} large={scale === "xl"} />}</AnimatePresence>
             </span>
         </a>
     )
