@@ -1,7 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { PillButton } from "ui/components/pill-button";
 import { Folder } from "@/components/folder";
 import { LoginDialog } from "@/components/login-dialog";
@@ -58,25 +58,6 @@ export default function HomePage() {
     const [adding, setAdding] = useState(false);
     const [loginOpen, setLoginOpen] = useState(false);
 
-    // The intro lines up with where the first folder is drawn. The folder sits centred in its card, so
-    // that gap changes with the window width: measure it rather than guess.
-    const introRef = useRef<HTMLElement>(null);
-    const [introInset, setIntroInset] = useState(0);
-    useLayoutEffect(() => {
-        const intro = introRef.current;
-        const main = intro?.parentElement;
-        if (!intro || !main) return;
-        const measure = () => {
-            const folder = main.querySelector<HTMLElement>('[data-slot="folder"] > div');
-            if (!folder) return setIntroInset(0);
-            setIntroInset(Math.max(0, Math.round(folder.getBoundingClientRect().left - main.getBoundingClientRect().left - 16)));
-        };
-        measure();
-        const observer = new ResizeObserver(measure);
-        observer.observe(main);
-        return () => observer.disconnect();
-    }, [taskboards, signedIn, showHero]);
-
     // We have arrived: a sign-out that started on another page is complete.
     useEffect(() => setSigningOut(false), []);
 
@@ -115,7 +96,7 @@ export default function HomePage() {
                 <Hero onStart={() => setLoginOpen(true)} />
             ) : (
             <main className="flex-1 overflow-y-auto px-4 pb-8">
-                <section ref={introRef} style={{ paddingLeft: introInset }} className="pt-8 pb-2 sm:pt-12">
+                <section className="pt-8 pb-2 sm:pt-12">
                     <h1 className="text-2xl font-medium tracking-[-0.02em] text-balance text-foreground sm:text-3xl lg:whitespace-nowrap">
                         Plan your work, stay in sync, and get things done.
                     </h1>

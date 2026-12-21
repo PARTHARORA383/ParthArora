@@ -121,7 +121,7 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
                         </ContextMenuItem>
                     )}
                     {canRename && (
-                        <div role="radiogroup" aria-label="Folder color" className="flex items-center gap-1.5 px-2 py-1.5">
+                        <div role="radiogroup" aria-label="Folder color" className="flex items-center justify-between gap-1 px-2.5 py-2">
                             {[DEFAULT_COLOR, ...OTHER_COLORS].map((c, i) => {
                                 const selected = c.key === boardColorOf(taskboard.color)
                                 return (
@@ -139,12 +139,7 @@ export function TaskboardCard({ taskboard }: { taskboard: Taskboard }) {
                                             )}
                                             style={{ backgroundColor: c.swatch }}
                                         />
-                                        {i === 0 && (
-                                            <>
-                                                <span className="mr-1 text-xs text-muted-foreground">Default</span>
-                                                <span aria-hidden className="mx-1 h-4 w-px bg-border" />
-                                            </>
-                                        )}
+                                        {i === 0 && <span aria-hidden className="mx-1.5 h-5 w-px shrink-0 bg-foreground/30" />}
                                     </Fragment>
                                 )
                             })}
