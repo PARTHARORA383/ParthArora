@@ -32,6 +32,8 @@ import { getApiErrorMessage } from "@/lib/axios/error"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { noteKeys, useDeleteNote, useUpdateNote } from "@/lib/axios/query/notes"
 import type { Note } from "@/lib/axios/types/notes"
+import { useAnnounceEditing } from "@/hooks/use-announce-editing"
+import { usePresenceStore } from "@/lib/store/presence-store"
 import { Deadline } from "./deadline"
 import { NoteDoneCheck, NoteDoneLabel, useDoneStage } from "./note-done-check"
 import { NoteSubtaskExtension } from "./subtask-extension"
@@ -215,6 +217,12 @@ function NoteEditorPanel({ note }: { note: Note }) {
     const readOnly = !useTaskboardAccess().can("note.manage")
     // Saving/deleting in flight, or a viewer who may look but not change anything.
     const isBusy = isSaving || isDeleting || readOnly
+
+    // Let teammates know this note is open for editing, and warn if one of them has it open too.
+    useAnnounceEditing(note.id, !readOnly)
+    const otherEditor = usePresenceStore(
+        (state) => state.users.find((user) => user.noteId === note.id && user.userId !== state.selfId)?.name,
+    )
 
     useEffect(() => {
         setNoteEditorDirty(isDirty)
@@ -411,6 +419,12 @@ function NoteEditorPanel({ note }: { note: Note }) {
                     </div>
                 </div>
             </TooltipProvider>
+
+            {otherEditor !== undefined && (
+                <div role="status" className="shrink-0 border-b bg-sky-50 px-4 py-2 text-sm text-sky-900 dark:bg-sky-950/40 dark:text-sky-100">
+                    {otherEditor || "Someone"} has this note open right now. If you both save, one of you will be asked to review the other&apos;s changes.
+                </div>
+            )}
 
             <div className="flex shrink-0 items-start gap-2.5 px-4 pt-4 pb-2">
                 <NoteDoneCheck
