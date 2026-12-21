@@ -55,10 +55,19 @@ export type BoardEvent = BoardEventBody & {
     at: string
     boardId: string
     actor: BoardActor
+    /** The browser tab that made the change (from the X-Client-Id header), so that tab can ignore its own echo. */
+    clientId?: string
 }
+
+/** First message on every socket: where the room's sequence is now. */
+export type RoomHello = { type: "hello"; seq: number }
+
+export type RoomMessage = BoardEvent | RoomHello
 
 /** What the Worker sends to the room's internal /publish endpoint. */
 export type PublishRequest = {
+    boardId: string
     actor: BoardActor
+    clientId?: string
     event: BoardEventBody
 }
