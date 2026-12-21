@@ -22,6 +22,7 @@ import { queryClient } from "@/lib/axios/query/query-client"
 import { useBoardStore } from "@/lib/store/board-store"
 import { ThemeTabs } from "@/components/task/theme-tabs"
 import { ChangeAvatarDialog } from "@/components/task/change-avatar-dialog"
+import { setSigningOut } from "@/lib/signing-out"
 import { UserAvatar } from "@/components/user-avatar"
 import { RequestDialog } from "@/components/request/request"
 
@@ -99,6 +100,7 @@ export function TaskHeader({
 
     const handleLogout = async () => {
         setIsSigningOut(true)
+        setSigningOut(true)
         try {
             await authClient.signOut()
         } finally {

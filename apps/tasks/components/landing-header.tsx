@@ -8,6 +8,7 @@ import { LoginDialog } from "@/components/login-dialog"
 import { TaskHeader } from "@/components/task/task-header"
 import { TaskboardLogo } from "@/components/taskboard-logo"
 import { authClient } from "@/lib/auth-client"
+import { setSigningOut } from "@/lib/signing-out"
 
 /**
  * The landing page's top bar, which also sends signed-in visitors on to /tasks. Signed in (briefly, while redirecting): the app's own header, so the logo, an Open Taskboard button and your avatar menu.
@@ -17,6 +18,9 @@ export function LandingHeader() {
     const { data: session, isPending } = authClient.useSession()
     const router = useRouter()
     const [loginOpen, setLoginOpen] = useState(false)
+
+    // We have arrived: a sign-out is complete.
+    useEffect(() => setSigningOut(false), [])
 
     // Signed in: the home page is the boards list. Signed out visitors stay on the landing page.
     const signedIn = !!session?.user

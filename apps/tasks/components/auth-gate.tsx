@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
 import { LoginDialog } from "@/components/login-dialog"
 import { authClient } from "@/lib/auth-client"
+import { isSigningOut } from "@/lib/signing-out"
 import { useBoardStore } from "@/lib/store/board-store"
 
 /**
@@ -20,6 +21,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
     useEffect(() => {
         if (signedOut) resetBoard()
     }, [signedOut, resetBoard])
+
+    // Just signed out on purpose: we are on our way to the home page, so show nothing (not the dialog).
+    if (signedOut && isSigningOut()) return <div className="h-screen bg-background" />
 
     if (signedOut) {
         return (

@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { PillButton } from "ui/components/pill-button";
 import { AuthGate } from "@/components/auth-gate";
+import { TaskboardLogo } from "@/components/taskboard-logo";
 import { TaskHeader } from "@/components/task/task-header";
 import { statusToast } from "@/components/task/status-toast";
 import { TaskboardNameDialog } from "@/components/taskboard/taskboard-name-dialog";
@@ -33,7 +34,7 @@ function Boards() {
     return (
         <div className="flex h-screen flex-col overflow-hidden">
             <TaskHeader
-                heading="Task Board"
+                heading={<TaskboardLogo href="/tasks" />}
                 actions={
                     <PillButton onClick={() => setAdding(true)}>
                         <Plus />
