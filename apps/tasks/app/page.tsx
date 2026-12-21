@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PillButton } from "ui/components/pill-button";
+import { Folder } from "@/components/folder";
 import { LoginDialog } from "@/components/login-dialog";
 import { TaskHeader } from "@/components/task/task-header";
 import { statusToast } from "@/components/task/status-toast";
@@ -18,10 +19,40 @@ import { setSigningOut } from "@/lib/signing-out";
 
 const GRID = "mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
 
+/** The signed-out welcome: a fan of folders, what Taskboard is, and one button. */
+function Hero({ onStart }: { onStart: () => void }) {
+    return (
+        <main className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-24 text-center">
+            <div aria-hidden className="relative mb-12 flex h-32 items-end justify-center animate-in fade-in slide-in-from-bottom-3 duration-700">
+                {[-1, 0, 1].map((slot) => (
+                    <div
+                        key={slot}
+                        className="-mx-6 h-40 w-44 shrink-0"
+                        style={{ transform: `translateY(${slot === 0 ? 0 : 10}px) rotate(${slot * 7}deg) scale(0.7)`, zIndex: slot === 0 ? 1 : 0 }}
+                    >
+                        <Folder color="blue" size="sm" />
+                    </div>
+                ))}
+            </div>
+            <h1 className="max-w-3xl text-3xl font-medium tracking-[-0.02em] text-balance text-foreground sm:text-4xl">
+                Plan your work, stay in sync, and get things done.
+            </h1>
+            <p className="mt-4 max-w-xl text-base leading-7 text-pretty text-muted-foreground">
+                Keep your team&apos;s work organized in one place. Create boards, manage tasks and subtasks, set deadlines, and collaborate with teammates in real time.
+            </p>
+            <PillButton className="mt-8 h-11 px-6 text-base" onClick={onStart}>
+                Get started
+            </PillButton>
+        </main>
+    );
+}
+
 /** Home: the first page. Signed in, it lists every taskboard; signed out, it asks you to sign in. */
 export default function HomePage() {
     const { data: session, isPending: sessionPending } = authClient.useSession();
     const signedIn = !!session?.user;
+    // Signed out: a centered welcome instead of the boards list.
+    const showHero = !signedIn && !sessionPending;
     const { data: taskboards, isPending, isError, refetch } = useTaskboards({ enabled: signedIn });
     const { mutateAsync: createTaskboard } = useCreateTaskboard();
     const [adding, setAdding] = useState(false);
@@ -61,6 +92,9 @@ export default function HomePage() {
                 </div>
             )}
 
+            {showHero ? (
+                <Hero onStart={() => setLoginOpen(true)} />
+            ) : (
             <main className="flex-1 overflow-y-auto px-4 pb-8">
                 <section className="pt-8 pb-2 sm:pt-12">
                     <h1 className="text-2xl font-medium tracking-[-0.02em] text-balance text-foreground sm:text-3xl lg:whitespace-nowrap">
@@ -77,12 +111,6 @@ export default function HomePage() {
                         {[0, 1, 2].map((index) => (
                             <TaskboardCardSkeleton key={index} />
                         ))}
-                    </div>
-                ) : !signedIn ? (
-                    <div className="mt-6 flex flex-col items-start gap-3">
-                        <PillButton className="h-10 px-5 text-sm" onClick={() => setLoginOpen(true)}>
-                            Sign in to get started
-                        </PillButton>
                     </div>
                 ) : isError ? (
                     <div className="mt-8 flex flex-col items-start gap-3 text-sm text-muted-foreground">
@@ -109,6 +137,7 @@ export default function HomePage() {
                     </div>
                 )}
             </main>
+            )}
 
             <TaskboardNameDialog
                 open={adding}
