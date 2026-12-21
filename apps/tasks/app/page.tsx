@@ -80,7 +80,6 @@ export default function HomePage() {
                     </div>
                 ) : !signedIn ? (
                     <div className="mt-6 flex flex-col items-start gap-3">
-                        <p className="text-sm text-muted-foreground">Sign in to create your first board and start planning your day.</p>
                         <PillButton className="h-10 px-5 text-sm" onClick={() => setLoginOpen(true)}>
                             Sign in to get started
                         </PillButton>
