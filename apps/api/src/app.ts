@@ -1,4 +1,4 @@
-import { Hono } from "hono";
+import { Hono, type Context, type Next } from "hono";
 import { cors } from "hono/cors";
 import type { AppEnv } from "./common/types/app.js";
 import { createDb } from "./db/index.js";
@@ -9,23 +9,15 @@ import notesRoutes from "./notes/notes.routes.js";
 import ApiError from "./common/utils/error.js";
 import requestRoutes from "./request/request.routes.js"
 import taskboardRoutes from "./taskboard/taskboard.routes.js"
+import { connectLive } from "./realtime/live.route.js"
+import { requireAuth } from "./common/middleware/auth.js"
+import { userRateLimit } from "./common/middleware/rate-limit.js"
+import { validateUuidParam } from "./common/middleware/validate.js"
 
 const app = new Hono<AppEnv>();
 
-app.use(
-  "*",
-  cors({
-    origin: (origin, c) => {
-      const allowedOrigins = parseAllowedOrigins(c.env.FRONTEND_URL);
-      return allowedOrigins.includes(origin) ? origin : null;
-    },
-    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    credentials: true,
-  })
-);
-
 // Create request-scoped database connection.
-app.use("*", async (c, next) => {
+const withDb = async (c: Context<AppEnv>, next: Next) => {
   const connectionString =
     c.env.HYPERDRIVE?.connectionString ?? c.env.DATABASE_URL;
 
@@ -46,7 +38,25 @@ app.use("*", async (c, next) => {
       await client.end();
     }
   }
-});
+};
+
+// Live updates (WebSocket). Registered BEFORE the CORS middleware on purpose: CORS does not apply to
+// WebSockets (the route checks Origin itself) and must not touch the 101 upgrade response.
+app.get("/taskboards/:id/live", withDb, requireAuth, userRateLimit, validateUuidParam("id"), connectLive);
+
+app.use(
+  "*",
+  cors({
+    origin: (origin, c) => {
+      const allowedOrigins = parseAllowedOrigins(c.env.FRONTEND_URL);
+      return allowedOrigins.includes(origin) ? origin : null;
+    },
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    credentials: true,
+  })
+);
+
+app.use("*", withDb);
 
 app.get("/health", (c) => {
   return c.json({ status: "ok" });
