@@ -19,6 +19,7 @@ import { useBoardStore } from "@/lib/store/board-store"
 import { getApiErrorMessage } from "@/lib/axios/error"
 import { playSound, preloadSound, unlockAudio } from "@/lib/sound"
 import { dragState } from "./move-done-note"
+import { flushWhenIdle } from "@/lib/realtime/event-buffer"
 import { queryClient } from "@/lib/axios/query/query-client"
 import { noteKeys, useUpdateNote, useReorderNote } from "@/lib/axios/query/notes"
 import { Notes } from "./notes"
@@ -125,14 +126,20 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
         setActiveNote(null)
         const start = origin.current
         origin.current = null
-        if (!over || !start) return
+        if (!over || !start) {
+            flushWhenIdle()
+            return
+        }
 
         // The note was dropped on the board: confirm it with a click.
         playSound("click.mp3")
 
         const notesByCategoryId = useBoardStore.getState().notesByCategoryId
         const found = findNote(notesByCategoryId, String(active.id))
-        if (!found) return
+        if (!found) {
+            flushWhenIdle()
+            return
+        }
         const { note, categoryId: currentCategoryId } = found
 
         const overId = String(over.id)
@@ -181,6 +188,7 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
             statusToast.error(getApiErrorMessage(err, "Failed to move note"))
         } finally {
             useBoardStore.getState().setNoteReordering(note.id, false)
+            flushWhenIdle()
         }
     }
 
@@ -197,7 +205,10 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
                 setActiveNote(null)
                 const start = origin.current
                 origin.current = null
-                if (!start) return
+                if (!start) {
+                    flushWhenIdle()
+                    return
+                }
 
                 // A cancelled drag (e.g. Escape) may have already crossed into
                 // another category's bucket live, via onDragOver — put it back
@@ -206,6 +217,7 @@ export function NotesDndProvider({ children }: { children: ReactNode }) {
                 if (found && found.categoryId !== start.categoryId) {
                     moveNote(found.categoryId, start.categoryId, String(event.active.id), start.index)
                 }
+                flushWhenIdle()
             }}
         >
             {children}

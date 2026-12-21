@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { authClient } from "@/lib/auth-client"
 import { applyBoardEvent, resyncBoard, type LeaveReason } from "@/lib/realtime/apply-event"
+import { discardBuffered, runWhenIdle } from "@/lib/realtime/event-buffer"
 import { connectBoardSocket, type SocketStatus } from "@/lib/realtime/board-socket"
 
 /**
@@ -38,14 +39,22 @@ export function useBoardLive(taskboardId: string): SocketStatus {
             router.replace("/")
         }
 
-        return connectBoardSocket({
+        const disconnect = connectBoardSocket({
             taskboardId,
             onStatus: setStatus,
+            // Held back while the user is dragging a card, so a teammate's change never fights the drag.
             onEvent: (event) =>
-                applyBoardEvent(queryClient, { taskboardId, currentUserId: userIdRef.current, onLeave: leave }, event),
-            onResync: () => resyncBoard(queryClient, taskboardId),
+                runWhenIdle(() =>
+                    applyBoardEvent(queryClient, { taskboardId, currentUserId: userIdRef.current, onLeave: leave }, event),
+                ),
+            onResync: () => runWhenIdle(() => resyncBoard(queryClient, taskboardId)),
             onClosedByServer: leave,
         })
+
+        return () => {
+            disconnect()
+            discardBuffered()
+        }
     }, [taskboardId, signedIn, queryClient, router])
 
     return status
