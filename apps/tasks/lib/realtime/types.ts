@@ -38,4 +38,13 @@ export type BoardEvent = BoardEventBody & {
 /** First message on every socket. */
 export type RoomHello = { type: "hello"; seq: number }
 
-export type RoomMessage = BoardEvent | RoomHello
+/** One person on the board. `noteId` is the note they have open for editing, if any. */
+export type PresenceUser = { userId: string; name: string; noteId: string | null }
+
+/** Who is online right now (the whole list, every time). */
+export type RoomPresence = { type: "presence"; users: PresenceUser[] }
+
+export type RoomMessage = BoardEvent | RoomHello | RoomPresence
+
+/** What this browser may send to the room. */
+export type ClientMessage = { type: "editing"; noteId: string | null }

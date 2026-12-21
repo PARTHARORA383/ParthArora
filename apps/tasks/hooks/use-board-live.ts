@@ -7,6 +7,8 @@ import { toast } from "sonner"
 import { authClient } from "@/lib/auth-client"
 import { applyBoardEvent, resyncBoard, type LeaveReason } from "@/lib/realtime/apply-event"
 import { discardBuffered, runWhenIdle } from "@/lib/realtime/event-buffer"
+import { setLiveConnection } from "@/lib/realtime/live-connection"
+import { usePresenceStore } from "@/lib/store/presence-store"
 import { connectBoardSocket, type SocketStatus } from "@/lib/realtime/board-socket"
 
 /**
@@ -39,9 +41,14 @@ export function useBoardLive(taskboardId: string): SocketStatus {
             router.replace("/")
         }
 
-        const disconnect = connectBoardSocket({
+        const connection = connectBoardSocket({
             taskboardId,
-            onStatus: setStatus,
+            onStatus: (next) => {
+                setStatus(next)
+                // Without a connection the list could be stale: show nobody rather than the wrong people.
+                if (next !== "live") usePresenceStore.getState().clear()
+            },
+            onPresence: (users) => usePresenceStore.getState().setUsers(users),
             // Held back while the user is dragging a card, so a teammate's change never fights the drag.
             onEvent: (event) =>
                 runWhenIdle(() =>
@@ -51,9 +58,13 @@ export function useBoardLive(taskboardId: string): SocketStatus {
             onClosedByServer: leave,
         })
 
+        setLiveConnection(connection)
+
         return () => {
-            disconnect()
+            setLiveConnection(null)
+            connection.close()
             discardBuffered()
+            usePresenceStore.getState().clear()
         }
     }, [taskboardId, signedIn, queryClient, router])
 
