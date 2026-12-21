@@ -6,6 +6,7 @@ import { Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PillButton } from "ui/components/pill-button";
 import { TaskHeader } from "@/components/task/task-header";
+import { PresenceAvatars } from "@/components/task/presence-avatars";
 import { CategoryPanelHeader } from "@/components/task/category/category-panel-header";
 import { CategorySkeleton } from "@/components/task/category/category-skeleton";
 import { CategoryPanelBody } from "@/components/task/category/category-panel-body";
@@ -62,6 +63,7 @@ function AuthenticatedBoard() {
                         backHref="/"
                         actions={
                             <>
+                                <PresenceAvatars />
                                 {liveStatus === "offline" && (
                                     <span className="rounded-full border px-2.5 py-1 text-xs text-muted-foreground">
                                         Reconnecting...
