@@ -62,9 +62,14 @@ export default function HomePage() {
             )}
 
             <main className="flex-1 overflow-y-auto px-4 pb-8">
-                <section className="max-w-2xl pt-8 pb-2 sm:pt-12">
-                    <h1 className="text-3xl font-medium tracking-[-0.02em] text-balance text-foreground sm:text-4xl">Fast, simple task boards</h1>
-                    <p className="mt-3 text-lg text-pretty text-muted-foreground">Created for smaller teams to manage their daily tasks.</p>
+                <section className="max-w-3xl pt-10 pb-2 sm:pt-16">
+                    <h1 className="text-4xl font-medium tracking-[-0.03em] text-balance text-foreground sm:text-6xl sm:leading-[1.05]">
+                        Plan the day.<br className="hidden sm:block" /> Get it done, together.
+                    </h1>
+                    <p className="mt-5 max-w-2xl text-xl leading-8 text-pretty text-muted-foreground sm:text-2xl sm:leading-9">
+                        Taskboard is a fast, simple task manager made for smaller teams. Keep your daily work on shared boards, and see every change the moment it happens.
+                    </p>
+                    <p className="mt-4 text-base text-muted-foreground/80">Live boards &middot; Share with your team &middot; Notes with subtasks and deadlines</p>
                 </section>
 
                 {sessionPending ? (
@@ -75,9 +80,9 @@ export default function HomePage() {
                     </div>
                 ) : !signedIn ? (
                     <div className="mt-10 flex flex-col items-start gap-4">
-                        <p className="text-base text-muted-foreground">Sign in to start creating your daily tasks.</p>
-                        <PillButton className="h-10 px-5 text-sm" onClick={() => setLoginOpen(true)}>
-                            Sign in
+                        <p className="text-lg text-muted-foreground">Sign in to create your first board and start planning your day.</p>
+                        <PillButton className="h-11 px-6 text-base" onClick={() => setLoginOpen(true)}>
+                            Sign in to get started
                         </PillButton>
                     </div>
                 ) : isError ? (
