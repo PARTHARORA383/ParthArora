@@ -7,13 +7,25 @@ import { TaskboardLogo } from "@/components/taskboard-logo"
 import { authClient } from "@/lib/auth-client"
 
 /**
- * The landing page's top bar. Signed in: the app's own header, so just the logo and your avatar menu.
+ * The landing page's top bar. Signed in: the app's own header, so the logo, an Open Taskboard button and your avatar menu.
  * Signed out: the logo and a blue Login button.
  */
 export function LandingHeader() {
     const { data: session, isPending } = authClient.useSession()
 
-    if (session?.user) return <TaskHeader heading={<TaskboardLogo />} presence={false} />
+    if (session?.user) {
+        return (
+            <TaskHeader
+                heading={<TaskboardLogo />}
+                presence={false}
+                actions={
+                    <PillButton asChild>
+                        <Link href="/tasks">Open Taskboard</Link>
+                    </PillButton>
+                }
+            />
+        )
+    }
 
     return (
         <div className="flex items-center justify-between px-4 py-3">
