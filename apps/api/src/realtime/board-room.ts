@@ -19,6 +19,8 @@ import type { BoardEvent, ClientMessage, PresenceUser, PublishRequest, RoomHello
 type SocketInfo = {
     userId: string
     name: string
+    avatar: string
+    image: string
     role: Role
     /** The note this socket's user has open for editing, and when they last said so. */
     noteId: string | null
@@ -80,7 +82,9 @@ export class BoardRoom extends DurableObject<Bindings> {
         const server = pair[1]
 
         this.ctx.acceptWebSocket(server)
-        const info: SocketInfo = { userId, name, role, noteId: null, editingAt: 0 }
+        const avatar = decodeURIComponent(request.headers.get("x-user-avatar") ?? "")
+        const image = decodeURIComponent(request.headers.get("x-user-image") ?? "")
+        const info: SocketInfo = { userId, name, avatar, image, role, noteId: null, editingAt: 0 }
         server.serializeAttachment(info)
 
         const hello: RoomHello = { type: "hello", seq: this.seq }
@@ -233,6 +237,8 @@ export class BoardRoom extends DurableObject<Bindings> {
                 byUser.set(info.userId, {
                     userId: info.userId,
                     name: info.name,
+                    avatar: info.avatar || null,
+                    image: info.image || null,
                     noteId: editing ? info.noteId : null,
                     editingAt: editing ? info.editingAt : 0,
                 })
@@ -241,7 +247,7 @@ export class BoardRoom extends DurableObject<Bindings> {
                 current.editingAt = info.editingAt
             }
         }
-        return [...byUser.values()].map(({ userId, name, noteId }) => ({ userId, name, noteId }))
+        return [...byUser.values()].map(({ userId, name, noteId, avatar, image }) => ({ userId, name, noteId, avatar, image }))
     }
 
     private broadcastPresence(exclude?: CfWebSocket) {

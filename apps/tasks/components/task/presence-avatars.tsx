@@ -2,8 +2,7 @@
 
 import type { ReactElement } from "react"
 import { AvatarGroup, AvatarGroupTooltip } from "@animate-ui/react/primitives/avatar-group"
-import { colorFor, initialsOf } from "@/lib/avatars"
-import { cn } from "@/lib/utils"
+import { UserAvatar } from "@/components/user-avatar"
 import { usePresenceStore } from "@/lib/store/presence-store"
 
 const MAX_SHOWN = 6
@@ -37,14 +36,8 @@ export function PresenceAvatars() {
     }
 
     const avatars: ReactElement[] = shown.map((user) => (
-        <div
-            key={user.userId}
-            className={cn(
-                "relative flex size-8 items-center justify-center rounded-full text-xs font-medium ring-2 ring-background",
-                colorFor(user.userId),
-            )}
-        >
-            {initialsOf(user.name)}
+        <div key={user.userId} className="relative size-8 rounded-full ring-2 ring-background">
+            <UserAvatar user={{ id: user.userId, name: user.name, image: user.image, avatar: user.avatar }} className="size-full" />
             <OnlineDot />
             <AvatarGroupTooltip className={TOOLTIP_CLASS}>{labelFor(user)}</AvatarGroupTooltip>
         </div>

@@ -39,7 +39,14 @@ export type BoardEvent = BoardEventBody & {
 export type RoomHello = { type: "hello"; seq: number }
 
 /** One person on the board. `noteId` is the note they have open for editing, if any. */
-export type PresenceUser = { userId: string; name: string; noteId: string | null }
+export type PresenceUser = {
+    userId: string
+    name: string
+    noteId: string | null
+    /** A built-in avatar key the person picked, and/or their Google/GitHub picture. Older servers send neither. */
+    avatar?: string | null
+    image?: string | null
+}
 
 /** Who is online right now (the whole list, every time). */
 export type RoomPresence = { type: "presence"; users: PresenceUser[] }

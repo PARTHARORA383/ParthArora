@@ -45,6 +45,11 @@ export async function connectLive(c: Context<AppEnv>) {
   forwarded.headers.set("x-user-id", user.id)
   forwarded.headers.set("x-user-name", encodeURIComponent(user.name ?? ""))
   forwarded.headers.set("x-user-role", role)
+  // Their picture, so everyone else on the board can see it. Only https URLs, and not absurdly long ones.
+  const image = typeof user.image === "string" && /^https:\/\//.test(user.image) && user.image.length <= 500 ? user.image : ""
+  const avatar = typeof user.avatar === "string" ? user.avatar : ""
+  forwarded.headers.set("x-user-image", encodeURIComponent(image))
+  forwarded.headers.set("x-user-avatar", encodeURIComponent(avatar))
 
   return room.fetch(forwarded)
 }
