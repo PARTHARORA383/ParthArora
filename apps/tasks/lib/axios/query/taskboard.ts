@@ -7,10 +7,12 @@ export const taskboardKeys = {
     detail: (id: string) => ["taskboards", id] as const,
 }
 
-export const useTaskboards = () =>
+/** `enabled: false` for a signed-out visitor, so no request is made that would only be refused. */
+export const useTaskboards = ({ enabled = true }: { enabled?: boolean } = {}) =>
     useQuery({
         queryKey: taskboardKeys.all,
         queryFn: getTaskboards,
+        enabled,
     })
 
 export const useTaskboard = (id: string) =>

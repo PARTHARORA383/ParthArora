@@ -39,7 +39,7 @@ export function useBoardLive(taskboardId: string): SocketStatus {
             if (left) return
             left = true
             toast.error(reason === "removed" ? "You were removed from this board" : "This board was deleted")
-            router.replace("/tasks")
+            router.replace("/")
         }
 
         const connection = connectBoardSocket({

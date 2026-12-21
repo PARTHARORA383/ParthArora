@@ -40,7 +40,7 @@ function AcceptInvite() {
             {error ? (
                 <>
                     <p className="max-w-sm text-foreground">{error}</p>
-                    <Link href="/tasks" className="text-foreground underline underline-offset-4">
+                    <Link href="/" className="text-foreground underline underline-offset-4">
                         Go to your taskboards
                     </Link>
                 </>
