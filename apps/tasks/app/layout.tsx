@@ -16,12 +16,36 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tasks.partharora.in";
+const siteTitle = "Taskboard";
+const siteDescription =
+  "Keep your team's work organized in one place. Create boards, manage tasks and subtasks, set deadlines, and collaborate with teammates in real time.";
+
+// The share image comes from app/opengraph-image.png and app/twitter-image.png (Next adds those tags itself).
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: `${siteTitle} | Plan your work, stay in sync`,
+    template: `%s | ${siteTitle}`,
+  },
+  description: siteDescription,
+  applicationName: siteTitle,
   icons: {
     icon: "/favicon.svg",
   },
-  title: "Task Board | Parth Arora",
-  description: "Task board",
+  openGraph: {
+    type: "website",
+    siteName: siteTitle,
+    title: `${siteTitle} | Plan your work, stay in sync`,
+    description: siteDescription,
+    url: "/",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${siteTitle} | Plan your work, stay in sync`,
+    description: siteDescription,
+  },
 };
 
 export default function RootLayout({
