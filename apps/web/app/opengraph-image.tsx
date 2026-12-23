@@ -27,7 +27,7 @@ export default async function OpengraphImage() {
       <img src={src} width={150} height={150} style={{ borderRadius: 40 }} alt="" />
 
       <div style={{ display: "flex", marginTop: 44, fontSize: 68, letterSpacing: -1.5 }}>
-        hey, I&apos;m parth arora.
+        hey, I&apos;m Parth Arora.
       </div>
 
       <div style={{ display: "flex", marginTop: 22 }}>
