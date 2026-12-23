@@ -37,8 +37,8 @@ const PROJECTS: Project[] = [
 function Corner({ className }: { className: string }) {
   return (
     <span aria-hidden className={`pointer-events-none absolute size-4 ${className}`}>
-      <span className="absolute top-1/2 left-0 h-px w-full -translate-y-1/2 bg-foreground" />
-      <span className="absolute top-0 left-1/2 h-full w-px -translate-x-1/2 bg-foreground" />
+      <span className="absolute top-1/2 left-0 h-0.5 w-full -translate-y-1/2 bg-foreground" />
+      <span className="absolute top-0 left-1/2 h-full w-0.5 -translate-x-1/2 bg-foreground" />
     </span>
   );
 }
