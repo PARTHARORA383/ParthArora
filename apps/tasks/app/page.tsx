@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PillButton } from "ui/components/pill-button";
 import { Folder } from "@/components/folder";
@@ -78,17 +79,27 @@ export default function HomePage() {
                 <TaskHeader
                     heading={<TaskboardLogo />}
                     actions={
-                        <PillButton onClick={() => setAdding(true)}>
-                            <Plus />
-                            Add board
-                        </PillButton>
+                        <>
+                            <PillButton variant="secondary" asChild>
+                                <Link href="/changelog">Changelog</Link>
+                            </PillButton>
+                            <PillButton onClick={() => setAdding(true)}>
+                                <Plus />
+                                Add board
+                            </PillButton>
+                        </>
                     }
                 />
             ) : (
                 <div className="flex items-center justify-between px-4 py-3">
                     <TaskboardLogo />
-                    {/* Nothing on the right until we know whether they are signed in, so it doesn't flash. */}
-                    {!sessionPending && <PillButton onClick={() => setLoginOpen(true)}>Login</PillButton>}
+                    <div className="flex items-center gap-2">
+                        <PillButton variant="secondary" asChild>
+                            <Link href="/changelog">Changelog</Link>
+                        </PillButton>
+                        {/* No Login until we know whether they are signed in, so it doesn't flash. */}
+                        {!sessionPending && <PillButton onClick={() => setLoginOpen(true)}>Login</PillButton>}
+                    </div>
                 </div>
             )}
 
