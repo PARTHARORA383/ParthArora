@@ -87,7 +87,7 @@ export function HomeProjects() {
         Projects
       </h2>
 
-      <div className="mt-10 grid gap-12 sm:grid-cols-2 sm:gap-10">
+      <div className="mt-16 grid gap-12 sm:grid-cols-2 sm:gap-10">
         {PROJECTS.map((project) => (
           <ProjectCard key={project.title} project={project} />
         ))}
