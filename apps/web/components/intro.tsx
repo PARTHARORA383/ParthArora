@@ -35,7 +35,7 @@ export function Intro() {
 
       {/* Hierarchy: the name and the marked phrases at full strength, the words around them softer. */}
       <h1 className="mt-6 max-w-2xl text-2xl leading-snug font-medium tracking-[-0.01em] text-foreground/55 md:text-[28px]">
-        hey, I&apos;m <span className="text-foreground">parth arora</span>. I started out as a frontend developer and grew into a{" "}
+        <span className="text-foreground">hey, I&apos;m parth arora.</span> I started out as a frontend developer and grew into a{" "}
         <Mark className="bg-yellow-200 dark:bg-yellow-400/35">full-stack ai engineer</Mark>, turning ideas into polished, professional interfaces. I ship{" "}
         <Mark className="bg-fuchsia-200 dark:bg-fuchsia-500/35">mvps in under a week.</Mark>
       </h1>
