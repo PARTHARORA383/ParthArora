@@ -7,11 +7,15 @@ import {
   AnimatedCardDescription,
   AnimatedCardHeader,
 } from "@/components/animated-card";
+import { Intro } from "@/components/intro";
+import { HomeExperience } from "@/components/home-experience";
+import { HomeProjects } from "@/components/home-projects";
 import { Navbar } from "@/components/navbar";
 import { Quote } from "@/components/qoute";
 import { VideoPlayer } from "@/components/video-player";
 
-import { ArrowUpRight, Briefcase, GitBranch } from "lucide-react";
+import { Github, Mail, Twitter } from "lucide-react";
+import { PillButton } from "ui/components/pill-button";
 import { motion } from "motion/react";
 import { useState } from "react";
 
@@ -64,7 +68,7 @@ const contacts = [
   {
     label: "partharora3068@gmail.com",
     type: "mailto",
-    href: "mailto:partharora.dev@gmail.com",
+    href: "mailto:partharora3068@gmail.com",
   },
   {
     label: "@partharora9128",
@@ -85,25 +89,9 @@ export default function HomePage() {
 
   return (
     <div>
-      <div className="w-full mx-auto py-10 ">
+      <div className="w-full mx-auto pb-10">
 
-        {/* Intro */}
-        <div id="home" className="space-y-2 pt-16 px-4 scroll-mt-20">
-          <h1 className="text-lg lg:text-xl">
-            {" "}
-            Parth Arora -{" "}
-            <span className="text-foreground/80">Frontend Developer</span>{" "}
-          </h1>
-          <p className="text-base lg:text-lg text-foreground/80">
-            I think in{" "}
-            <span className="text-foreground/80 font-medium">
-              design systems
-            </span>
-            , write in{" "}
-            <span className="text-foreground/80 font-medium">typeScript</span>,
-            and obsess over the interactions that make software feel alive.
-          </p>
-        </div>
+        <Intro />
 
         {/* Projects */}
         {/* <div className="mt-8">
@@ -167,47 +155,9 @@ export default function HomePage() {
           )}
         </div> */}
 
-        {/* Work */}
-        <div id="work" className="mt-8 px-4 space-y-2 scroll-mt-20">
-          <h1 className="flex items-center gap-2 text-base lg:text-lg font-medium">
-            <Briefcase size={18} className="opacity-80" />
-            Experience
-          </h1>
+        <HomeExperience />
 
-          <p className="text-foreground/70 text-sm lg:text-base">
-            Founding Engineer building AI-powered products — from HR
-            assistants to real-time voice platforms.
-          </p>
-
-          <a
-            href="/experience"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            View full experience
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
-
-        {/* Open Source Contributions */}
-        <div id="open-source" className="mt-8 px-4 space-y-2 scroll-mt-20">
-          <h1 className="flex items-center gap-2 text-base lg:text-lg font-medium">
-            <GitBranch size={18} className="opacity-80" />
-            Open Source Contributions
-          </h1>
-
-          <p className="text-foreground/70 text-sm lg:text-base">
-            Contributing to Team Shiksha's RSVP platform — from feature
-            builds to SEO.
-          </p>
-
-          <a
-            href="/experience"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            View full experience
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
-        </div>
+        <HomeProjects />
 
         {/* Articles */}
         {/* <div className="mt-8 mb-4 ">
@@ -238,12 +188,37 @@ export default function HomePage() {
         </div> */}
 
         {/* Contact */}
-        <div id="contact" className="mt-8 mb-4 px-4 scroll-mt-20">
-          <h1 className="text-base lg:text-lg font-medium mb-2">Contact</h1>
+        <div id="contact" className="px-4 pt-[140px] pb-10 scroll-mt-20">
+          <h2 className="flex items-center gap-2.5 text-lg font-medium">
+            <Mail className="size-5" strokeWidth={1.75} />
+            Contact
+          </h2>
 
-          <p className="text-foreground/70 mb-6">
+          <p className="mt-10 max-w-xl text-[15px] leading-relaxed text-foreground/80 lg:text-base">
             Good ideas deserve good conversations — feel free to reach out.
           </p>
+
+          {/* One blue pill for the main action, quiet pills for the rest. */}
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <PillButton asChild>
+              <a href="mailto:partharora3068@gmail.com">
+                <Mail />
+                Email me
+              </a>
+            </PillButton>
+            <PillButton asChild variant="secondary">
+              <a href="https://x.com/partharora9128" target="_blank" rel="noopener noreferrer">
+                <Twitter />
+                X
+              </a>
+            </PillButton>
+            <PillButton asChild variant="secondary">
+              <a href="https://github.com/PARTHARORA383" target="_blank" rel="noopener noreferrer">
+                <Github />
+                GitHub
+              </a>
+            </PillButton>
+          </div>
 
           {/* <div className="space-y-6">
             {contacts.map((item, i) => (
@@ -267,7 +242,10 @@ export default function HomePage() {
           </div> */}
         </div>
 
-        <Quote />
+        {/* 40px below Contact + the quote's own 40px top + 60px here = the 140px gap between sections. */}
+        <div className="mt-[60px]">
+          <Quote />
+        </div>
       </div>
     </div>
   );

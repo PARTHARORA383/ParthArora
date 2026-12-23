@@ -1,13 +1,13 @@
 "use client";
 
-import { ExpandableLayout } from "@/components/expandable-navbar";
+import { SiteNav } from "@/components/site-nav";
 
 export function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex justify-center">
-      <main className="w-full max-w-[45rem] px-6 py-16">
-        <div>{children}</div>
-        <ExpandableLayout className="fixed top-5 left-1/2 -translate-x-1/2 border-0 z-50 bg-foreground dark:bg-muted3" />
+    <div className="min-h-screen flex justify-center overflow-x-clip">
+      <main className="w-full max-w-[50rem] px-6 pt-4 pb-16">
+        <SiteNav />
+        <div className="pt-4">{children}</div>
       </main>
     </div>
   );

@@ -9,7 +9,7 @@ export default function ContactPage() {
     {
       label: "partharora3068@gmail.com",
       type: "mailto",
-      href: "mailto:partharora.dev@gmail.com",
+      href: "mailto:partharora3068@gmail.com",
     },
     {
       label: "@partharora9128",

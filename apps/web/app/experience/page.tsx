@@ -12,12 +12,29 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "ui/components/accordion";
-import { IconTooltip } from "@/components/icon-tooltip";
 import { TechPill } from "@/components/tech-pill";
 import { NavigationBack } from "@/components/navigation-back-button";
 import { Header } from "@/components/header";
+import { Mark } from "@/components/mark";
+import Link from "next/link";
+import { PillButton } from "ui/components/pill-button";
 
 import { Globe, Github, Twitter, GitBranch, GitMerge, ArrowUpRight } from "lucide-react";
+
+/** A plain icon link (no tooltip card): muted, full colour on hover. */
+function IconLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+  const external = href.startsWith("http");
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="p-1.5 text-muted-foreground transition-colors hover:text-foreground"
+    >
+      {children}
+    </a>
+  );
+}
 
 const RSVP_PULL_REQUESTS = [
   {
@@ -63,46 +80,32 @@ const DODO_PULL_REQUESTS = [
 export default function ExperiencePage() {
   return (
     <div className="px-4 py-10">
-      <Header count={2} heading={"Experience"} />
+      <NavigationBack />
+      <Header count={2} heading={"Experience"} className="text-lg" />
 
       <div className="space-y-14">
 
       <WorkCard id="ThoughtSol">
         <WorkCardBody className="space-y-4">
           <div className="space-y-1">
-            <p className="text-sm text-muted-foreground font-medium">
+            <p className="text-[15px] text-muted-foreground">
               January 2026 - Present, Noida (Onsite)
             </p>
 
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <WorkCardTitle className="text-base font-medium">
-                Founding Engineer{" "}
-                <span className="text-muted-foreground">
-                  at ThoughtSol Infotech Ltd.
-                </span>
+              <WorkCardTitle className="text-lg font-medium">
+                Founding Engineer at{" "}
+                <Mark className="bg-yellow-200 dark:bg-yellow-400/35">ThoughtSol Infotech Ltd.</Mark>
               </WorkCardTitle>
 
               <div className="flex items-center">
-                <IconTooltip
-                  icon={
-                    <Globe size={16} className="opacity-60 cursor-pointer" />
-                  }
-                  text="Visit"
-                  href={"#work"}
-                  position="bottom"
-                />
+                <IconLink href="#work" label="Visit">
+                  <Globe size={16} />
+                </IconLink>
 
-                <IconTooltip
-                  icon={
-                    <Twitter
-                      size={16}
-                      className="opacity-60 cursor-pointer"
-                    />
-                  }
-                  text="Twitter"
-                  href={"#work"}
-                  position="bottom"
-                />
+                <IconLink href="#work" label="Twitter">
+                  <Twitter size={16} />
+                </IconLink>
               </div>
             </div>
 
@@ -122,20 +125,20 @@ export default function ExperiencePage() {
                     className="opacity-50 group-hover:opacity-80 transition-opacity"
                   />
                 </a>
-                <ul className="list-[circle] pl-5 space-y-3 text-base marker:text-muted-foreground">
+                <ul className="list-[circle] pl-5 space-y-3 text-base leading-relaxed text-muted-foreground marker:text-muted-foreground">
                   <li>
                     Built a{" "}
-                    <span className="text-foreground font-medium">
+                    <span className="text-foreground">
                       RAG-based HR assistant
                     </span>{" "}
                     on FastAPI, embedding policy docs into{" "}
-                    <span className="text-foreground font-medium">Azure AI Search</span> for
+                    <span className="text-foreground">Azure AI Search</span> for
                     grounded, streaming answers via{" "}
-                    <span className="text-foreground font-medium">Azure OpenAI</span>.
+                    <span className="text-foreground">Azure OpenAI</span>.
                   </li>
                   <li>
                     Built an AI agent that{" "}
-                    <span className="text-foreground font-medium">
+                    <span className="text-foreground">
                       turns employee complaints into structured, prioritized
                       tickets
                     </span>
@@ -143,9 +146,9 @@ export default function ExperiencePage() {
                   </li>
                   <li>
                     Owned the system end-to-end:{" "}
-                    <span className="text-foreground font-medium">FastAPI</span> backend,{" "}
-                    <span className="text-foreground font-medium">Azure DevOps</span> infra, and a{" "}
-                    <span className="text-foreground font-medium">Next.js</span> frontend with streaming
+                    <span className="text-foreground">FastAPI</span> backend,{" "}
+                    <span className="text-foreground">Azure DevOps</span> infra, and a{" "}
+                    <span className="text-foreground">Next.js</span> frontend with streaming
                     chat and role-based ticket dashboards.
                   </li>
                 </ul>
@@ -155,13 +158,22 @@ export default function ExperiencePage() {
                     <TechPill key={tech} tech={tech} />
                   ))}
                 </div>
+
+                <div className="pt-3 pl-4">
+                  <PillButton asChild>
+                    <Link href="/experience/hr-assist">
+                      View case study
+                      <ArrowUpRight />
+                    </Link>
+                  </PillButton>
+                </div>
               </div>
 
               <div className="space-y-2">
                 <p className="text-base font-medium text-foreground">
                   BSV-AI — Clinical Research Voice Interview Platform
                 </p>
-                <ul className="list-[circle] pl-5 space-y-3 text-base marker:text-muted-foreground">
+                <ul className="list-[circle] pl-5 space-y-3 text-base leading-relaxed text-muted-foreground marker:text-muted-foreground">
                   <li>
                     Built the real-time voice pipeline for an AI-driven
                     interview agent — wiring ElevenLabs STT/TTS into a Python
@@ -198,54 +210,28 @@ export default function ExperiencePage() {
         <WorkCard id="team-shiksha">
           <WorkCardBody className="space-y-4">
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground font-medium">
+              <p className="text-[15px] text-muted-foreground">
                 December 2025 - March 2026, Remote
               </p>
 
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <WorkCardTitle className="text-base font-medium">
-                  Contributor{" "}
-                  <span className="text-muted-foreground">
-                    at Team Shiksha (RSVP)
-                  </span>
+                <WorkCardTitle className="text-lg font-medium">
+                  Contributor at{" "}
+                  <Mark className="bg-yellow-200 dark:bg-yellow-400/35">Team Shiksha (RSVP)</Mark>
                 </WorkCardTitle>
 
                 <div className="flex items-center">
-                  <IconTooltip
-                    icon={
-                      <Globe
-                        size={16}
-                        className="opacity-60 cursor-pointer"
-                      />
-                    }
-                    text="Visit"
-                    href="https://team.shiksha/"
-                    position="bottom"
-                  />
+                  <IconLink href="https://team.shiksha/" label="Visit">
+                  <Globe size={16} />
+                </IconLink>
 
-                  <IconTooltip
-                    icon={
-                      <Twitter
-                        size={16}
-                        className="opacity-60 cursor-pointer"
-                      />
-                    }
-                    text="Twitter"
-                    href="#"
-                    position="bottom"
-                  />
+                  <IconLink href="#" label="Twitter">
+                  <Twitter size={16} />
+                </IconLink>
 
-                  <IconTooltip
-                    icon={
-                      <Github
-                        size={16}
-                        className="opacity-60 cursor-pointer"
-                      />
-                    }
-                    text="Github"
-                    href="#"
-                    position="bottom"
-                  />
+                  <IconLink href="#" label="Github">
+                  <Github size={16} />
+                </IconLink>
                 </div>
               </div>
             </div>
@@ -291,7 +277,7 @@ export default function ExperiencePage() {
                         </a>
                       </div>
 
-                      <AccordionContent className="pt-2 pb-2 text-muted-foreground">
+                      <AccordionContent className="pt-2 pb-2 text-base leading-relaxed text-muted-foreground">
                         {pr.description}
                       </AccordionContent>
                     </div>
@@ -313,42 +299,24 @@ export default function ExperiencePage() {
         <WorkCard id="dodo-payments">
           <WorkCardBody className="space-y-4">
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground font-medium">
+              <p className="text-[15px] text-muted-foreground">
                 October 2025 - November 2025, Remote
               </p>
 
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <WorkCardTitle className="text-base font-medium">
-                  Contributor{" "}
-                  <span className="text-muted-foreground">
-                    at Dodo Payments (billingSDK)
-                  </span>
+                <WorkCardTitle className="text-lg font-medium">
+                  Contributor at{" "}
+                  <Mark className="bg-yellow-200 dark:bg-yellow-400/35">Dodo Payments (billingSDK)</Mark>
                 </WorkCardTitle>
 
                 <div className="flex items-center">
-                  <IconTooltip
-                    icon={
-                      <Globe
-                        size={16}
-                        className="opacity-60 cursor-pointer"
-                      />
-                    }
-                    text="Visit"
-                    href="https://github.com/dodopayments/billingsdk"
-                    position="bottom"
-                  />
+                  <IconLink href="https://github.com/dodopayments/billingsdk" label="Visit">
+                  <Globe size={16} />
+                </IconLink>
 
-                  <IconTooltip
-                    icon={
-                      <Github
-                        size={16}
-                        className="opacity-60 cursor-pointer"
-                      />
-                    }
-                    text="Github"
-                    href="https://github.com/dodopayments/billingsdk"
-                    position="bottom"
-                  />
+                  <IconLink href="https://github.com/dodopayments/billingsdk" label="Github">
+                  <Github size={16} />
+                </IconLink>
                 </div>
               </div>
             </div>
@@ -394,7 +362,7 @@ export default function ExperiencePage() {
                         </a>
                       </div>
 
-                      <AccordionContent className="pt-2 pb-2 text-muted-foreground">
+                      <AccordionContent className="pt-2 pb-2 text-base leading-relaxed text-muted-foreground">
                         {pr.description}
                       </AccordionContent>
                     </div>
