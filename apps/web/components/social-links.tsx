@@ -18,6 +18,22 @@ const SOCIALS = [
   { label: "GitHub", href: "https://github.com/PARTHARORA383", icon: FaGithub, image: "", caption: "github.com/PARTHARORA383" },
 ].filter((s) => s.href);
 
+/*
+ * The card fades in and out at full size. The library's default grows it from 70% with a spring, which
+ * on a card this big reads as a size jump (and it is positioned while still small, so it shifts too).
+ * It opens from CARD_START (full size), and on close the shrink back to 70% waits until the fade is done,
+ * so it is never seen. Sliding between icons keeps the library's spring.
+ */
+const FADE = { duration: 0.16, ease: [0.22, 1, 0.36, 1] } as const;
+const CARD_START = { opacity: 0, scale: 1 } as const;
+const CARD_TRANSITION = {
+  type: "spring",
+  stiffness: 400,
+  damping: 29,
+  opacity: FADE,
+  scale: { delay: 0.2, duration: 0 },
+} as const;
+
 const CARD_CLASS =
   "z-50 w-72 overflow-hidden rounded-xl border border-foreground/10 bg-card p-1.5 shadow-[0_12px_32px_rgb(0_0_0/0.14)]";
 
@@ -36,7 +52,7 @@ export function SocialLinks() {
   }, []);
 
   return (
-    <AvatarGroup className="-ml-2" translate={0} closeDelay={120} side="top" sideOffset={8} aria-label="Find me on">
+    <AvatarGroup className="-ml-2" translate={0} closeDelay={120} tooltipTransition={CARD_TRANSITION} side="top" sideOffset={8} aria-label="Find me on">
       {SOCIALS.map(({ label, href, icon: Icon, image, caption }) => (
         <a
           key={label}
@@ -46,7 +62,7 @@ export function SocialLinks() {
           className="flex p-2 text-foreground"
         >
           <Icon className="size-6" />
-          <AvatarGroupTooltip className={CARD_CLASS}>
+          <AvatarGroupTooltip className={CARD_CLASS} initial={CARD_START}>
             {label === "GitHub" ? (
               <GitHubGraph username="partharora383" />
             ) : image ? (
