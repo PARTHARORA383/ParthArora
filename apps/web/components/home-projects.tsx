@@ -88,7 +88,7 @@ function ProjectCard({ project }: { project: Project }) {
 /** Things I've built: small framed 4:3 cards, plus marks on the corners. */
 export function HomeProjects() {
   return (
-    <section id="projects" className="px-4 pt-8 pb-10 scroll-mt-20">
+    <section id="projects" className="px-4 pt-28 scroll-mt-20">
       <h2 className="flex items-center gap-2.5 text-lg font-medium">
         <LayoutGrid className="size-5" strokeWidth={1.75} />
         Projects
