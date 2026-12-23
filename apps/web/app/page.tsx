@@ -242,7 +242,10 @@ export default function HomePage() {
           </div> */}
         </div>
 
-        <Quote />
+        {/* 40px below Contact + the quote's own 40px top + 60px here = the 140px gap between sections. */}
+        <div className="mt-[60px]">
+          <Quote />
+        </div>
       </div>
     </div>
   );
