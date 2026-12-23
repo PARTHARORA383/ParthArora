@@ -188,7 +188,7 @@ export default function HomePage() {
         </div> */}
 
         {/* Contact */}
-        <div id="contact" className="px-4 pt-28 pb-10 scroll-mt-20">
+        <div id="contact" className="px-4 pt-[220px] pb-10 scroll-mt-20">
           <h2 className="flex items-center gap-2.5 text-lg font-medium">
             <Mail className="size-5" strokeWidth={1.75} />
             Contact
