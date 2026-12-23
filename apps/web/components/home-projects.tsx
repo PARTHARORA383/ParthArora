@@ -26,8 +26,8 @@ const PROJECTS: Project[] = [
   },
   {
     title: "Usefork",
-    href: "https://use-fork-git-main-partharora383s-projects.vercel.app/",
-    image: "/projects/usefork.jpg",
+    href: "https://use-fork.vercel.app/",
+    image: "/projects/usefork-og.jpg",
     lead: "Design-led components for bold interfaces,",
     rest: " from carousels to hold-to-delete buttons.",
   },
