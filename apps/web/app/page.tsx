@@ -188,18 +188,18 @@ export default function HomePage() {
         </div> */}
 
         {/* Contact */}
-        <div id="contact" className="space-y-3 px-4 pt-10 pb-4 scroll-mt-20">
+        <div id="contact" className="px-4 pt-8 pb-10 scroll-mt-20">
           <h2 className="flex items-center gap-2.5 text-lg font-medium">
             <Mail className="size-5" strokeWidth={1.75} />
             Contact
           </h2>
 
-          <p className="max-w-xl text-[15px] leading-relaxed text-foreground/80 lg:text-base">
+          <p className="mt-10 max-w-xl text-[15px] leading-relaxed text-foreground/80 lg:text-base">
             Good ideas deserve good conversations — feel free to reach out.
           </p>
 
           {/* One blue pill for the main action, quiet pills for the rest. */}
-          <div className="flex flex-wrap items-center gap-2 pt-3 pb-6">
+          <div className="mt-6 flex flex-wrap items-center gap-2">
             <PillButton asChild>
               <a href="mailto:partharora3068@gmail.com">
                 <Mail />
