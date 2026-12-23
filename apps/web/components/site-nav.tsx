@@ -7,34 +7,33 @@ import { Moon, Sun } from "lucide-react";
 import { PillButton } from "ui/components/pill-button";
 import { cn } from "@/lib/utils";
 
-const TASKS_URL = process.env.NEXT_PUBLIC_TASKS_URL ?? "https://tasks.partharora.in";
-
 const LINKS = [
   { name: "Experience", href: "/experience" },
   { name: "Craft", href: "/craft" },
-  { name: "Tasks", href: TASKS_URL, external: true },
+  { name: "Contact", href: "/contact-us" },
 ];
 
-/** The site's top bar: name on the left, links and the theme switch on the right, in the page flow. */
+/**
+ * The site's top bar, on every page (root layout → PageShell): initials on the left, links and the theme
+ * switch on the right, in the page flow.
+ */
 export function SiteNav() {
   const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
 
   return (
     <header className="flex h-14 items-center justify-between gap-4 px-4">
-      <Link href="/" className="flex items-center gap-2.5 text-[15px] font-semibold tracking-tight">
-        <span className="size-7 shrink-0 rounded-full bg-gradient-to-br from-ceramic-purple-300 to-ceramic-purple-500" />
-        Parth Arora
+      <Link href="/" aria-label="Parth Arora, home" className="text-[15px] font-semibold tracking-tight">
+        PA
       </Link>
 
       <nav aria-label="Main" className="flex items-center gap-1 sm:gap-2">
         {LINKS.map((link) => {
-          const active = !link.external && pathname.startsWith(link.href);
+          const active = pathname.startsWith(link.href);
           return (
-            <a
+            <Link
               key={link.name}
               href={link.href}
-              {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
               aria-current={active ? "page" : undefined}
               className={cn(
                 "rounded-full px-2.5 py-1 text-sm transition-colors",
@@ -42,7 +41,7 @@ export function SiteNav() {
               )}
             >
               {link.name}
-            </a>
+            </Link>
           );
         })}
         <PillButton
