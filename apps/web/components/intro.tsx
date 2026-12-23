@@ -22,7 +22,7 @@ function Mark({ children, className }: { children: React.ReactNode; className: s
         className={`absolute inset-x-0 top-[38%] bottom-[2%] -rotate-[0.6deg] ${className}`}
         style={{ clipPath: "polygon(1% 12%, 99% 0, 100% 88%, 0 100%)" }}
       />
-      <span className="relative">{children}</span>
+      <span className="relative text-foreground">{children}</span>
     </span>
   );
 }
@@ -33,14 +33,15 @@ export function Intro() {
     <section id="home" className="flex min-h-[calc(100svh-9rem)] flex-col justify-center px-4 py-10 scroll-mt-20">
       <Image src="/avatar.png" alt="Parth Arora" width={96} height={96} priority className="size-24 rounded-3xl bg-[#ece6ff] object-cover" />
 
-      <h1 className="mt-6 max-w-2xl text-2xl leading-snug font-medium tracking-[-0.01em] md:text-[28px]">
-        hey, I&apos;m parth arora. I started out as a frontend developer and grew into a{" "}
+      {/* Hierarchy: the name and the marked phrases at full strength, the words around them softer. */}
+      <h1 className="mt-6 max-w-2xl text-2xl leading-snug font-medium tracking-[-0.01em] text-foreground/55 md:text-[28px]">
+        hey, I&apos;m <span className="text-foreground">parth arora</span>. I started out as a frontend developer and grew into a{" "}
         <Mark className="bg-yellow-200 dark:bg-yellow-400/35">full-stack ai engineer</Mark>, turning ideas into polished, professional interfaces. I ship{" "}
         <Mark className="bg-fuchsia-200 dark:bg-fuchsia-500/35">mvps in under a week.</Mark>
       </h1>
 
       <div className="mt-6 text-lg leading-relaxed md:text-xl">
-        <p>
+        <p className="text-foreground/55">
           building -{" "}
           <a
             href="https://tasks.partharora.in"
