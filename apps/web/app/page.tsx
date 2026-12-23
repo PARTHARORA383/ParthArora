@@ -9,6 +9,7 @@ import {
 } from "@/components/animated-card";
 import { Intro } from "@/components/intro";
 import { HomeExperience } from "@/components/home-experience";
+import { HomeProjects } from "@/components/home-projects";
 import { Navbar } from "@/components/navbar";
 import { Quote } from "@/components/qoute";
 import { VideoPlayer } from "@/components/video-player";
@@ -155,6 +156,8 @@ export default function HomePage() {
         </div> */}
 
         <HomeExperience />
+
+        <HomeProjects />
 
         {/* Articles */}
         {/* <div className="mt-8 mb-4 ">
