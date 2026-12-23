@@ -16,6 +16,8 @@ import { IconTooltip } from "@/components/icon-tooltip";
 import { TechPill } from "@/components/tech-pill";
 import { NavigationBack } from "@/components/navigation-back-button";
 import { Header } from "@/components/header";
+import Link from "next/link";
+import { PillButton } from "ui/components/pill-button";
 
 import { Globe, Github, Twitter, GitBranch, GitMerge, ArrowUpRight } from "lucide-react";
 
@@ -154,6 +156,15 @@ export default function ExperiencePage() {
                   {["Python", "FastAPI", "Azure", "Next.js"].map((tech) => (
                     <TechPill key={tech} tech={tech} />
                   ))}
+                </div>
+
+                <div className="pt-3 pl-4">
+                  <PillButton asChild>
+                    <Link href="/experience/hr-assist">
+                      View case study
+                      <ArrowUpRight />
+                    </Link>
+                  </PillButton>
                 </div>
               </div>
 
