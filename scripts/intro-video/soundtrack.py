@@ -17,8 +17,7 @@ DURATION = 15.0
 N = int(RATE * DURATION)
 
 # Keep in step with `S` in page.tsx.
-S = dict(open=0, chips=0.9, dots=1.85, term=2.45, handle=3.45, work=4.15, name=5.35,
-         marquee=6.05, roll=7.2, hero=8.8, exp=10.35, pulse=11.85, end=12.6)
+S = dict(ring=0, hey=1.3, fe=2.5, grew=3.5, chips=4.9, orbit=6.1, craft=7.3, mvp=9.4, ladder=10.4, end=13.2)
 
 random.seed(11)
 left = [0.0] * N
@@ -112,32 +111,32 @@ while b < S["end"]:
 
 # ---- a hit on every cut ----
 for name, at in S.items():
-    if name != "open":
+    if name != "ring":
         add(at, hit(), gain=0.5)
 
 # ---- scene sounds ----
-add(0.1, blip(880), gain=0.25)  # avatar pops in
-for i in range(4):  # the hello chips
-    add(S["chips"] + i * 0.16, tick(1800 + i * 300), gain=0.22, pan=-0.3 + i * 0.15)
-for i in range(6):  # dots streaking in
-    add(S["dots"] + 0.05 + i * 0.07, tick(3200 - i * 200), gain=0.08, pan=random.uniform(-0.6, 0.6))
-for i in range(5):  # terminal lines
-    add(S["term"] + i * 0.17, tick(1400), gain=0.12, pan=-0.4)
-add(S["work"] - 0.05, whoosh(0.35), gain=0.5, pan=0.4)  # screenshots slide in
-add(S["work"] + 0.55, whoosh(0.35), gain=0.5, pan=0.4)
-add(S["marquee"], whoosh(1.1), gain=0.35)
-for i in range(11):  # the rolling list, one tick per word
-    add(S["roll"] + i * 0.14, tick(2000 + (i % 2) * 400), gain=0.16)
-add(S["hero"] + 0.15, blip(659.25), gain=0.22)  # the two marks
-add(S["hero"] + 0.75, blip(783.99), gain=0.22)
-for i in range(6):  # experience flashes
-    add(S["exp"] + i * 0.25, tick(1600 + i * 120), gain=0.18)
-add(S["pulse"], tone(440, 1.2, attack=0.01, decay=0.4, harmonics=((1, 1.0), (2, 0.3), (3, 0.1))), gain=0.2)
-for i in range(11):  # the name typing on the end card
-    add(S["end"] + 0.45 + i / 18, tick(2600), gain=0.07)
-# a resolving chord to finish
-for j, f in enumerate((261.63, 329.63, 392.0, 523.25)):
-    add(S["end"] + 0.4, tone(f, 2.0, attack=0.02, decay=0.9, harmonics=((1, 1.0), (2, 0.2))), gain=0.06, pan=(j - 1.5) * 0.3)
+add(0.05, blip(880), gain=0.25)  # avatar pops in
+for i in range(12):  # the tick ring drawing
+    add(0.15 + i * 0.058, tick(2200 + (i % 3) * 200), gain=0.07, pan=math.sin(i) * 0.6)
+for at in (S["hey"], S["fe"], S["grew"] + 0.25, S["mvp"]):  # sentences: avatar pops, words slide
+    add(at + 0.02, blip(660), gain=0.18)
+    add(at + 0.05, whoosh(0.3), gain=0.25)
+add(S["grew"] + 0.75, blip(783.99), gain=0.22)  # the yellow mark
+add(S["mvp"] + 0.35, blip(880), gain=0.2)  # the pink mark
+for i in range(4):  # the active chip moving
+    add(S["chips"] + 0.2 + i * 0.24, tick(1800 + i * 250), gain=0.2, pan=-0.45 + i * 0.3)
+for i in range(8):  # posters popping into orbit
+    add(S["orbit"] + i * 0.05, tick(2600 - i * 120), gain=0.09, pan=math.cos(i) * 0.7)
+for i, d in enumerate((0, 0.12, 0.22)):  # craft windows
+    add(S["craft"] + d, blip(523.25 * (1 + i * 0.26)), gain=0.17, pan=(i - 1) * 0.5)
+add(S["mvp"] + 0.25, whoosh(0.45), gain=0.4)  # products rising
+for i, a in enumerate((0.3, 0.8, 1.3, 1.8)):  # one rising step per rung
+    add(S["ladder"] + a + 0.16, blip(392.0 * (2 ** (i * 4 / 12))), gain=0.2)
+add(S["ladder"] + 2.12, tone(1046.5, 0.8, attack=0.005, decay=0.25, harmonics=((1, 1.0), (2, 0.3))), gain=0.12)
+for i in range(13):  # the domain typing
+    add(S["end"] + 0.85 + i / 30, tick(2600), gain=0.06)
+for j, f in enumerate((261.63, 329.63, 392.0, 523.25)):  # resolve
+    add(S["end"] + 0.15, tone(f, 1.8, attack=0.02, decay=0.8, harmonics=((1, 1.0), (2, 0.2))), gain=0.06, pan=(j - 1.5) * 0.3)
 
 # ---- master: fade out the last half second, normalise, write ----
 fade = int(0.5 * RATE)

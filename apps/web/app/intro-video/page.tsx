@@ -5,10 +5,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 /*
  * A 15-second personal intro film. Everything on screen is worked out from one number, the time `t`,
  * so the same timeline plays live here and renders frame by frame to an MP4 (`?render=1` exposes
- * window.__seek for scripts/intro-video/capture.mjs).
+ * window.__seek for scripts/intro-video/capture.mjs; craft clips are seeked to the frame and waited on).
  *
- * The grammar: the avatar never leaves the centre; the world around it hard-cuts every half second
- * to a second (black, blue, light), each cut adding one thing about me.
+ * The grammar, from two launch films: a small mark (the avatar) holds the frame while scenes hard-cut
+ * around it; it sits inside sentences like a word, wears a ring of ticks, is orbited by work, and
+ * finally climbs a ladder of the jobs that got me here. Lots of empty space: nothing is zoomed in.
  */
 
 const W = 1920;
@@ -19,14 +20,15 @@ const DURATION = 15;
 
 const BLACK = "#000000";
 const BLUE = "#155DFC"; // the site's blue pill
-const BLUE_DEEP = "#0B3BC4";
+const CREAM = "#FAFAF7";
 const LIGHT = "#F4F4F5";
 const WHITE = "#FFFFFF";
 const INK = "#0A0A0A";
 const YELLOW = "#FEF08A"; // the hero's marks
 const PINK = "#F5D0FE";
+const MONO = "var(--font-geist-mono), ui-monospace, monospace";
 
-const AV = 200; // avatar size
+const AV = 110; // the avatar, small
 
 // ---------- timing helpers ----------
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -43,24 +45,34 @@ const pop = (x: number) => {
 };
 const typed = (text: string, t: number, a: number, cps: number) => text.slice(0, Math.max(0, Math.floor((t - a) * cps)));
 
-// ---------- the cut list (seconds) ----------
+// ---------- the cut list (seconds); scripts/intro-video/soundtrack.py keeps a copy ----------
 const S = {
-  open: 0, // black, avatar pops in
-  chips: 0.9, // blue, "hey, I'm Parth Arora" chips
-  dots: 1.85, // black, dots fly into the avatar
-  term: 2.45, // terminal whoami on a dark grid
-  handle: 3.45, // blue, @partharora9128
-  work: 4.15, // light, project screenshots slide past
-  name: 5.35, // black, wordmark
-  marquee: 6.05, // blue, giant PARTHARORA.IN
-  roll: 7.2, // blue, rolling list of what I do
-  hero: 8.8, // white, the hero line with its marks
-  exp: 10.35, // black, experience flashes
-  pulse: 11.85, // black, avatar alone, a ring goes out
-  end: 12.6, // end card
+  ring: 0, // blue, ticks draw a ring round the avatar
+  hey: 1.3, // cream, hey, I'm (avatar) Parth Arora.
+  fe: 2.5, // black, Frontend (avatar) developer.
+  grew: 3.5, // blue, who grew into a full-stack (avatar) AI engineer.
+  chips: 4.9, // light, chips either side of the name, the active one moving
+  orbit: 6.1, // black, craft posters orbit the avatar
+  craft: 7.3, // craft overlay: three clips playing
+  mvp: 9.4, // cream, MVPs (avatar) under a week. + project windows
+  ladder: 10.4, // the career ladder
+  end: 13.2, // lockup
 };
 
-function Avatar({ x = CX, y = CY, scale = 1, size = AV, ring }: { x?: number; y?: number; scale?: number; size?: number; ring?: string }) {
+const CRAFTS = [
+  { title: "Interactive Carousel", n: 1, dur: 7.8 },
+  { title: "Hold To Delete", n: 2, dur: 9.6 },
+  { title: "Parallax Images", n: 3, dur: 13.1 },
+  { title: "Side Navigation", n: 4, dur: 12.5 },
+  { title: "Stopwatch", n: 6, dur: 20.5 },
+  { title: "Hover Marquee", n: 7, dur: 17.5 },
+  { title: "Save Toggle", n: 8, dur: 11.3 },
+  { title: "Flip Card", n: 9, dur: 10.6 },
+];
+
+// ---------- pieces ----------
+
+function Avatar({ x = CX, y = CY, size = AV, scale = 1, round = false }: { x?: number; y?: number; size?: number; scale?: number; round?: boolean }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element -- frame-exact render, no optimisation wanted
     <img
@@ -74,304 +86,87 @@ function Avatar({ x = CX, y = CY, scale = 1, size = AV, ring }: { x?: number; y?
         top: y - size / 2,
         width: size,
         height: size,
-        borderRadius: size * 0.27,
+        borderRadius: round ? "50%" : size * 0.27,
         transform: `scale(${scale})`,
-        boxShadow: ring ? `0 0 0 6px ${ring}` : "0 18px 50px rgba(0,0,0,0.25)",
+        boxShadow: "0 14px 40px rgba(0,0,0,0.22)",
         zIndex: 20,
       }}
     />
   );
 }
 
-function Mono({ children, style }: { children: React.ReactNode; style?: React.CSSProperties }) {
+/** The avatar as a word: an inline square that sits on the text's line. */
+function InlineAvatar({ size, scale = 1 }: { size: number; scale?: number }) {
   return (
-    <div className="absolute font-mono whitespace-pre" style={{ fontFamily: "var(--font-geist-mono), monospace", ...style }}>
-      {children}
+    // eslint-disable-next-line @next/next/no-img-element -- frame-exact render
+    <img
+      src="/avatar.png"
+      alt=""
+      width={size}
+      height={size}
+      style={{ width: size, height: size, borderRadius: size * 0.27, transform: `scale(${scale})`, boxShadow: "0 10px 30px rgba(0,0,0,0.2)", flexShrink: 0 }}
+    />
+  );
+}
+
+/** "left (avatar) right", centred; the two halves slide in from either side, the avatar pops. */
+function Sentence({ t, at, left, right, color, size = 84, y = CY, mark }: { t: number; at: number; left: React.ReactNode; right: React.ReactNode; color: string; size?: number; y?: number; mark?: { side: "left" | "right"; bg: string; at: number } }) {
+  const a = pop(span(t, at + 0.02, at + 0.32));
+  const l = easeOut(span(t, at + 0.08, at + 0.38));
+  const r = easeOut(span(t, at + 0.16, at + 0.46));
+  const markP = mark ? easeOut(span(t, mark.at, mark.at + 0.3)) : 0;
+  const marked = (side: "left" | "right", node: React.ReactNode) =>
+    mark && mark.side === side ? (
+      <span style={{ backgroundImage: `linear-gradient(${mark.bg}, ${mark.bg})`, backgroundSize: `${markP * 100}% 100%`, backgroundRepeat: "no-repeat", padding: "0 0.18em", borderRadius: 12, color: markP > 0.02 ? INK : color }}>{node}</span>
+    ) : (
+      node
+    );
+  return (
+    <div className="absolute flex items-center justify-center font-semibold" style={{ left: 0, right: 0, top: y - size * 0.7, height: size * 1.4, fontSize: size, letterSpacing: -size * 0.035, color, gap: size * 0.28, whiteSpace: "nowrap" }}>
+      <span style={{ opacity: l, transform: `translateX(${(1 - l) * -40}px)` }}>{marked("left", left)}</span>
+      <InlineAvatar size={Math.round(size * 1.05)} scale={a} />
+      <span style={{ opacity: r, transform: `translateX(${(1 - r) * 40}px)` }}>{marked("right", right)}</span>
     </div>
   );
 }
 
-function Scene({ t }: { t: number }) {
-  // ---- 1. open: black, avatar pops in ----
-  if (t < S.chips) {
-    const p = pop(span(t, 0.1, 0.5));
-    return (
-      <Stage bg={BLACK}>
-        <Avatar scale={p} />
-      </Stage>
-    );
-  }
-
-  // ---- 2. chips: a command bar that spells the hello, the avatar is its last key ----
-  if (t < S.dots) {
-    const words = ["hey,", "I'm", "Parth", "Arora"];
-    const shown = Math.min(words.length, Math.floor((t - S.chips) / 0.16) + 1);
-    const chipW = [118, 98, 142, 142];
-    const gap = 14;
-    const total = chipW.reduce((a, b) => a + b, 0) + gap * words.length;
-    let x = CX - AV / 2 - 24 - total;
-    return (
-      <Stage bg={`radial-gradient(120% 120% at 50% 0%, ${BLUE} 0%, ${BLUE_DEEP} 100%)`}>
-        <div
-          className="absolute rounded-[34px]"
-          style={{ left: x - 22, top: CY - AV / 2 - 22, width: total + AV + 24 + 44, height: AV + 44, background: "rgba(8,12,30,0.85)", boxShadow: "0 30px 80px rgba(0,0,0,0.35)" }}
-        />
-        {words.map((w, i) => {
-          const left = x;
-          x += chipW[i]! + gap;
-          if (i >= shown) return null;
-          const p = pop(span(t, S.chips + i * 0.16, S.chips + i * 0.16 + 0.22));
-          return (
-            <div
-              key={w}
-              className="absolute flex items-center justify-center rounded-2xl text-[40px] font-medium"
-              style={{ left, top: CY - 42, width: chipW[i], height: 84, background: "#1C2133", color: WHITE, transform: `scale(${p})` }}
-            >
-              {w}
-            </div>
-          );
-        })}
-        <Avatar />
-      </Stage>
-    );
-  }
-
-  // ---- 3. dots: black, blue specks streak into the avatar ----
-  if (t < S.term) {
-    const k = span(t, S.dots, S.term);
-    const specks = Array.from({ length: 14 }, (_, i) => {
-      const angle = (i / 14) * Math.PI * 2 + i * 0.7;
-      const r0 = 520 + (i % 4) * 90;
-      const delay = (i % 5) * 0.08;
-      const p = easeInOut(clamp01((k - delay) / 0.7));
-      const r = mix(r0, AV * 0.4, p);
-      return { x: CX + Math.cos(angle) * r, y: CY + Math.sin(angle) * r * 0.75, s: 6 + (i % 3) * 5, o: 1 - p * 0.6 };
-    });
-    return (
-      <Stage bg={BLACK}>
-        {specks.map((d, i) => (
-          <div key={i} className="absolute rounded-full" style={{ left: d.x - d.s / 2, top: d.y - d.s / 2, width: d.s, height: d.s, background: i % 3 ? BLUE : "#8FAEFF", opacity: d.o }} />
-        ))}
-        <Avatar scale={1 + 0.04 * Math.sin(k * Math.PI)} />
-      </Stage>
-    );
-  }
-
-  // ---- 4. terminal: whoami on a dark grid ----
-  if (t < S.handle) {
-    const lines = [
-      "> whoami",
-      "parth arora ........................ [ok]",
-      "full-stack ai engineer ............. [ok]",
-      "6 mvps shipped ..................... [ok]",
-      "currently building",
-    ];
-    const local = t - S.term;
-    const out = lines.map((l, i) => typed(l, local, i * 0.17, 120));
-    return (
-      <Stage bg="#050913">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: "linear-gradient(rgba(64,110,255,0.09) 1px, transparent 1px), linear-gradient(90deg, rgba(64,110,255,0.09) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
-        <Mono style={{ left: 110, top: 96, fontSize: 30, lineHeight: "50px", color: "#6F95FF" }}>
-          {out.join("\n")}
-          <span style={{ opacity: Math.floor(local * 4) % 2 ? 0 : 1 }}>▍</span>
-        </Mono>
-        <Avatar />
-      </Stage>
-    );
-  }
-
-  // ---- 5. handle: blue flood, @partharora9128 ----
-  if (t < S.work) {
-    const p = easeOut(span(t, S.handle + 0.05, S.handle + 0.3));
-    return (
-      <Stage bg={BLUE}>
-        <Avatar x={CX - 230} />
-        <div className="absolute text-[64px] font-medium" style={{ left: CX - 100, top: CY - 42, color: WHITE, opacity: p, transform: `translateX(${(1 - p) * 30}px)`, letterSpacing: -1 }}>
-          @partharora9128
-        </div>
-      </Stage>
-    );
-  }
-
-  // ---- 6. work: light, project screenshots slide past the avatar ----
-  if (t < S.name) {
-    const shots = [
-      { src: "/projects/taskboard-og.png", label: "tasks.partharora.in", at: S.work },
-      { src: "/projects/usefork-og.jpg", label: "ui.partharora.in", at: S.work + 0.6 },
-    ];
-    return (
-      <Stage bg={LIGHT}>
-        {shots.map((s, i) => {
-          const into = easeOut(span(t, s.at, s.at + 0.35));
-          const away = i === 0 ? easeInOut(span(t, s.at + 0.6, s.at + 0.78)) : 0;
-          if (t < s.at) return null;
-          const x = mix(W + 40, CX + 40, into) - away * 2200;
-          return (
-            <div key={s.src} className="absolute" style={{ left: x, top: CY - 260, width: 900, zIndex: 10 + i }}>
-              <div className="overflow-hidden rounded-[22px] border border-black/10 bg-white" style={{ boxShadow: "0 40px 90px rgba(0,0,0,0.18)" }}>
-                <div className="flex h-11 items-center gap-2 border-b border-black/5 px-5">
-                  {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
-                    <span key={c} className="size-3 rounded-full" style={{ background: c }} />
-                  ))}
-                  <span className="ml-4 text-[17px] text-black/50" style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
-                    {s.label}
-                  </span>
-                </div>
-                {/* eslint-disable-next-line @next/next/no-img-element -- frame-exact render */}
-                <img src={s.src} alt="" className="block h-[476px] w-full object-cover object-top" />
-              </div>
-            </div>
-          );
-        })}
-        <Avatar x={CX - 330} />
-      </Stage>
-    );
-  }
-
-  // ---- 7. name: black, wordmark ----
-  if (t < S.marquee) {
-    const p = easeOut(span(t, S.name + 0.05, S.name + 0.3));
-    return (
-      <Stage bg={BLACK}>
-        <Avatar x={CX - 250} />
-        <div className="absolute text-[96px] font-semibold" style={{ left: CX - 120, top: CY - 62, color: WHITE, letterSpacing: -3, opacity: p, clipPath: `inset(0 ${(1 - p) * 100}% 0 0)` }}>
-          Parth Arora
-        </div>
-      </Stage>
-    );
-  }
-
-  // ---- 8. marquee: giant PARTHARORA.IN rows sliding opposite ways ----
-  if (t < S.roll) {
-    const local = t - S.marquee;
-    const row = "PARTHARORA.IN  PARTHARORA.IN  PARTHARORA.IN  PARTHARORA.IN  ";
-    const style: React.CSSProperties = { fontSize: 230, lineHeight: 1, fontWeight: 800, letterSpacing: -6, color: INK, whiteSpace: "nowrap" };
-    return (
-      <Stage bg={BLUE}>
-        <div className="absolute" style={{ ...style, top: -70, left: -300 - local * 520 }}>
-          {row}
-        </div>
-        <div className="absolute" style={{ ...style, bottom: -70, left: -1500 + local * 520 }}>
-          {row}
-        </div>
-        <Avatar />
-      </Stage>
-    );
-  }
-
-  // ---- 9. roll: what I do, rolling past the avatar like a slot ----
-  if (t < S.hero) {
-    const words = ["Design", "Build", "Ship", "RAG", "Voice AI", "Agents", "Next.js", "FastAPI", "Azure", "Cloudflare", "MVPs"];
-    const step = 0.14;
-    const k = (t - S.roll) / step;
-    const idx = Math.min(words.length - 1, Math.floor(k));
-    const frac = idx === words.length - 1 ? 0 : easeInOut(clamp01((k - idx) * 1.6));
-    const rowH = 66;
-    return (
-      <Stage bg={BLUE}>
-        {words.map((w, i) => {
-          const pos = i - idx - frac; // 0 = level with the avatar
-          const y = CY - rowH / 2 + pos * rowH;
-          const d = Math.abs(pos);
-          if (d > 6) return null;
-          return (
-            <div key={w} className="absolute text-[54px] font-medium" style={{ left: CX + AV / 2 + 40, top: y, height: rowH, lineHeight: `${rowH}px`, color: WHITE, opacity: d < 0.5 ? 1 : Math.max(0.12, 0.55 - d * 0.1), letterSpacing: -1 }}>
-              {w}
-            </div>
-          );
-        })}
-        <Avatar />
-      </Stage>
-    );
-  }
-
-  // ---- 10. hero: the site's line with its marks ----
-  if (t < S.exp) {
-    const m1 = easeOut(span(t, S.hero + 0.15, S.hero + 0.45));
-    const m2 = easeOut(span(t, S.hero + 0.75, S.hero + 1.05));
-    const mark = (bg: string, p: number) => ({
-      backgroundImage: `linear-gradient(${bg}, ${bg})`,
-      backgroundSize: `${p * 100}% 100%`,
-      backgroundRepeat: "no-repeat",
-      padding: "0 14px",
-      borderRadius: 10,
-      color: INK,
-    });
-    return (
-      <Stage bg={WHITE}>
-        <Avatar x={CX - 560} />
-        <div className="absolute text-[64px] leading-[1.25] font-medium" style={{ left: CX - 400, top: CY - 130, width: 1100, color: "rgba(10,10,10,0.5)", letterSpacing: -1.5 }}>
-          <span style={{ color: INK }}>hey, I&apos;m Parth Arora.</span>
-          <br />
-          <span style={mark(YELLOW, m1)}>full-stack ai engineer</span>
-          <br />
-          shipping <span style={mark(PINK, m2)}>MVPs under a week.</span>
-        </div>
-      </Stage>
-    );
-  }
-
-  // ---- 11. experience: quick flashes beside the avatar ----
-  if (t < S.pulse) {
-    const items = [
-      ["01", "Founding Engineer", "ThoughtSol Infotech"],
-      ["02", "HR-Assist", "RAG-based HR assistant"],
-      ["03", "BSV-AI", "real-time voice pipeline"],
-      ["04", "Super AI Visual Studio", "ThoughtSol"],
-      ["05", "Team Shiksha", "open source"],
-      ["06", "Dodo Payments", "billingSDK"],
-    ] as const;
-    const i = Math.min(items.length - 1, Math.floor((t - S.exp) / 0.25));
-    const [n, title, sub] = items[i]!;
-    return (
-      <Stage bg={BLACK}>
-        <Avatar x={CX - 400} />
-        <Mono style={{ left: CX - 240, top: CY - 98, fontSize: 24, color: "#6F95FF" }}>{`experience ${n}/06`}</Mono>
-        <div className="absolute text-[72px] font-semibold" style={{ left: CX - 240, top: CY - 58, color: WHITE, letterSpacing: -2, whiteSpace: "nowrap" }}>
-          {title}
-        </div>
-        <div className="absolute text-[34px]" style={{ left: CX - 240, top: CY + 40, color: "rgba(255,255,255,0.55)" }}>
-          {sub}
-        </div>
-      </Stage>
-    );
-  }
-
-  // ---- 12. pulse: avatar alone, a blue ring goes out ----
-  if (t < S.end) {
-    const k = span(t, S.pulse, S.end);
-    return (
-      <Stage bg={BLACK}>
-        {[0, 0.25].map((d) => {
-          const p = easeOut(clamp01((k - d) / 0.75));
-          const s = AV + p * 520;
-          return <div key={d} className="absolute rounded-[30%]" style={{ left: CX - s / 2, top: CY - s / 2, width: s, height: s, border: `5px solid ${d ? BLUE : "#8FAEFF"}`, opacity: 1 - p }} />;
-        })}
-        <Avatar />
-      </Stage>
-    );
-  }
-
-  // ---- 13. end card: avatar steps left, the name types in, the domain underneath ----
-  const slide = easeInOut(span(t, S.end, S.end + 0.45));
-  const name = typed("Parth Arora", t, S.end + 0.45, 18);
-  const url = easeOut(span(t, S.end + 1.2, S.end + 1.5));
-  const caretOn = Math.floor(t * 2.5) % 2 === 0 || t < S.end + 1.2;
+/** A craft clip, held on the film's clock: in render mode the capture waits until it has seeked. */
+function Clip({ n, time, dur }: { n: number; time: number; dur: number }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const target = ((time % dur) + dur) % dur;
+  useLayoutEffect(() => {
+    const v = ref.current;
+    if (v && Math.abs(v.currentTime - target) > 0.001) v.currentTime = target;
+  }, [target]);
   return (
-    <Stage bg={BLACK}>
-      <Avatar x={mix(CX, CX - 300, slide)} size={AV} />
-      <div className="absolute flex items-center text-[104px] font-semibold" style={{ left: CX - 160, top: CY - 80, height: 130, color: WHITE, letterSpacing: -3 }}>
-        {name}
-        <span className="ml-2 inline-block" style={{ width: 6, height: 96, background: BLUE, opacity: slide >= 1 && caretOn ? 1 : 0 }} />
+    <video
+      ref={ref}
+      src={`/videos/craft${n}.mp4`}
+      data-target={target}
+      muted
+      playsInline
+      preload="auto"
+      onLoadedMetadata={(e) => {
+        e.currentTarget.currentTime = target;
+      }}
+      className="block size-full object-cover"
+    />
+  );
+}
+
+function Window({ children, label, style }: { children: React.ReactNode; label: string; style: React.CSSProperties }) {
+  return (
+    <div className="absolute overflow-hidden rounded-[18px] border border-white/10 bg-[#111]" style={{ boxShadow: "0 40px 90px rgba(0,0,0,0.45)", ...style }}>
+      <div className="flex h-9 items-center gap-1.5 border-b border-white/5 bg-[#161616] px-4">
+        {["#FF5F57", "#FEBC2E", "#28C840"].map((c) => (
+          <span key={c} className="size-2.5 rounded-full" style={{ background: c }} />
+        ))}
+        <span className="ml-3 text-[14px] text-white/45" style={{ fontFamily: MONO }}>
+          {label}
+        </span>
       </div>
-      <Mono style={{ left: CX - 154, top: CY + 62, fontSize: 30, color: "rgba(255,255,255,0.5)", opacity: url }}>partharora.in</Mono>
-    </Stage>
+      <div style={{ height: "calc(100% - 36px)" }}>{children}</div>
+    </div>
   );
 }
 
@@ -383,11 +178,277 @@ function Stage({ bg, children }: { bg: string; children: React.ReactNode }) {
   );
 }
 
+// ---------- the film ----------
+
+function Scene({ t }: { t: number }) {
+  // 1. ring: blue, ticks draw round the avatar
+  if (t < S.hey) {
+    const ticks = 72;
+    const draw = span(t, 0.15, 0.85);
+    const spin = t * 18;
+    return (
+      <Stage bg={BLUE}>
+        {Array.from({ length: ticks }, (_, i) => {
+          if (i / ticks >= draw) return null;
+          const long = i % 6 === 0;
+          const len = long ? 34 : 18;
+          const r = 178;
+          return (
+            <div
+              key={i}
+              className="absolute"
+              style={{ left: CX - 1.5, top: CY - r - len, width: 3, height: len, background: WHITE, opacity: long ? 0.95 : 0.55, borderRadius: 2, transformOrigin: `1.5px ${r + len}px`, transform: `rotate(${(i / ticks) * 360 + spin}deg)` }}
+            />
+          );
+        })}
+        <Avatar scale={pop(span(t, 0.05, 0.45))} />
+      </Stage>
+    );
+  }
+
+  // 2. hey: cream, the avatar as a word
+  if (t < S.fe) {
+    return (
+      <Stage bg={CREAM}>
+        <Sentence t={t} at={S.hey} left="hey, I'm" right="Parth Arora." color={INK} />
+      </Stage>
+    );
+  }
+
+  // 3. frontend: black
+  if (t < S.grew) {
+    return (
+      <Stage bg={BLACK}>
+        <Sentence t={t} at={S.fe} left="Frontend" right="developer." color={WHITE} />
+      </Stage>
+    );
+  }
+
+  // 4. grew: blue, the turn; the mark lands on AI engineer
+  if (t < S.chips) {
+    const k = easeOut(span(t, S.grew + 0.05, S.grew + 0.3));
+    return (
+      <Stage bg={BLUE}>
+        <div className="absolute left-0 right-0 text-center text-[40px] font-medium" style={{ top: CY - 150, color: "rgba(255,255,255,0.75)", opacity: k, transform: `translateY(${(1 - k) * 14}px)`, letterSpacing: -0.8 }}>
+          who grew into a
+        </div>
+        <Sentence t={t} at={S.grew + 0.25} left="full-stack" right="AI engineer." color={WHITE} y={CY + 30} mark={{ side: "right", bg: YELLOW, at: S.grew + 0.75 }} />
+      </Stage>
+    );
+  }
+
+  // 5. chips: the name between chips, the active chip moving across
+  if (t < S.orbit) {
+    const chips = ["Design", "Frontend", "Backend", "AI"];
+    const active = Math.min(chips.length - 1, Math.floor((t - S.chips - 0.2) / 0.24));
+    const appear = (i: number) => pop(span(t, S.chips + i * 0.05, S.chips + i * 0.05 + 0.3));
+    const chip = (i: number) => {
+      const on = t >= S.chips + 0.2 && i === active;
+      return (
+        <div key={chips[i]} className="flex h-[64px] items-center rounded-[16px] px-7 text-[28px] font-medium" style={{ background: on ? INK : WHITE, color: on ? WHITE : "rgba(10,10,10,0.7)", border: "1px solid rgba(10,10,10,0.08)", boxShadow: on ? "0 10px 24px rgba(0,0,0,0.18)" : "none", transform: `scale(${appear(i)})` }}>
+          {chips[i]}
+        </div>
+      );
+    };
+    return (
+      <Stage bg={LIGHT}>
+        <div className="absolute left-0 right-0 flex items-center justify-center gap-5" style={{ top: CY - 50, height: 100 }}>
+          {chip(0)}
+          {chip(1)}
+          <div className="mx-6 flex items-center gap-4">
+            <InlineAvatar size={84} scale={pop(span(t, S.chips, S.chips + 0.3))} />
+            <span className="text-[56px] font-semibold" style={{ color: INK, letterSpacing: -1.8 }}>
+              Parth Arora
+            </span>
+          </div>
+          {chip(2)}
+          {chip(3)}
+        </div>
+      </Stage>
+    );
+  }
+
+  // 6. orbit: black, craft posters circle the avatar
+  if (t < S.craft) {
+    const spin = (t - S.orbit) * 0.35;
+    return (
+      <Stage bg={BLUE}>
+        {CRAFTS.map((c, i) => {
+          const a = (i / CRAFTS.length) * Math.PI * 2 + spin - Math.PI / 2;
+          const p = pop(span(t, S.orbit + i * 0.05, S.orbit + i * 0.05 + 0.35));
+          const x = CX + Math.cos(a) * 560;
+          const y = CY + Math.sin(a) * 330;
+          return (
+            // eslint-disable-next-line @next/next/no-img-element -- frame-exact render
+            <img
+              key={c.n}
+              src={`/videos/posters/craft${c.n}.jpg`}
+              alt=""
+              className="absolute object-cover"
+              style={{ left: x - 105, top: y - 66, width: 210, height: 132, borderRadius: 16, border: "3px solid rgba(255,255,255,0.9)", transform: `scale(${p})`, boxShadow: "0 24px 50px rgba(0,0,30,0.35)" }}
+            />
+          );
+        })}
+        <Avatar />
+        <div className="absolute left-0 right-0 text-center text-[22px]" style={{ top: CY + 90, color: "rgba(255,255,255,0.8)", fontFamily: MONO, opacity: easeOut(span(t, S.orbit + 0.4, S.orbit + 0.7)) }}>
+          crafts
+        </div>
+      </Stage>
+    );
+  }
+
+  // 7. craft overlay: three clips playing in floating windows
+  if (t < S.mvp) {
+    const local = t - S.craft;
+    const picks = [
+      { c: CRAFTS[2]!, x: CX - 590, y: CY + 40, w: 520, h: 340, rot: -4, at: 0.12 },
+      { c: CRAFTS[0]!, x: CX, y: CY + 10, w: 640, h: 420, rot: 0, at: 0 },
+      { c: CRAFTS[7]!, x: CX + 590, y: CY + 40, w: 520, h: 340, rot: 4, at: 0.22 },
+    ];
+    return (
+      <Stage bg="#0A0A0A">
+        <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.07) 1.2px, transparent 1.2px)", backgroundSize: "28px 28px" }} />
+        <div className="absolute left-0 right-0 flex items-center justify-center gap-4" style={{ top: 96, opacity: easeOut(span(t, S.craft, S.craft + 0.3)) }}>
+          <InlineAvatar size={56} />
+          <span className="text-[30px] font-medium text-white" style={{ letterSpacing: -0.5 }}>
+            crafted by Parth
+          </span>
+        </div>
+        {picks.map(({ c, x, y, w, h, rot, at }, i) => {
+          const p = pop(span(local, at, at + 0.4));
+          const drift = Math.sin((local + i) * 0.9) * 6;
+          return (
+            <Window key={c.n} label={c.title} style={{ left: x - w / 2, top: y - h / 2 + drift, width: w, height: h, transform: `rotate(${rot}deg) scale(${p})`, zIndex: i === 1 ? 3 : 2 }}>
+              <Clip n={c.n} time={local + 0.4} dur={c.dur} />
+            </Window>
+          );
+        })}
+        <div className="absolute left-0 right-0 text-center text-[22px]" style={{ bottom: 80, color: "rgba(255,255,255,0.5)", fontFamily: MONO, opacity: easeOut(span(t, S.craft + 0.5, S.craft + 0.8)) }}>
+          ui.partharora.in
+        </div>
+      </Stage>
+    );
+  }
+
+  // 8. mvp: cream, the promise, with two products rising behind it
+  if (t < S.ladder) {
+    const local = t - S.mvp;
+    const rise = (d: number) => easeOut(span(local, 0.25 + d, 0.65 + d));
+    const shots = [
+      { src: "/projects/taskboard-og.png", label: "tasks.partharora.in", x: CX - 330, rot: -3, d: 0 },
+      { src: "/projects/usefork-og.jpg", label: "ui.partharora.in", x: CX + 330, rot: 3, d: 0.08 },
+    ];
+    return (
+      <Stage bg={CREAM}>
+        <Sentence t={t} at={S.mvp} left="MVPs" right="under a week." color={INK} y={CY - 200} size={76} mark={{ side: "right", bg: PINK, at: S.mvp + 0.35 }} />
+        {shots.map((s) => (
+          <Window key={s.src} label={s.label} style={{ left: s.x - 290, top: mix(H + 40, CY - 20, rise(s.d)), width: 580, height: 340, transform: `rotate(${s.rot}deg)` }}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- frame-exact render */}
+            <img src={s.src} alt="" className="block size-full object-cover object-top" />
+          </Window>
+        ))}
+      </Stage>
+    );
+  }
+
+  // 9. ladder: the avatar, as a circle, climbs the jobs that got me here
+  if (t < S.end) {
+    const rungs = [
+      { title: "Frontend developer", sub: "where it started" },
+      { title: "Dodo Payments", sub: "open source · billingSDK · Oct 2025" },
+      { title: "Team Shiksha", sub: "open source · RSVP · Dec 2025" },
+      { title: "ThoughtSol Infotech", sub: "founding engineer · Jan 2026" },
+      { title: "Full-stack AI engineer", sub: "now", top: true },
+    ];
+    const GAP = 170;
+    const LX = CX - 230; // ladder centre line
+    const RAIL = 64; // half the ladder's width
+    const climbAt = [0.3, 0.8, 1.3, 1.8]; // seconds into the scene, one per step up
+    const local = t - S.ladder;
+    let pos = 0;
+    let hop = 0;
+    climbAt.forEach((a) => {
+      const k = span(local, a, a + 0.32);
+      pos += easeInOut(k);
+      hop += Math.sin(Math.PI * k) * 26;
+    });
+    const rungY = (i: number) => CY + 260 - i * GAP; // world space
+    const cam = Math.max(0, (pos - 1.2) * GAP); // the camera follows once past the first rung
+    const avatarY = rungY(pos) - 62 - hop + cam;
+    const level = Math.round(pos);
+    const fadeIn = easeOut(span(local, 0, 0.25));
+    return (
+      <Stage bg={BLACK}>
+        <div className="absolute inset-0" style={{ opacity: fadeIn }}>
+          {[-RAIL, RAIL].map((dx) => (
+            <div key={dx} className="absolute rounded-full" style={{ left: LX + dx - 3, top: rungY(rungs.length - 1) - 120 + cam, width: 6, height: GAP * (rungs.length - 1) + 520, background: "rgba(255,255,255,0.22)" }} />
+          ))}
+          {rungs.map((r, i) => {
+            const y = rungY(i) + cam;
+            const reached = level >= i;
+            const current = level === i;
+            return (
+              <div key={r.title}>
+                <div className="absolute rounded-full" style={{ left: LX - RAIL, top: y - 3, width: RAIL * 2, height: 6, background: reached ? (r.top ? YELLOW : WHITE) : "rgba(255,255,255,0.22)" }} />
+                <div className="absolute" style={{ left: LX + RAIL + 56, top: y - 34, opacity: current ? 1 : reached ? 0.45 : 0.25 }}>
+                  <div className="text-[40px] font-semibold" style={{ color: WHITE, letterSpacing: -1, lineHeight: "46px" }}>
+                    {r.top && current ? <span style={{ background: YELLOW, color: INK, padding: "0 10px", borderRadius: 8 }}>{r.title}</span> : r.title}
+                  </div>
+                  <div className="mt-1 text-[20px]" style={{ color: "rgba(255,255,255,0.6)", fontFamily: MONO }}>
+                    {r.sub}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          <Avatar x={LX} y={avatarY} size={92} round />
+        </div>
+      </Stage>
+    );
+  }
+
+  // 10. lockup: avatar, name, the line, the domain
+  const local = t - S.end;
+  const a = pop(span(local, 0.05, 0.4));
+  const name = easeOut(span(local, 0.2, 0.5));
+  const line = easeOut(span(local, 0.55, 0.85));
+  const url = easeOut(span(local, 0.85, 1.15));
+  return (
+    <Stage bg={BLACK}>
+      <div className="absolute left-0 right-0 flex items-center justify-center gap-6" style={{ top: CY - 90, height: 120 }}>
+        <InlineAvatar size={104} scale={a} />
+        <span className="text-[92px] font-semibold" style={{ color: WHITE, letterSpacing: -3, opacity: name, clipPath: `inset(0 ${(1 - name) * 100}% 0 0)` }}>
+          Parth Arora
+        </span>
+      </div>
+      <div className="absolute left-0 right-0 text-center text-[32px]" style={{ top: CY + 52, color: "rgba(255,255,255,0.6)", opacity: line, letterSpacing: -0.4 }}>
+        frontend developer → <span style={{ color: WHITE }}>full-stack AI engineer</span>
+      </div>
+      <div className="absolute left-0 right-0 text-center text-[24px]" style={{ top: CY + 118, color: "rgba(255,255,255,0.45)", fontFamily: MONO, opacity: url }}>
+        {typed("partharora.in", t, S.end + 0.85, 30)}
+      </div>
+    </Stage>
+  );
+}
+
+// ---------- the harness: live preview, or frame-exact render ----------
+
 declare global {
   interface Window {
     __seek?: (t: number) => Promise<void>;
     __duration?: number;
     __ready?: boolean;
+  }
+}
+
+/** Resolves once every craft clip on screen shows the frame it was asked for. */
+async function clipsSettled() {
+  const deadline = performance.now() + 5000;
+  for (;;) {
+    const videos = [...document.querySelectorAll<HTMLVideoElement>("video[data-target]")];
+    const ok = videos.every((v) => v.readyState >= 2 && !v.seeking && Math.abs(v.currentTime - Number(v.dataset.target)) < 0.05);
+    if (ok || performance.now() > deadline) return;
+    await new Promise((r) => setTimeout(r, 25));
   }
 }
 
@@ -419,7 +480,7 @@ export default function IntroVideoPage() {
     if (!settle.current) return;
     const done = settle.current;
     settle.current = null;
-    requestAnimationFrame(() => requestAnimationFrame(() => done()));
+    clipsSettled().then(() => requestAnimationFrame(() => requestAnimationFrame(() => done())));
   }, [t, seekId]);
 
   // Preview mode: loop in real time, scaled to fit the window.
