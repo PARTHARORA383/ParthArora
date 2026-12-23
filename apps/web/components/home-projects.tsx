@@ -4,7 +4,7 @@ import { LayoutGrid } from "lucide-react";
 type Project = {
   title: string;
   href: string;
-  /** Hero screenshot, square. Without one the frame shows a grid and "Coming soon". */
+  /** Hero image, shown 4:3 (cropped to the centre). Without one the frame shows a grid and "Coming soon". */
   image?: string;
   /** The lead in full strength, the rest softer. */
   lead: string;
@@ -15,14 +15,15 @@ const PROJECTS: Project[] = [
   {
     title: "Taskboard",
     href: "https://tasks.partharora.in",
-    image: "/projects/tasks.png",
+    image: "/projects/taskboard-og.png",
     lead: "Boards, tasks and live presence for small teams.",
     rest: " Built it for myself, now my whole team runs on it.",
   },
   {
     title: "Usefork",
     href: "https://use-fork-git-main-partharora383s-projects.vercel.app/",
-    lead: "Interactive components to copy into your app,",
+    image: "/projects/usefork.jpg",
+    lead: "Design-led components for bold interfaces,",
     rest: " from carousels to hold-to-delete buttons.",
   },
 ];
@@ -40,7 +41,7 @@ function Corner({ className }: { className: string }) {
 function ProjectCard({ project }: { project: Project }) {
   return (
     <a href={project.href} target="_blank" rel="noopener noreferrer" className="group block">
-      <div className="relative aspect-square border border-foreground/15">
+      <div className="relative aspect-[4/3] border border-foreground/15">
         <Corner className="-top-2 -left-2" />
         <Corner className="-top-2 -right-2" />
         <Corner className="-bottom-2 -left-2" />
@@ -77,7 +78,7 @@ function ProjectCard({ project }: { project: Project }) {
   );
 }
 
-/** Things I've built: small framed cards, plus marks on the corners. */
+/** Things I've built: small framed 4:3 cards, plus marks on the corners. */
 export function HomeProjects() {
   return (
     <section id="projects" className="px-4 pt-8 pb-10 scroll-mt-20">
