@@ -28,6 +28,15 @@ export function Intro() {
           >
             tasks.partharora.in
           </LinkPreview>
+          ,{" "}
+          <LinkPreview
+            href="https://ui.partharora.in"
+            image="/projects/usefork-og.jpg"
+            caption="ui.partharora.in"
+            className="text-[var(--accent-line)] underline decoration-1 underline-offset-4 hover:decoration-2"
+          >
+            ui.partharora.in
+          </LinkPreview>
         </p>
       </div>
 
