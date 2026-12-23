@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Fraunces, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "ui/theme-provider";
 import { PageShell } from "@/components/page-shell";
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Skanda type: Inter for UI and body, Fraunces for headings. Geist Mono stays for code.
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+});
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
   subsets: ["latin"],
 });
 
@@ -33,7 +39,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased font-sans  `}
+        className={`${inter.variable} ${fraunces.variable} ${geistMono.variable} antialiased font-sans`}
       >
         <ThemeProvider>
           <PageShell>{children}</PageShell>

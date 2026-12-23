@@ -11,7 +11,8 @@ import { Navbar } from "@/components/navbar";
 import { Quote } from "@/components/qoute";
 import { VideoPlayer } from "@/components/video-player";
 
-import { ArrowUpRight, Briefcase, GitBranch } from "lucide-react";
+import { ArrowUpRight, Briefcase, GitBranch, Github, Mail, Twitter } from "lucide-react";
+import { PillButton } from "ui/components/pill-button";
 import { motion } from "motion/react";
 import { useState } from "react";
 
@@ -88,11 +89,10 @@ export default function HomePage() {
       <div className="w-full mx-auto py-10 ">
 
         {/* Intro */}
-        <div id="home" className="space-y-2 pt-16 px-4 scroll-mt-20">
-          <h1 className="text-lg lg:text-xl">
-            {" "}
-            Parth Arora -{" "}
-            <span className="text-foreground/80">Frontend Developer</span>{" "}
+        <div id="home" className="space-y-4 pt-16 px-4 scroll-mt-20">
+          <h1 className="font-display text-4xl font-normal leading-[1.05] tracking-tight text-balance md:text-5xl">
+            Parth Arora{" "}
+            <span className="text-muted-foreground">Frontend Developer</span>
           </h1>
           <p className="text-base lg:text-lg text-foreground/80">
             I think in{" "}
@@ -169,7 +169,7 @@ export default function HomePage() {
 
         {/* Work */}
         <div id="work" className="mt-8 px-4 space-y-2 scroll-mt-20">
-          <h1 className="flex items-center gap-2 text-base lg:text-lg font-medium">
+          <h1 className="flex items-center gap-2 font-display text-2xl font-normal tracking-tight">
             <Briefcase size={18} className="opacity-80" />
             Experience
           </h1>
@@ -179,18 +179,17 @@ export default function HomePage() {
             assistants to real-time voice platforms.
           </p>
 
-          <a
-            href="/experience"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            View full experience
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
+          <PillButton asChild variant="secondary" className="mt-2">
+            <a href="/experience">
+              View full experience
+              <ArrowUpRight />
+            </a>
+          </PillButton>
         </div>
 
         {/* Open Source Contributions */}
         <div id="open-source" className="mt-8 px-4 space-y-2 scroll-mt-20">
-          <h1 className="flex items-center gap-2 text-base lg:text-lg font-medium">
+          <h1 className="flex items-center gap-2 font-display text-2xl font-normal tracking-tight">
             <GitBranch size={18} className="opacity-80" />
             Open Source Contributions
           </h1>
@@ -200,13 +199,12 @@ export default function HomePage() {
             builds to SEO.
           </p>
 
-          <a
-            href="/experience"
-            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            View full experience
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
+          <PillButton asChild variant="secondary" className="mt-2">
+            <a href="/experience">
+              View full experience
+              <ArrowUpRight />
+            </a>
+          </PillButton>
         </div>
 
         {/* Articles */}
@@ -239,11 +237,33 @@ export default function HomePage() {
 
         {/* Contact */}
         <div id="contact" className="mt-8 mb-4 px-4 scroll-mt-20">
-          <h1 className="text-base lg:text-lg font-medium mb-2">Contact</h1>
+          <h1 className="font-display text-2xl font-normal tracking-tight mb-2">Contact</h1>
 
-          <p className="text-foreground/70 mb-6">
+          <p className="text-foreground/70 mb-4">
             Good ideas deserve good conversations — feel free to reach out.
           </p>
+
+          {/* One blue pill for the main action, quiet pills for the rest. */}
+          <div className="mb-6 flex flex-wrap items-center gap-2">
+            <PillButton asChild>
+              <a href="mailto:partharora.dev@gmail.com">
+                <Mail />
+                Email me
+              </a>
+            </PillButton>
+            <PillButton asChild variant="secondary">
+              <a href="https://x.com/partharora9128" target="_blank" rel="noopener noreferrer">
+                <Twitter />
+                X
+              </a>
+            </PillButton>
+            <PillButton asChild variant="secondary">
+              <a href="https://github.com/PARTHARORA383" target="_blank" rel="noopener noreferrer">
+                <Github />
+                GitHub
+              </a>
+            </PillButton>
+          </div>
 
           {/* <div className="space-y-6">
             {contacts.map((item, i) => (

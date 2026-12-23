@@ -3,3 +3,64 @@
 @import "shadcn/tailwind.css";
 @import "ui/theme.css";
 @source "../../../packages/ui/src/**/*.{ts,tsx}";
+
+/*
+ * Skanda: warm paper background and editorial type (Fraunces display, Inter UI).
+ * Only the surface and type tokens are taken from Skanda; buttons follow the Taskboard (cloudflare)
+ * pill style from `ui/components/pill-button`, so borders and radius stay soft.
+ */
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-fraunces);
+}
+
+:root {
+  --background: #faf6ef;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --popover: #ffffff;
+  --popover-foreground: #1c1917;
+  --secondary: #f1ebe0;
+  --secondary-foreground: #1c1917;
+  --muted: #f1ebe0;
+  --muted2: #f6f1e8;
+  --muted3: #ebe4d7;
+  --muted-foreground: #57534e;
+  --accent: #f1ebe0;
+  --accent-foreground: #1c1917;
+  --border: rgb(28 25 23 / 0.12);
+  --input: rgb(28 25 23 / 0.15);
+}
+
+.dark {
+  --background: #26201c;
+  --foreground: #faf6ef;
+  --card: #2e2722;
+  --card-foreground: #faf6ef;
+  --popover: #2e2722;
+  --popover-foreground: #faf6ef;
+  --secondary: #322b26;
+  --secondary-foreground: #faf6ef;
+  --muted: #322b26;
+  --muted2: #2b2420;
+  --muted3: #3a322c;
+  --muted-foreground: #a8a29e;
+  --accent: #322b26;
+  --accent-foreground: #faf6ef;
+  --border: rgb(250 246 239 / 0.1);
+  --input: rgb(250 246 239 / 0.15);
+}
+
+@layer base {
+  /* Paper: a soft light from the top and a faint grain. Dark mode is plain warm ink. */
+  body {
+    @apply bg-background dark:bg-background;
+    background-image:
+      radial-gradient(120% 55% at 50% 0%, rgba(255, 252, 244, 0.7), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23f)' opacity='0.07'/%3E%3C/svg%3E");
+  }
+  .dark body {
+    background-image: none;
+  }
+}
