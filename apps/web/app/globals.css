@@ -5,13 +5,12 @@
 @source "../../../packages/ui/src/**/*.{ts,tsx}";
 
 /*
- * Skanda: warm paper background and editorial type (Fraunces display, Inter UI).
+ * Skanda: warm paper background. Type is Inter throughout.
  * Only the surface and type tokens are taken from Skanda; buttons follow the Taskboard (cloudflare)
  * pill style from `ui/components/pill-button`, so borders and radius stay soft.
  */
 @theme inline {
   --font-sans: var(--font-inter);
-  --font-display: var(--font-fraunces);
 }
 
 :root {

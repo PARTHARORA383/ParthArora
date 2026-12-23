@@ -36,7 +36,7 @@ export default function HrAssistCaseStudyPage() {
 
       <div className="space-y-10">
         <div className="space-y-2">
-          <h2 className="font-display text-2xl font-normal tracking-tight">User journey</h2>
+          <h2 className="text-xl font-semibold tracking-tight">User journey</h2>
           <p className="text-muted-foreground text-sm lg:text-base">
             How an employee discovers HR Assist, signs in, and starts a
             conversation.

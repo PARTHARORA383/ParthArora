@@ -86,11 +86,11 @@ export default function HomePage() {
 
   return (
     <div>
-      <div className="w-full mx-auto py-10 ">
+      <div className="w-full mx-auto pb-10">
 
         {/* Intro */}
-        <div id="home" className="space-y-4 pt-16 px-4 scroll-mt-20">
-          <h1 className="font-display text-4xl font-normal leading-[1.05] tracking-tight text-balance md:text-5xl">
+        <div id="home" className="space-y-4 px-4 scroll-mt-20">
+          <h1 className="text-3xl font-semibold leading-tight tracking-tight text-balance md:text-4xl">
             Parth Arora{" "}
             <span className="text-muted-foreground">Frontend Developer</span>
           </h1>
@@ -169,7 +169,7 @@ export default function HomePage() {
 
         {/* Work */}
         <div id="work" className="mt-8 px-4 space-y-2 scroll-mt-20">
-          <h1 className="flex items-center gap-2 font-display text-2xl font-normal tracking-tight">
+          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
             <Briefcase size={18} className="opacity-80" />
             Experience
           </h1>
@@ -189,7 +189,7 @@ export default function HomePage() {
 
         {/* Open Source Contributions */}
         <div id="open-source" className="mt-8 px-4 space-y-2 scroll-mt-20">
-          <h1 className="flex items-center gap-2 font-display text-2xl font-normal tracking-tight">
+          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
             <GitBranch size={18} className="opacity-80" />
             Open Source Contributions
           </h1>
@@ -237,7 +237,7 @@ export default function HomePage() {
 
         {/* Contact */}
         <div id="contact" className="mt-8 mb-4 px-4 scroll-mt-20">
-          <h1 className="font-display text-2xl font-normal tracking-tight mb-2">Contact</h1>
+          <h1 className="text-xl font-semibold tracking-tight mb-2">Contact</h1>
 
           <p className="text-foreground/70 mb-4">
             Good ideas deserve good conversations — feel free to reach out.
