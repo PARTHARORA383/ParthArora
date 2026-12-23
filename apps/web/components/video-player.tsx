@@ -1,8 +1,7 @@
 "use client";
 
-import React, { useRef, useEffect, useState, memo } from "react";
+import React, { useEffect, useRef, useState, memo } from "react";
 import { Loader } from "@/components/animate-ui/icons/loader";
-import { motion } from "motion/react";
 import { IconTooltip } from "@/components/icon-tooltip";
 import { ArrowUpRight } from "lucide-react";
 
@@ -13,80 +12,75 @@ interface VideoPlayerProps {
   href?: string;
 }
 
+/** /videos/craft1.mp4 → /videos/posters/craft1.jpg (made alongside the compressed videos). */
+function posterFor(src: string) {
+  return src.replace(/\/([^/]+)\.mp4$/, "/posters/$1.jpg");
+}
+
+/**
+ * A craft clip: shows its poster frame, and only loads and plays the video while hovered. Leaving
+ * pauses it, rewinds and brings the poster back, so the page downloads no video until asked.
+ */
 export const VideoPlayer = memo(function VideoPlayer({
   src,
   className = "",
   title,
   href,
 }: VideoPlayerProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const [isVisible, setIsVisible] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
+  // `activated` attaches the src on the first hover; after that the browser keeps it cached.
+  const [activated, setActivated] = useState(false);
+  const [hovering, setHovering] = useState(false);
+  const [playing, setPlaying] = useState(false);
 
+  // Runs after the render that attached the src, so the first hover can play too.
   useEffect(() => {
-    const container = containerRef.current;
     const video = videoRef.current;
-
-    if (!container || !video) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
-      },
-      {
-        threshold: 0.4,
-      },
-    );
-
-    observer.observe(container);
-
-    // ✅ Immediately check visibility on mount
-    const rect = container.getBoundingClientRect();
-    const inView = rect.top < window.innerHeight * 0.6 && rect.bottom > 0;
-
-    if (inView) {
-      setIsVisible(true);
+    if (!video || !activated) return;
+    if (hovering) {
+      video.play().catch(() => {});
+    } else {
+      video.pause();
+      video.currentTime = 0;
     }
+  }, [hovering, activated]);
 
-    return () => observer.disconnect();
-  }, []);
+  const start = () => {
+    setHovering(true);
+    setActivated(true);
+  };
+
+  const stop = () => {
+    setHovering(false);
+    setPlaying(false);
+  };
 
   return (
-    <div ref={containerRef} className={`rounded ${className}`}>
+    <div className={`rounded ${className}`} onPointerEnter={start} onPointerLeave={stop}>
       <div className="relative overflow-hidden rounded-2xl border aspect-video bg-muted">
-        {/* Loader */}
-        {!isLoaded && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            {/*<div className="h-6 w-6 border-2 border-gray-400 border-t-transparent rounded-full animate-spin"></div>*/}
-            <motion.div
-              animate={{ opacity: isLoaded ? 0 : 1 }}
-              transition={{ duration: 0.3 }}
-            >
-              {/*<Loader animate size={25} />*/}
-              <VideoLoader text="Loading Video" />
-            </motion.div>
-          </div>
-        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- small pre-sized poster, no optimisation needed */}
+        <img src={posterFor(src)} alt="" loading="lazy" decoding="async" className="absolute inset-0 size-full object-cover" />
 
         <video
           ref={videoRef}
-          src={isVisible ? src : undefined}
+          src={activated ? src : undefined}
           muted
           loop
           playsInline
           preload="none"
-          style={{ willChange: "opacity" }}
-          onLoadedData={() => setIsLoaded(true)}
-          className={`w-full h-full object-cover transition-all duration-500
-            ${isLoaded ? "opacity-100" : "opacity-0"}`}
+          onPlaying={() => setPlaying(true)}
+          className={`absolute inset-0 size-full object-cover transition-opacity duration-300 ${
+            hovering && playing ? "opacity-100" : "opacity-0"
+          }`}
         />
+
+        {/* Only while the first load is under way. */}
+        {hovering && !playing && (
+          <div className="absolute right-3 bottom-3 rounded-full bg-background/80 p-1.5 backdrop-blur">
+            <Loader size={16} animate />
+          </div>
+        )}
       </div>
       <div className="flex items-center justify-between  transition-all duration-200 rounded-xl px-3 py-1.5">
         <span className="text-foreground font-medium ">{title}</span>
@@ -102,22 +96,3 @@ export const VideoPlayer = memo(function VideoPlayer({
 });
 
 VideoPlayer.displayName = "VideoPlayer";
-
-function VideoLoader({ text }: { text: string }) {
-  return (
-    <motion.div
-      className=" relative flex items-center gap-2"
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: "easeOut" }}
-    >
-      {/* Spinner */}
-      <Loader size={20} animate />
-
-      {/* Shimmer text — glare clipped to glyphs only */}
-      <motion.div className="text-sm font-medium select-none text-foreground/50">
-        {text}
-      </motion.div>
-    </motion.div>
-  );
-}
