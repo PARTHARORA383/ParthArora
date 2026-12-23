@@ -154,7 +154,7 @@ export default function HomePage() {
         </div> */}
 
         {/* Work */}
-        <div id="work" className="space-y-3 border-t border-foreground/15 px-4 py-10 scroll-mt-20">
+        <div id="work" className="space-y-3 px-4 py-10 scroll-mt-20">
           <span className="block text-sm text-foreground/60 tabular-nums">01</span>
           <h2 className="text-2xl font-medium tracking-[-0.02em] md:text-3xl">Experience</h2>
 
