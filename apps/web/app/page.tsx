@@ -7,6 +7,7 @@ import {
   AnimatedCardDescription,
   AnimatedCardHeader,
 } from "@/components/animated-card";
+import { Intro } from "@/components/intro";
 import { Navbar } from "@/components/navbar";
 import { Quote } from "@/components/qoute";
 import { VideoPlayer } from "@/components/video-player";
@@ -88,22 +89,7 @@ export default function HomePage() {
     <div>
       <div className="w-full mx-auto pb-10">
 
-        {/* Intro */}
-        <div id="home" className="space-y-4 px-4 pt-6 pb-14 scroll-mt-20 md:pt-12">
-          <h1 className="text-4xl leading-[1.08] font-medium tracking-[-0.03em] md:text-6xl">
-            <span className="block">Parth Arora</span>
-            <span className="block pl-[14%] text-[var(--accent-line)]">Frontend Developer</span>
-          </h1>
-          <p className="max-w-xl pt-4 text-base leading-relaxed text-foreground/80 lg:text-lg">
-            I think in{" "}
-            <span className="text-foreground/80 font-medium">
-              design systems
-            </span>
-            , write in{" "}
-            <span className="text-foreground/80 font-medium">typeScript</span>,
-            and obsess over the interactions that make software feel alive.
-          </p>
-        </div>
+        <Intro />
 
         {/* Projects */}
         {/* <div className="mt-8">
