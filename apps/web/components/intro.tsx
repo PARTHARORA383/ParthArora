@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { LinkPreview } from "@/components/link-preview";
-import { GitHubActivity } from "@/components/ui/github-activity";
+import { GitHubGraph } from "@/components/github-graph";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { SiX } from "react-icons/si";
@@ -64,7 +64,7 @@ export function Intro() {
               href={href}
               image={image}
               // GitHub shows the live contribution graph instead of a card
-              preview={"activity" in rest ? <GitHubActivity username="partharora383" months={12} cellSize={9} className="rounded-lg" /> : undefined}
+              preview={"activity" in rest ? <GitHubGraph username="partharora383" /> : undefined}
               align={"activity" in rest ? "start" : "center"}
               caption={caption}
               label={label}
