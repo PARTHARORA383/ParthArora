@@ -11,9 +11,8 @@ import { Navbar } from "@/components/navbar";
 import { Quote } from "@/components/qoute";
 import { VideoPlayer } from "@/components/video-player";
 
-import { ArrowUpRight, Briefcase, GitBranch, Github, Mail, Twitter } from "lucide-react";
+import { ArrowUpRight, Github, Mail, Twitter } from "lucide-react";
 import { PillButton } from "ui/components/pill-button";
-import { Principles } from "@/components/principles";
 import { motion } from "motion/react";
 import { useState } from "react";
 
@@ -90,12 +89,12 @@ export default function HomePage() {
       <div className="w-full mx-auto pb-10">
 
         {/* Intro */}
-        <div id="home" className="space-y-4 px-4 scroll-mt-20">
-          <h1 className="text-3xl font-semibold leading-tight tracking-tight text-balance md:text-4xl">
-            Parth Arora{" "}
-            <span className="text-muted-foreground">Frontend Developer</span>
+        <div id="home" className="space-y-4 px-4 pt-6 pb-14 scroll-mt-20 md:pt-12">
+          <h1 className="text-4xl leading-[1.08] font-medium tracking-[-0.03em] md:text-6xl">
+            <span className="block">Parth Arora</span>
+            <span className="block pl-[14%] text-[var(--accent-line)]">Frontend Developer</span>
           </h1>
-          <p className="text-base lg:text-lg text-foreground/80">
+          <p className="max-w-xl pt-4 text-base leading-relaxed text-foreground/80 lg:text-lg">
             I think in{" "}
             <span className="text-foreground/80 font-medium">
               design systems
@@ -169,18 +168,16 @@ export default function HomePage() {
         </div> */}
 
         {/* Work */}
-        <div id="work" className="mt-8 px-4 space-y-2 scroll-mt-20">
-          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <Briefcase size={18} className="opacity-80" />
-            Experience
-          </h1>
+        <div id="work" className="space-y-3 border-t border-foreground/15 px-4 py-10 scroll-mt-20">
+          <span className="block text-sm text-foreground/60 tabular-nums">01</span>
+          <h2 className="text-2xl font-medium tracking-[-0.02em] md:text-3xl">Experience</h2>
 
-          <p className="text-foreground/70 text-sm lg:text-base">
+          <p className="max-w-xl text-[15px] leading-relaxed text-foreground/80 lg:text-base">
             Founding Engineer building AI-powered products — from HR
             assistants to real-time voice platforms.
           </p>
 
-          <PillButton asChild variant="secondary" className="mt-2">
+          <PillButton asChild variant="secondary" className="mt-3">
             <a href="/experience">
               View full experience
               <ArrowUpRight />
@@ -189,18 +186,16 @@ export default function HomePage() {
         </div>
 
         {/* Open Source Contributions */}
-        <div id="open-source" className="mt-8 px-4 space-y-2 scroll-mt-20">
-          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <GitBranch size={18} className="opacity-80" />
-            Open Source Contributions
-          </h1>
+        <div id="open-source" className="space-y-3 border-t border-foreground/15 px-4 py-10 scroll-mt-20">
+          <span className="block text-sm text-foreground/60 tabular-nums">02</span>
+          <h2 className="text-2xl font-medium tracking-[-0.02em] md:text-3xl">Open Source Contributions</h2>
 
-          <p className="text-foreground/70 text-sm lg:text-base">
+          <p className="max-w-xl text-[15px] leading-relaxed text-foreground/80 lg:text-base">
             Contributing to Team Shiksha's RSVP platform — from feature
             builds to SEO.
           </p>
 
-          <PillButton asChild variant="secondary" className="mt-2">
+          <PillButton asChild variant="secondary" className="mt-3">
             <a href="/experience">
               View full experience
               <ArrowUpRight />
@@ -236,19 +231,18 @@ export default function HomePage() {
           </AnimatedCard>
         </div> */}
 
-        <Principles />
-
         {/* Contact */}
-        <div id="contact" className="mt-8 mb-4 px-4 scroll-mt-20">
-          <h1 className="text-xl font-semibold tracking-tight mb-2">Contact</h1>
+        <div id="contact" className="space-y-3 border-t border-foreground/15 px-4 pt-10 pb-4 scroll-mt-20">
+          <span className="block text-sm text-foreground/60 tabular-nums">03</span>
+          <h2 className="text-2xl font-medium tracking-[-0.02em] md:text-3xl">Contact</h2>
 
-          <p className="text-foreground/70 mb-4">
+          <p className="max-w-xl text-[15px] leading-relaxed text-foreground/80 lg:text-base">
             Good ideas deserve good conversations — feel free to reach out.
           </p>
 
           {/* One blue pill for the main action, quiet pills for the rest. */}
-          <div className="mb-6 flex flex-wrap items-center gap-2">
-            <PillButton asChild>
+          <div className="flex flex-wrap items-center gap-2 pt-3 pb-6">
+            <PillButton asChild className="[--primary:#ffffff] [--primary-foreground:var(--page-blue)] border-white bg-none shadow-none">
               <a href="mailto:partharora.dev@gmail.com">
                 <Mail />
                 Email me
