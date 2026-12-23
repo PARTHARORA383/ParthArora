@@ -66,7 +66,7 @@ const contacts = [
   {
     label: "partharora3068@gmail.com",
     type: "mailto",
-    href: "mailto:partharora.dev@gmail.com",
+    href: "mailto:partharora3068@gmail.com",
   },
   {
     label: "@partharora9128",
@@ -229,7 +229,7 @@ export default function HomePage() {
           {/* One blue pill for the main action, quiet pills for the rest. */}
           <div className="flex flex-wrap items-center gap-2 pt-3 pb-6">
             <PillButton asChild>
-              <a href="mailto:partharora.dev@gmail.com">
+              <a href="mailto:partharora3068@gmail.com">
                 <Mail />
                 Email me
               </a>

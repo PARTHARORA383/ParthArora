@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og";
-import { FaGithub } from "react-icons/fa";
+import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { SiX } from "react-icons/si";
 
 /**
  * Open Graph style preview cards (1200 × 630) for the social links, shown in the hover tooltip on the
- * home page. /link-preview/github, /link-preview/x, /link-preview/email.
+ * home page. /link-preview/github, /link-preview/x, /link-preview/linkedin, /link-preview/email.
  */
 
 const CARDS = {
@@ -27,19 +27,60 @@ const CARDS = {
     title: "@partharora9128",
     line: "Building in public, one post at a time.",
   },
+  linkedin: {
+    icon: FaLinkedin,
+    bg: "#0a66c2",
+    fg: "#ffffff",
+    muted: "#cfe3f7",
+    kicker: "linkedin.com",
+    title: "Parth Arora",
+    line: "Full-stack AI engineer. Let's connect.",
+  },
   email: {
     icon: MdEmail,
     bg: "#fcfaf6",
     fg: "#1c1917",
     muted: "#78716c",
     kicker: "Say hello",
-    title: "partharora.dev@gmail.com",
+    title: "partharora3068@gmail.com",
     line: "Good ideas deserve good conversations.",
   },
 } as const;
 
+/**
+ * The real share images, where the site has one: the page is read the way link-preview bots read it
+ * and its og:image / twitter:image is served from here. Only these fixed pages are ever fetched.
+ */
+const REAL_OG: Record<string, string> = {
+  x: "https://x.com/partharora9128",
+};
+
+async function realOgImage(page: string): Promise<Response | null> {
+  try {
+    const html = await fetch(page, {
+      headers: { "User-Agent": "facebookexternalhit/1.1" },
+      next: { revalidate: 86400 },
+    }).then((res) => (res.ok ? res.text() : ""));
+    const tag = html.match(/<meta[^>]+(?:property|name)="(?:og:image|twitter:image)"[^>]*>/i)?.[0];
+    const src = tag?.match(/content="([^"]+)"/i)?.[1]?.replace(/&amp;/g, "&");
+    if (!src?.startsWith("https://")) return null;
+    const image = await fetch(src, { next: { revalidate: 86400 } });
+    const type = image.headers.get("content-type") ?? "";
+    if (!image.ok || !type.startsWith("image/")) return null;
+    return new Response(image.body, {
+      headers: { "Content-Type": type, "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" },
+    });
+  } catch {
+    return null;
+  }
+}
+
 export async function GET(_request: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params;
+  const real = REAL_OG[name] ? await realOgImage(REAL_OG[name]) : null;
+  if (real) return real;
+
+  // No real share image (or it could not be fetched): draw our own card.
   const card = CARDS[name as keyof typeof CARDS];
   if (!card) return new Response("Not found", { status: 404 });
   const Icon = card.icon;

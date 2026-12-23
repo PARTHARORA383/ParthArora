@@ -6,15 +6,15 @@ import { AvatarGroup, AvatarGroupTooltip } from "@animate-ui/react/primitives/av
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { SiX } from "react-icons/si";
-import { GitHubGraph } from "@/components/github-graph";
+import { GitHubGraph, preloadContributions } from "@/components/github-graph";
 
 /** Set this to show the LinkedIn icon. */
 const LINKEDIN_URL = "";
 
 const SOCIALS = [
   { label: "X", href: "https://x.com/partharora9128", icon: SiX, image: "/link-preview/x", caption: "x.com/partharora9128" },
-  { label: "LinkedIn", href: LINKEDIN_URL, icon: FaLinkedin, image: "", caption: "linkedin.com" },
-  { label: "Email", href: "mailto:partharora.dev@gmail.com", icon: MdEmail, image: "/link-preview/email", caption: "partharora.dev@gmail.com" },
+  { label: "LinkedIn", href: LINKEDIN_URL, icon: FaLinkedin, image: "/link-preview/linkedin", caption: LINKEDIN_URL.replace(/^https?:\/\/(www\.)?/, "") },
+  { label: "Email", href: "mailto:partharora3068@gmail.com", icon: MdEmail, image: "/link-preview/email", caption: "partharora3068@gmail.com" },
   { label: "GitHub", href: "https://github.com/PARTHARORA383", icon: FaGithub, image: "", caption: "github.com/PARTHARORA383" },
 ].filter((s) => s.href);
 
@@ -32,19 +32,20 @@ export function SocialLinks() {
     for (const s of SOCIALS) {
       if (s.image) new window.Image().src = s.image;
     }
+    void preloadContributions("partharora383");
   }, []);
 
   return (
-    <AvatarGroup className="gap-6" translate={0} side="top" sideOffset={14} aria-label="Find me on">
+    <AvatarGroup className="-ml-2" translate={0} closeDelay={120} side="top" sideOffset={8} aria-label="Find me on">
       {SOCIALS.map(({ label, href, icon: Icon, image, caption }) => (
         <a
           key={label}
           href={href}
           aria-label={label}
           {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className="flex text-foreground"
+          className="flex p-2 text-foreground"
         >
-          <Icon className="size-7" />
+          <Icon className="size-6" />
           <AvatarGroupTooltip className={CARD_CLASS}>
             {label === "GitHub" ? (
               <GitHubGraph username="partharora383" />
