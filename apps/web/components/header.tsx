@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { motion, useSpring, useTransform, animate } from "motion/react";
+import { motion, animate } from "motion/react";
+import { cn } from "@/lib/utils";
 
-export function Header({ heading, count }: { heading: string; count: number }) {
+export function Header({ heading, count, className }: { heading: string; count: number; className?: string }) {
   const [display, setDisplay] = useState(0);
 
   useEffect(() => {
@@ -16,7 +17,7 @@ export function Header({ heading, count }: { heading: string; count: number }) {
 
   return (
     <div className="flex items-center gap-3 mb-8">
-      <h1 className="text-xl font-medium shrink-0">{heading}</h1>
+      <h1 className={cn("text-xl font-medium shrink-0", className)}>{heading}</h1>
 
       {/* Line */}
       <svg
@@ -36,7 +37,7 @@ export function Header({ heading, count }: { heading: string; count: number }) {
       </svg>
       {/* Animated count */}
       <motion.span
-        className="text-xl font-medium tabular-nums shrink-0"
+        className={cn("text-xl font-medium tabular-nums shrink-0", className)}
         style={{ color: "rgba(0,0,0,0.25)" }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

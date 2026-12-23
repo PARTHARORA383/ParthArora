@@ -63,21 +63,21 @@ const DODO_PULL_REQUESTS = [
 export default function ExperiencePage() {
   return (
     <div className="px-4 py-10">
-      <Header count={2} heading={"Experience"} />
+      <Header count={2} heading={"Experience"} className="text-lg" />
 
       <div className="space-y-14">
 
       <WorkCard id="ThoughtSol">
         <WorkCardBody className="space-y-4">
           <div className="space-y-1">
-            <p className="text-sm text-muted-foreground font-medium">
+            <p className="text-[15px] text-muted-foreground">
               January 2026 - Present, Noida (Onsite)
             </p>
 
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <WorkCardTitle className="text-base font-medium">
+              <WorkCardTitle className="text-lg font-medium">
                 Founding Engineer{" "}
-                <span className="text-muted-foreground">
+                <span>
                   at ThoughtSol Infotech Ltd.
                 </span>
               </WorkCardTitle>
@@ -122,20 +122,20 @@ export default function ExperiencePage() {
                     className="opacity-50 group-hover:opacity-80 transition-opacity"
                   />
                 </a>
-                <ul className="list-[circle] pl-5 space-y-3 text-base marker:text-muted-foreground">
+                <ul className="list-[circle] pl-5 space-y-3 text-base leading-relaxed text-muted-foreground marker:text-muted-foreground">
                   <li>
                     Built a{" "}
-                    <span className="text-foreground font-medium">
+                    <span className="text-foreground">
                       RAG-based HR assistant
                     </span>{" "}
                     on FastAPI, embedding policy docs into{" "}
-                    <span className="text-foreground font-medium">Azure AI Search</span> for
+                    <span className="text-foreground">Azure AI Search</span> for
                     grounded, streaming answers via{" "}
-                    <span className="text-foreground font-medium">Azure OpenAI</span>.
+                    <span className="text-foreground">Azure OpenAI</span>.
                   </li>
                   <li>
                     Built an AI agent that{" "}
-                    <span className="text-foreground font-medium">
+                    <span className="text-foreground">
                       turns employee complaints into structured, prioritized
                       tickets
                     </span>
@@ -143,9 +143,9 @@ export default function ExperiencePage() {
                   </li>
                   <li>
                     Owned the system end-to-end:{" "}
-                    <span className="text-foreground font-medium">FastAPI</span> backend,{" "}
-                    <span className="text-foreground font-medium">Azure DevOps</span> infra, and a{" "}
-                    <span className="text-foreground font-medium">Next.js</span> frontend with streaming
+                    <span className="text-foreground">FastAPI</span> backend,{" "}
+                    <span className="text-foreground">Azure DevOps</span> infra, and a{" "}
+                    <span className="text-foreground">Next.js</span> frontend with streaming
                     chat and role-based ticket dashboards.
                   </li>
                 </ul>
@@ -161,7 +161,7 @@ export default function ExperiencePage() {
                 <p className="text-base font-medium text-foreground">
                   BSV-AI — Clinical Research Voice Interview Platform
                 </p>
-                <ul className="list-[circle] pl-5 space-y-3 text-base marker:text-muted-foreground">
+                <ul className="list-[circle] pl-5 space-y-3 text-base leading-relaxed text-muted-foreground marker:text-muted-foreground">
                   <li>
                     Built the real-time voice pipeline for an AI-driven
                     interview agent — wiring ElevenLabs STT/TTS into a Python
@@ -198,14 +198,14 @@ export default function ExperiencePage() {
         <WorkCard id="team-shiksha">
           <WorkCardBody className="space-y-4">
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground font-medium">
+              <p className="text-[15px] text-muted-foreground">
                 December 2025 - March 2026, Remote
               </p>
 
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <WorkCardTitle className="text-base font-medium">
+                <WorkCardTitle className="text-lg font-medium">
                   Contributor{" "}
-                  <span className="text-muted-foreground">
+                  <span>
                     at Team Shiksha (RSVP)
                   </span>
                 </WorkCardTitle>
@@ -291,7 +291,7 @@ export default function ExperiencePage() {
                         </a>
                       </div>
 
-                      <AccordionContent className="pt-2 pb-2 text-muted-foreground">
+                      <AccordionContent className="pt-2 pb-2 text-base leading-relaxed text-muted-foreground">
                         {pr.description}
                       </AccordionContent>
                     </div>
@@ -313,14 +313,14 @@ export default function ExperiencePage() {
         <WorkCard id="dodo-payments">
           <WorkCardBody className="space-y-4">
             <div className="space-y-1">
-              <p className="text-sm text-muted-foreground font-medium">
+              <p className="text-[15px] text-muted-foreground">
                 October 2025 - November 2025, Remote
               </p>
 
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <WorkCardTitle className="text-base font-medium">
+                <WorkCardTitle className="text-lg font-medium">
                   Contributor{" "}
-                  <span className="text-muted-foreground">
+                  <span>
                     at Dodo Payments (billingSDK)
                   </span>
                 </WorkCardTitle>
@@ -394,7 +394,7 @@ export default function ExperiencePage() {
                         </a>
                       </div>
 
-                      <AccordionContent className="pt-2 pb-2 text-muted-foreground">
+                      <AccordionContent className="pt-2 pb-2 text-base leading-relaxed text-muted-foreground">
                         {pr.description}
                       </AccordionContent>
                     </div>
