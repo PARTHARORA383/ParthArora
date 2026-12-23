@@ -29,6 +29,20 @@ function Stack({ children, bg, label }: { children: React.ReactNode; bg: string;
   );
 }
 
+/** A highlighter stroke behind a few words. */
+function Mark({ children, className }: { children: React.ReactNode; className: string }) {
+  return (
+    <span className="relative inline-block px-1 whitespace-nowrap">
+      <span
+        aria-hidden
+        className={`absolute inset-x-0 top-[38%] bottom-[2%] -rotate-[0.6deg] ${className}`}
+        style={{ clipPath: "polygon(1% 12%, 99% 0, 100% 88%, 0 100%)" }}
+      />
+      <span className="relative">{children}</span>
+    </span>
+  );
+}
+
 /** Motion's mark: three yellow slanted bars. */
 function MotionMark() {
   return (
@@ -45,17 +59,9 @@ export function Intro() {
       <Image src="/avatar.png" alt="Parth Arora" width={96} height={96} priority className="size-24 rounded-3xl bg-[#ece6ff] object-cover" />
 
       <h1 className="mt-6 max-w-2xl text-2xl leading-snug font-medium tracking-[-0.01em] md:text-[28px]">
-        hey, i&apos;m parth arora. i started out as a frontend developer and grew into a full-stack ai
-        engineer, turning ideas into polished, professional interfaces. i ship{" "}
-        <span className="relative inline-block px-1 whitespace-nowrap">
-          {/* a highlighter stroke behind the words */}
-          <span
-            aria-hidden
-            className="absolute inset-x-0 top-[38%] bottom-[2%] -rotate-[0.6deg] bg-fuchsia-200 dark:bg-fuchsia-500/35"
-            style={{ clipPath: "polygon(1% 12%, 99% 0, 100% 88%, 0 100%)" }}
-          />
-          <span className="relative">mvps in under a week.</span>
-        </span>
+        hey, i&apos;m parth arora. i started out as a frontend developer and grew into a{" "}
+        <Mark className="bg-yellow-200 dark:bg-yellow-400/35">full-stack ai engineer</Mark>, turning ideas into polished, professional interfaces. i ship{" "}
+        <Mark className="bg-fuchsia-200 dark:bg-fuchsia-500/35">mvps in under a week.</Mark>
       </h1>
 
       <div className="mt-8 space-y-3 text-lg leading-relaxed md:text-xl">
