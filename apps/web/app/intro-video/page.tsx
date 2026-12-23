@@ -12,10 +12,19 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
  * finally climbs a ladder of the jobs that got me here. Lots of empty space: nothing is zoomed in.
  */
 
-const W = 1920;
-const H = 1080;
-const CX = W / 2;
-const CY = H / 2;
+// The frame: 16:9 by default, 9:16 with ?vertical=1. Set once after mount, before the first real frame.
+let W = 1920;
+let H = 1080;
+let CX = W / 2;
+let CY = H / 2;
+let VERT = false;
+function setLayout(vertical: boolean) {
+  VERT = vertical;
+  W = vertical ? 1080 : 1920;
+  H = vertical ? 1920 : 1080;
+  CX = W / 2;
+  CY = H / 2;
+}
 const DURATION = 15;
 
 const BLACK = "#000000";
@@ -110,7 +119,7 @@ function InlineAvatar({ size, scale = 1 }: { size: number; scale?: number }) {
 }
 
 /** "left (avatar) right", centred; the two halves slide in from either side, the avatar pops. */
-function Sentence({ t, at, left, right, color, size = 84, y = CY, mark }: { t: number; at: number; left: React.ReactNode; right: React.ReactNode; color: string; size?: number; y?: number; mark?: { side: "left" | "right"; bg: string; at: number } }) {
+function Sentence({ t, at, left, right, color, size = VERT ? 62 : 84, y = CY, mark }: { t: number; at: number; left: React.ReactNode; right: React.ReactNode; color: string; size?: number; y?: number; mark?: { side: "left" | "right"; bg: string; at: number } }) {
   const a = pop(span(t, at + 0.02, at + 0.32));
   const l = easeOut(span(t, at + 0.08, at + 0.38));
   const r = easeOut(span(t, at + 0.16, at + 0.46));
@@ -250,17 +259,35 @@ function Scene({ t }: { t: number }) {
         </div>
       );
     };
+    const name = (
+      <div className="mx-6 flex items-center gap-4">
+        <InlineAvatar size={84} scale={pop(span(t, S.chips, S.chips + 0.3))} />
+        <span className="text-[56px] font-semibold" style={{ color: INK, letterSpacing: -1.8 }}>
+          Parth Arora
+        </span>
+      </div>
+    );
+    if (VERT) {
+      return (
+        <Stage bg={LIGHT}>
+          <div className="absolute left-0 right-0 flex justify-center" style={{ top: CY - 130, height: 100 }}>
+            {name}
+          </div>
+          <div className="absolute left-0 right-0 flex items-center justify-center gap-4" style={{ top: CY + 30, height: 100 }}>
+            {chip(0)}
+            {chip(1)}
+            {chip(2)}
+            {chip(3)}
+          </div>
+        </Stage>
+      );
+    }
     return (
       <Stage bg={LIGHT}>
         <div className="absolute left-0 right-0 flex items-center justify-center gap-5" style={{ top: CY - 50, height: 100 }}>
           {chip(0)}
           {chip(1)}
-          <div className="mx-6 flex items-center gap-4">
-            <InlineAvatar size={84} scale={pop(span(t, S.chips, S.chips + 0.3))} />
-            <span className="text-[56px] font-semibold" style={{ color: INK, letterSpacing: -1.8 }}>
-              Parth Arora
-            </span>
-          </div>
+          {name}
           {chip(2)}
           {chip(3)}
         </div>
@@ -276,8 +303,8 @@ function Scene({ t }: { t: number }) {
         {CRAFTS.map((c, i) => {
           const a = (i / CRAFTS.length) * Math.PI * 2 + spin - Math.PI / 2;
           const p = pop(span(t, S.orbit + i * 0.05, S.orbit + i * 0.05 + 0.35));
-          const x = CX + Math.cos(a) * 560;
-          const y = CY + Math.sin(a) * 330;
+          const x = CX + Math.cos(a) * (VERT ? 360 : 560);
+          const y = CY + Math.sin(a) * (VERT ? 560 : 330);
           return (
             // eslint-disable-next-line @next/next/no-img-element -- frame-exact render
             <img
@@ -300,15 +327,21 @@ function Scene({ t }: { t: number }) {
   // 7. craft overlay: three clips playing in floating windows
   if (t < S.mvp) {
     const local = t - S.craft;
-    const picks = [
-      { c: CRAFTS[2]!, x: CX - 590, y: CY + 40, w: 520, h: 340, rot: -4, at: 0.12 },
-      { c: CRAFTS[0]!, x: CX, y: CY + 10, w: 640, h: 420, rot: 0, at: 0 },
-      { c: CRAFTS[7]!, x: CX + 590, y: CY + 40, w: 520, h: 340, rot: 4, at: 0.22 },
-    ];
+    const picks = VERT
+      ? [
+          { c: CRAFTS[2]!, x: CX - 40, y: CY - 500, w: 740, h: 400, rot: -3, at: 0.12 },
+          { c: CRAFTS[0]!, x: CX, y: CY, w: 840, h: 470, rot: 0, at: 0 },
+          { c: CRAFTS[7]!, x: CX + 40, y: CY + 500, w: 740, h: 400, rot: 3, at: 0.22 },
+        ]
+      : [
+          { c: CRAFTS[2]!, x: CX - 590, y: CY + 40, w: 520, h: 340, rot: -4, at: 0.12 },
+          { c: CRAFTS[0]!, x: CX, y: CY + 10, w: 640, h: 420, rot: 0, at: 0 },
+          { c: CRAFTS[7]!, x: CX + 590, y: CY + 40, w: 520, h: 340, rot: 4, at: 0.22 },
+        ];
     return (
       <Stage bg="#0A0A0A">
         <div className="absolute inset-0" style={{ backgroundImage: "radial-gradient(rgba(255,255,255,0.07) 1.2px, transparent 1.2px)", backgroundSize: "28px 28px" }} />
-        <div className="absolute left-0 right-0 flex items-center justify-center gap-4" style={{ top: 96, opacity: easeOut(span(t, S.craft, S.craft + 0.3)) }}>
+        <div className="absolute left-0 right-0 flex items-center justify-center gap-4" style={{ top: VERT ? 150 : 96, opacity: easeOut(span(t, S.craft, S.craft + 0.3)) }}>
           <InlineAvatar size={56} />
           <span className="text-[30px] font-medium text-white" style={{ letterSpacing: -0.5 }}>
             crafted by Parth
@@ -323,7 +356,7 @@ function Scene({ t }: { t: number }) {
             </Window>
           );
         })}
-        <div className="absolute left-0 right-0 text-center text-[22px]" style={{ bottom: 80, color: "rgba(255,255,255,0.5)", fontFamily: MONO, opacity: easeOut(span(t, S.craft + 0.5, S.craft + 0.8)) }}>
+        <div className="absolute left-0 right-0 text-center text-[22px]" style={{ bottom: VERT ? 140 : 80, color: "rgba(255,255,255,0.5)", fontFamily: MONO, opacity: easeOut(span(t, S.craft + 0.5, S.craft + 0.8)) }}>
           ui.partharora.in
         </div>
       </Stage>
@@ -335,14 +368,14 @@ function Scene({ t }: { t: number }) {
     const local = t - S.mvp;
     const rise = (d: number) => easeOut(span(local, 0.25 + d, 0.65 + d));
     const shots = [
-      { src: "/projects/taskboard-og.png", label: "tasks.partharora.in", x: CX - 330, rot: -3, d: 0 },
-      { src: "/projects/usefork-og.jpg", label: "ui.partharora.in", x: CX + 330, rot: 3, d: 0.08 },
+      { src: "/projects/taskboard-og.png", label: "tasks.partharora.in", x: VERT ? CX - 40 : CX - 330, top: VERT ? CY - 330 : CY - 20, rot: -3, d: 0 },
+      { src: "/projects/usefork-og.jpg", label: "ui.partharora.in", x: VERT ? CX + 40 : CX + 330, top: VERT ? CY + 140 : CY - 20, rot: 3, d: 0.08 },
     ];
     return (
       <Stage bg={CREAM}>
-        <Sentence t={t} at={S.mvp} left="MVPs" right="under a week." color={INK} y={CY - 200} size={76} mark={{ side: "right", bg: PINK, at: S.mvp + 0.35 }} />
+        <Sentence t={t} at={S.mvp} left="MVPs" right="under a week." color={INK} y={VERT ? CY - 560 : CY - 200} size={VERT ? 62 : 76} mark={{ side: "right", bg: PINK, at: S.mvp + 0.35 }} />
         {shots.map((s) => (
-          <Window key={s.src} label={s.label} style={{ left: s.x - 290, top: mix(H + 40, CY - 20, rise(s.d)), width: 580, height: 340, transform: `rotate(${s.rot}deg)` }}>
+          <Window key={s.src} label={s.label} style={{ left: s.x - (VERT ? 380 : 290), top: mix(H + 40, s.top, rise(s.d)), width: VERT ? 760 : 580, height: VERT ? 430 : 340, transform: `rotate(${s.rot}deg)` }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- frame-exact render */}
             <img src={s.src} alt="" className="block size-full object-cover object-top" />
           </Window>
@@ -361,7 +394,7 @@ function Scene({ t }: { t: number }) {
       { title: "Full-stack AI engineer", sub: "now", top: true },
     ];
     const GAP = 170;
-    const LX = CX - 230; // ladder centre line
+    const LX = CX - (VERT ? 270 : 230); // ladder centre line
     const RAIL = 64; // half the ladder's width
     const climbAt = [0.3, 0.8, 1.3, 1.8]; // seconds into the scene, one per step up
     const local = t - S.ladder;
@@ -417,7 +450,7 @@ function Scene({ t }: { t: number }) {
     <Stage bg={BLACK}>
       <div className="absolute left-0 right-0 flex items-center justify-center gap-6" style={{ top: CY - 90, height: 120 }}>
         <InlineAvatar size={104} scale={a} />
-        <span className="text-[92px] font-semibold" style={{ color: WHITE, letterSpacing: -3, opacity: name, clipPath: `inset(0 ${(1 - name) * 100}% 0 0)` }}>
+        <span className="font-semibold" style={{ fontSize: VERT ? 76 : 92, color: WHITE, letterSpacing: -3, opacity: name, clipPath: `inset(0 ${(1 - name) * 100}% 0 0)` }}>
           Parth Arora
         </span>
       </div>
@@ -463,7 +496,9 @@ export default function IntroVideoPage() {
 
   // Render mode: the capture script drives time and waits for the frame to paint.
   useEffect(() => {
-    const isRender = new URLSearchParams(window.location.search).has("render");
+    const params = new URLSearchParams(window.location.search);
+    const isRender = params.has("render");
+    setLayout(params.get("vertical") === "1");
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after mount, avoids a hydration mismatch
     setRender(isRender);
     window.__duration = DURATION;

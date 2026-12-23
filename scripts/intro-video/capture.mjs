@@ -1,5 +1,6 @@
 // Renders the intro video page (apps/web/app/intro-video) to PNG frames with headless Chrome.
 //   node scripts/intro-video/capture.mjs <outDir> [fps=30] [url=http://localhost:3000/intro-video?render=1] [times...]
+// For the vertical cut pass the url http://localhost:3000/intro-video?render=1&vertical=1
 // With times given, only those moments are captured (for checking frames).
 import { spawn } from "node:child_process"
 import { mkdirSync, writeFileSync } from "node:fs"
@@ -28,7 +29,11 @@ const send = (method, params = {}) => new Promise((r) => { const i = ++id; waiti
 const evaluate = async (expression) => (await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true })).result?.result?.value
 
 await send("Page.enable")
-await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false })
+// ?vertical=1 in the url renders the 9:16 cut.
+const vertical = /[?&]vertical=1/.test(url)
+const FW = vertical ? 1080 : 1920
+const FH = vertical ? 1920 : 1080
+await send("Emulation.setDeviceMetricsOverride", { width: FW, height: FH, deviceScaleFactor: 1, mobile: false })
 await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] })
 await send("Page.navigate", { url })
 for (let i = 0; i < 80 && !(await evaluate("!!window.__ready")); i++) await sleep(250)
@@ -42,7 +47,7 @@ for (const [i, time] of list.entries()) {
     await evaluate(`window.__seek(${time})`)
     // Pictures first shown at this moment (avatars) must be loaded before the shot.
     await evaluate("Promise.all([...document.images].map((im) => im.complete ? 0 : new Promise((r) => { im.onload = im.onerror = r })))")
-    const { result } = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: 1920, height: 1080, scale: 1 } })
+    const { result } = await send("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: FW, height: FH, scale: 1 } })
     const name = times.length ? `t-${time.toFixed(2)}.png` : `frame-${String(i).padStart(4, "0")}.png`
     writeFileSync(`${outDir}/${name}`, Buffer.from(result.data, "base64"))
 }
