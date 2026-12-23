@@ -13,6 +13,8 @@ import {
   SiNodedotjs,
   SiElevenlabs,
   SiShadcnui,
+  SiCloudflare,
+  SiPostgresql,
 } from "react-icons/si";
 
 export const TECH_ICONS: Record<
@@ -33,6 +35,8 @@ export const TECH_ICONS: Record<
   Node: { icon: SiNodedotjs, color: "#5FA04E" },
   ElevenLabs: { icon: SiElevenlabs, color: "#FFFFFF" },
   shadcn: { icon: SiShadcnui, color: "#FFFFFF" },
+  Cloudflare: { icon: SiCloudflare, color: "#F38020" },
+  Postgres: { icon: SiPostgresql, color: "#4169E1" },
 };
 
 export function TechPill({ tech }: { tech: string }) {

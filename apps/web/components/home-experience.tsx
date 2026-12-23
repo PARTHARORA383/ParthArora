@@ -7,7 +7,7 @@ import { TechPill } from "@/components/tech-pill";
 const YELLOW = "bg-yellow-200 dark:bg-yellow-400/35";
 const FUCHSIA = "bg-fuchsia-200 dark:bg-fuchsia-500/35";
 
-const STACK = ["Python", "FastAPI", "Azure", "Next.js", "TypeScript", "ElevenLabs"];
+const STACK = ["Python", "FastAPI", "Azure", "Cloudflare", "Next.js", "TypeScript", "Postgres", "ElevenLabs"];
 
 /** A project name that opens its case study: dotted underline, solid on hover. */
 function ProjectLink({ href, children }: { href: string; children: React.ReactNode }) {
@@ -50,7 +50,7 @@ export function HomeExperience() {
           production.
         </li>
         <li>
-          Shipped <Mark className={YELLOW}>6 proofs of concept</Mark> to test new AI product ideas.
+          Shipped <Mark className={YELLOW}>6 MVPs</Mark> on Azure and Cloudflare, with Next.js, FastAPI and Postgres.
         </li>
       </ul>
 
