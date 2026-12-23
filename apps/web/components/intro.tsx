@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { LinkPreview } from "@/components/link-preview";
+import { GitHubActivity } from "@/components/ui/github-activity";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { SiX } from "react-icons/si";
@@ -11,7 +12,7 @@ const SOCIALS = [
   { label: "X", href: "https://x.com/partharora9128", icon: SiX, image: "/link-preview/x", caption: "x.com/partharora9128" },
   { label: "LinkedIn", href: LINKEDIN_URL, icon: FaLinkedin, image: "", caption: "linkedin.com" },
   { label: "Email", href: "mailto:partharora.dev@gmail.com", icon: MdEmail, image: "/link-preview/email", caption: "partharora.dev@gmail.com" },
-  { label: "GitHub", href: "https://github.com/PARTHARORA383", icon: FaGithub, image: "/link-preview/github", caption: "github.com/PARTHARORA383" },
+  { label: "GitHub", href: "https://github.com/PARTHARORA383", icon: FaGithub, image: "/link-preview/github", caption: "github.com/PARTHARORA383", activity: true },
 ].filter((s) => s.href);
 
 /** A highlighter stroke behind a few words. */
@@ -56,9 +57,18 @@ export function Intro() {
       </div>
 
       <div className="mt-10 flex items-center gap-6">
-        {SOCIALS.map(({ label, href, icon: Icon, image, caption }) =>
+        {SOCIALS.map(({ label, href, icon: Icon, image, caption, ...rest }) =>
           image ? (
-            <LinkPreview key={label} href={href} image={image} caption={caption} label={label} className="text-foreground transition-opacity hover:opacity-60">
+            <LinkPreview
+              key={label}
+              href={href}
+              image={image}
+              // GitHub shows the live contribution graph instead of a card
+              preview={"activity" in rest ? <GitHubActivity username="partharora383" months={6} cellSize={10} className="rounded-lg" /> : undefined}
+              caption={caption}
+              label={label}
+              className="text-foreground transition-opacity hover:opacity-60"
+            >
               <Icon className="size-7" />
             </LinkPreview>
           ) : (
