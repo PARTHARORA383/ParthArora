@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PillButton } from "ui/components/pill-button";
 import { Folder } from "@/components/folder";
@@ -138,6 +139,12 @@ export default function HomePage() {
                 )}
             </main>
             )}
+
+            <footer className="flex shrink-0 items-center justify-center px-4 py-3 text-[13px] text-muted-foreground">
+                <Link href="/changelog" className="transition-colors hover:text-foreground">
+                    Changelog
+                </Link>
+            </footer>
 
             <TaskboardNameDialog
                 open={adding}
