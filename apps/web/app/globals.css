@@ -64,29 +64,10 @@
   }
 }
 
-/*
- * Home page: the blue scheme. Deep blue page, white type, a light blue second line in headings, and
- * translucent white for quiet surfaces, so every token-based component (pills, links, the nav) follows.
- */
-.home-blue {
-  --page-blue: #1442e6;
+/* Accent for the second line of headings: the reference blue, lighter on dark. */
+:root {
+  --accent-line: #1442e6;
+}
+.dark {
   --accent-line: #8faeff;
-  --background: var(--page-blue);
-  --foreground: #ffffff;
-  --muted-foreground: rgb(255 255 255 / 0.65);
-  --secondary: rgb(255 255 255 / 0.1);
-  --secondary-foreground: #ffffff;
-  --muted: rgb(255 255 255 / 0.1);
-  --muted2: rgb(255 255 255 / 0.14);
-  --border: rgb(255 255 255 / 0.15);
-  --ring: rgb(255 255 255 / 0.5);
-  background-color: var(--background);
-  color: var(--foreground);
-}
-.dark .home-blue {
-  --page-blue: #0f33b8;
-  --accent-line: #7f9ff5;
-}
-.home-blue [data-variant="secondary"] {
-  box-shadow: none;
 }

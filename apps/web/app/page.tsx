@@ -242,7 +242,7 @@ export default function HomePage() {
 
           {/* One blue pill for the main action, quiet pills for the rest. */}
           <div className="flex flex-wrap items-center gap-2 pt-3 pb-6">
-            <PillButton asChild className="[--primary:#ffffff] [--primary-foreground:var(--page-blue)] border-white bg-none shadow-none">
+            <PillButton asChild>
               <a href="mailto:partharora.dev@gmail.com">
                 <Mail />
                 Email me
