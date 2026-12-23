@@ -12,14 +12,29 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "ui/components/accordion";
-import { IconTooltip } from "@/components/icon-tooltip";
 import { TechPill } from "@/components/tech-pill";
 import { NavigationBack } from "@/components/navigation-back-button";
 import { Header } from "@/components/header";
+import { Mark } from "@/components/mark";
 import Link from "next/link";
 import { PillButton } from "ui/components/pill-button";
 
 import { Globe, Github, Twitter, GitBranch, GitMerge, ArrowUpRight } from "lucide-react";
+
+/** A plain icon link (no tooltip card): muted, full colour on hover. */
+function IconLink({ href, label, children }: { href: string; label: string; children: React.ReactNode }) {
+  const external = href.startsWith("http");
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+      className="p-1.5 text-muted-foreground transition-colors hover:text-foreground"
+    >
+      {children}
+    </a>
+  );
+}
 
 const RSVP_PULL_REQUESTS = [
   {
@@ -78,33 +93,18 @@ export default function ExperiencePage() {
 
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <WorkCardTitle className="text-lg font-medium">
-                Founding Engineer{" "}
-                <span>
-                  at ThoughtSol Infotech Ltd.
-                </span>
+                Founding Engineer at{" "}
+                <Mark className="bg-yellow-200 dark:bg-yellow-400/35">ThoughtSol Infotech Ltd.</Mark>
               </WorkCardTitle>
 
               <div className="flex items-center">
-                <IconTooltip
-                  icon={
-                    <Globe size={16} className="opacity-60 cursor-pointer" />
-                  }
-                  text="Visit"
-                  href={"#work"}
-                  position="bottom"
-                />
+                <IconLink href="#work" label="Visit">
+                  <Globe size={16} />
+                </IconLink>
 
-                <IconTooltip
-                  icon={
-                    <Twitter
-                      size={16}
-                      className="opacity-60 cursor-pointer"
-                    />
-                  }
-                  text="Twitter"
-                  href={"#work"}
-                  position="bottom"
-                />
+                <IconLink href="#work" label="Twitter">
+                  <Twitter size={16} />
+                </IconLink>
               </div>
             </div>
 
@@ -222,41 +222,17 @@ export default function ExperiencePage() {
                 </WorkCardTitle>
 
                 <div className="flex items-center">
-                  <IconTooltip
-                    icon={
-                      <Globe
-                        size={16}
-                        className="opacity-60 cursor-pointer"
-                      />
-                    }
-                    text="Visit"
-                    href="https://team.shiksha/"
-                    position="bottom"
-                  />
+                  <IconLink href="https://team.shiksha/" label="Visit">
+                  <Globe size={16} />
+                </IconLink>
 
-                  <IconTooltip
-                    icon={
-                      <Twitter
-                        size={16}
-                        className="opacity-60 cursor-pointer"
-                      />
-                    }
-                    text="Twitter"
-                    href="#"
-                    position="bottom"
-                  />
+                  <IconLink href="#" label="Twitter">
+                  <Twitter size={16} />
+                </IconLink>
 
-                  <IconTooltip
-                    icon={
-                      <Github
-                        size={16}
-                        className="opacity-60 cursor-pointer"
-                      />
-                    }
-                    text="Github"
-                    href="#"
-                    position="bottom"
-                  />
+                  <IconLink href="#" label="Github">
+                  <Github size={16} />
+                </IconLink>
                 </div>
               </div>
             </div>
@@ -337,29 +313,13 @@ export default function ExperiencePage() {
                 </WorkCardTitle>
 
                 <div className="flex items-center">
-                  <IconTooltip
-                    icon={
-                      <Globe
-                        size={16}
-                        className="opacity-60 cursor-pointer"
-                      />
-                    }
-                    text="Visit"
-                    href="https://github.com/dodopayments/billingsdk"
-                    position="bottom"
-                  />
+                  <IconLink href="https://github.com/dodopayments/billingsdk" label="Visit">
+                  <Globe size={16} />
+                </IconLink>
 
-                  <IconTooltip
-                    icon={
-                      <Github
-                        size={16}
-                        className="opacity-60 cursor-pointer"
-                      />
-                    }
-                    text="Github"
-                    href="https://github.com/dodopayments/billingsdk"
-                    position="bottom"
-                  />
+                  <IconLink href="https://github.com/dodopayments/billingsdk" label="Github">
+                  <Github size={16} />
+                </IconLink>
                 </div>
               </div>
             </div>
