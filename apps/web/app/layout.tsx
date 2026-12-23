@@ -14,15 +14,27 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "Full-stack AI engineer shipping polished MVPs under a week.";
+
+// The tab icon and share image come from app/icon.tsx, app/apple-icon.tsx and
+// app/opengraph-image.tsx; metadataBase makes their URLs absolute for link previews.
 export const metadata: Metadata = {
-  icons: {
-    icon: "/favicon.svg",
-  },
+  metadataBase: new URL("https://partharora.in"),
   title: "Parth Arora | Frontend Developer",
-  description: "Frontend Developer",
+  description: DESCRIPTION,
   openGraph: {
-    title: "Parth Arora — Frontend Developer",
-    images: "/og-image.png",
+    title: "Parth Arora",
+    description: DESCRIPTION,
+    url: "/",
+    siteName: "Parth Arora",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Parth Arora",
+    description: DESCRIPTION,
+    creator: "@partharora9128",
   },
 };
 

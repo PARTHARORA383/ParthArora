@@ -9,42 +9,42 @@ const craftVideos = [
   {
     title: "Interactive Carousal",
     src: "/videos/craft1.mp4",
-    href: "https://usefork.dev/docs/carousal01",
+    href: "https://ui.partharora.in/docs/carousal01",
   },
   {
     title: "Hold To Delete",
     src: "/videos/craft2.mp4",
-    href: "https://usefork.dev/docs/cool-buttons",
+    href: "https://ui.partharora.in/docs/cool-buttons",
   },
   {
     title: "Parallax Images",
     src: "/videos/craft3.mp4",
-    href: "https://usefork.dev/docs/parallax-images",
+    href: "https://ui.partharora.in/docs/parallax-images",
   },
   {
     title: "Side Navigation",
     src: "/videos/craft4.mp4",
-    href: "https://usefork.dev/docs/side-navigation",
+    href: "https://ui.partharora.in/docs/side-navigation",
   },
   {
     title: "Stopwatch",
     src: "/videos/craft6.mp4",
-    href: "https://usefork.dev/docs/stopwatch",
+    href: "https://ui.partharora.in/docs/stopwatch",
   },
   {
     title: "Hover Marquee ",
     src: "/videos/craft7.mp4",
-    href: "https://usefork.dev/docs/text-hover-marquee",
+    href: "https://ui.partharora.in/docs/text-hover-marquee",
   },
   {
     title: "Save Toggle",
     src: "/videos/craft8.mp4",
-    href: "https://usefork.dev/docs/save-toggle",
+    href: "https://ui.partharora.in/docs/save-toggle",
   },
   {
     title: "Flip Card",
     src: "/videos/craft9.mp4",
-    href: "https://usefork.dev/docs/flip-card-hover",
+    href: "https://ui.partharora.in/docs/flip-card-hover",
   },
 ];
 
