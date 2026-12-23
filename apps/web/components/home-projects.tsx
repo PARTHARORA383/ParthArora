@@ -6,6 +6,9 @@ type Project = {
   href: string;
   /** Hero image, shown 4:3 (cropped to the centre). Without one the frame shows a grid and "Coming soon". */
   image?: string;
+  /** Nudge the image inside its frame (e.g. a translate), with the colour that fills the gap it leaves. */
+  imageClassName?: string;
+  imageBackground?: string;
   /** The lead in full strength, the rest softer. */
   lead: string;
   rest: string;
@@ -16,6 +19,8 @@ const PROJECTS: Project[] = [
     title: "Taskboard",
     href: "https://tasks.partharora.in",
     image: "/projects/taskboard-og.png",
+    imageClassName: "translate-y-[8%]",
+    imageBackground: "#fafaf9",
     lead: "Boards, tasks and live presence for small teams.",
     rest: " Built it for myself, now my whole team runs on it.",
   },
@@ -48,13 +53,15 @@ function ProjectCard({ project }: { project: Project }) {
         <Corner className="-right-2 -bottom-2" />
 
         {project.image ? (
-          <Image
-            src={project.image}
-            alt={`${project.title} hero`}
-            fill
-            sizes="(min-width: 768px) 360px, 100vw"
-            className="object-cover transition-opacity group-hover:opacity-90"
-          />
+          <div className="absolute inset-0 overflow-hidden" style={{ backgroundColor: project.imageBackground }}>
+            <Image
+              src={project.image}
+              alt={`${project.title} hero`}
+              fill
+              sizes="(min-width: 768px) 360px, 100vw"
+              className={`object-cover transition-opacity group-hover:opacity-90 ${project.imageClassName ?? ""}`}
+            />
+          </div>
         ) : (
           <div
             className="flex size-full items-center justify-center text-lg text-muted-foreground"
