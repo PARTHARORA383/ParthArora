@@ -80,6 +80,7 @@ const DODO_PULL_REQUESTS = [
 export default function ExperiencePage() {
   return (
     <div className="px-4 py-10">
+      <NavigationBack />
       <Header count={2} heading={"Experience"} className="text-lg" />
 
       <div className="space-y-14">
