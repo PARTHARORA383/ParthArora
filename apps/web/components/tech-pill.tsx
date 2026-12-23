@@ -43,9 +43,9 @@ export function TechPill({ tech }: { tech: string }) {
       {Icon && (
         <span
           className="flex items-center justify-center w-5 h-5 rounded-md"
-          style={{ backgroundColor: `${entry.color}1A` }}
+          style={{ backgroundColor: entry.color === "#FFFFFF" ? "color-mix(in srgb, currentColor 10%, transparent)" : `${entry.color}1A` }}
         >
-          <Icon size={13} color={entry.color} />
+          <Icon size={13} color={entry.color === "#FFFFFF" ? "currentColor" : entry.color} />
         </span>
       )}
       {tech}

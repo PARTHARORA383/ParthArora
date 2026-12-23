@@ -8,11 +8,12 @@ import {
   AnimatedCardHeader,
 } from "@/components/animated-card";
 import { Intro } from "@/components/intro";
+import { HomeExperience } from "@/components/home-experience";
 import { Navbar } from "@/components/navbar";
 import { Quote } from "@/components/qoute";
 import { VideoPlayer } from "@/components/video-player";
 
-import { ArrowUpRight, Github, Mail, Twitter } from "lucide-react";
+import { Github, Mail, Twitter } from "lucide-react";
 import { PillButton } from "ui/components/pill-button";
 import { motion } from "motion/react";
 import { useState } from "react";
@@ -153,41 +154,7 @@ export default function HomePage() {
           )}
         </div> */}
 
-        {/* Work */}
-        <div id="work" className="space-y-3 px-4 py-10 scroll-mt-20">
-          <span className="block text-sm text-foreground/60 tabular-nums">01</span>
-          <h2 className="text-2xl font-medium tracking-[-0.02em] md:text-3xl">Experience</h2>
-
-          <p className="max-w-xl text-[15px] leading-relaxed text-foreground/80 lg:text-base">
-            Founding Engineer building AI-powered products — from HR
-            assistants to real-time voice platforms.
-          </p>
-
-          <PillButton asChild variant="secondary" className="mt-3">
-            <a href="/experience">
-              View full experience
-              <ArrowUpRight />
-            </a>
-          </PillButton>
-        </div>
-
-        {/* Open Source Contributions */}
-        <div id="open-source" className="space-y-3 border-t border-foreground/15 px-4 py-10 scroll-mt-20">
-          <span className="block text-sm text-foreground/60 tabular-nums">02</span>
-          <h2 className="text-2xl font-medium tracking-[-0.02em] md:text-3xl">Open Source Contributions</h2>
-
-          <p className="max-w-xl text-[15px] leading-relaxed text-foreground/80 lg:text-base">
-            Contributing to Team Shiksha's RSVP platform — from feature
-            builds to SEO.
-          </p>
-
-          <PillButton asChild variant="secondary" className="mt-3">
-            <a href="/experience">
-              View full experience
-              <ArrowUpRight />
-            </a>
-          </PillButton>
-        </div>
+        <HomeExperience />
 
         {/* Articles */}
         {/* <div className="mt-8 mb-4 ">
@@ -218,9 +185,11 @@ export default function HomePage() {
         </div> */}
 
         {/* Contact */}
-        <div id="contact" className="space-y-3 border-t border-foreground/15 px-4 pt-10 pb-4 scroll-mt-20">
-          <span className="block text-sm text-foreground/60 tabular-nums">03</span>
-          <h2 className="text-2xl font-medium tracking-[-0.02em] md:text-3xl">Contact</h2>
+        <div id="contact" className="space-y-3 px-4 pt-10 pb-4 scroll-mt-20">
+          <h2 className="flex items-center gap-2.5 text-lg font-medium">
+            <Mail className="size-5" strokeWidth={1.75} />
+            Contact
+          </h2>
 
           <p className="max-w-xl text-[15px] leading-relaxed text-foreground/80 lg:text-base">
             Good ideas deserve good conversations — feel free to reach out.
