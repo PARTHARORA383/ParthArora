@@ -11,7 +11,7 @@ export function Intro() {
       <Image src="/avatar.png" alt="Parth Arora" width={96} height={96} priority className="size-24 rounded-3xl bg-[#ece6ff] object-cover" />
 
       {/* Hierarchy: the name and the marked phrases at full strength, the words around them softer. */}
-      <h1 className="mt-6 max-w-3xl text-2xl leading-snug font-medium tracking-[-0.01em] text-foreground/55 md:text-[28px]">
+      <h1 className="mt-6 max-w-3xl text-xl leading-snug font-medium tracking-[-0.01em] text-foreground/55 md:text-2xl">
         <span className="text-foreground">hey, I&apos;m parth arora.</span> I started out as a frontend developer and grew into a{" "}
         <Mark className="bg-yellow-200 dark:bg-yellow-400/35">full-stack ai engineer</Mark>. I turn ideas into polished interfaces, delivering{" "}
         <Mark className="bg-fuchsia-200 dark:bg-fuchsia-500/35">MVPs under a week.</Mark>
