@@ -13,6 +13,7 @@ import { VideoPlayer } from "@/components/video-player";
 
 import { ArrowUpRight, Briefcase, GitBranch, Github, Mail, Twitter } from "lucide-react";
 import { PillButton } from "ui/components/pill-button";
+import { Principles } from "@/components/principles";
 import { motion } from "motion/react";
 import { useState } from "react";
 
@@ -234,6 +235,8 @@ export default function HomePage() {
             </AnimatedCardBody>
           </AnimatedCard>
         </div> */}
+
+        <Principles />
 
         {/* Contact */}
         <div id="contact" className="mt-8 mb-4 px-4 scroll-mt-20">
