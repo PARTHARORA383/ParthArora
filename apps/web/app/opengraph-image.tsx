@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 
-// The share card, laid out like the hero: avatar, name, then one line on what I do.
+// The share card, laid out like the hero: avatar, name and role.
 export const alt = "Parth Arora, full-stack AI engineer";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -30,29 +30,11 @@ export default async function OpengraphImage() {
         hey, I&apos;m parth arora.
       </div>
 
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          marginTop: 18,
-          fontSize: 42,
-          lineHeight: 1.4,
-          color: "rgba(10,10,10,0.55)",
-        }}
-      >
-        <span
-          style={{ background: "#fef08a", color: "#0a0a0a", padding: "0 10px", borderRadius: 6, marginRight: 12 }}
-        >
-          full-stack ai engineer
-        </span>
-        <span style={{ marginRight: 12 }}>shipping polished</span>
-        <span style={{ background: "#f5d0fe", color: "#0a0a0a", padding: "0 10px", borderRadius: 6 }}>
-          MVPs under a week.
+      <div style={{ display: "flex", marginTop: 22 }}>
+        <span style={{ background: "#fef08a", padding: "2px 14px", borderRadius: 8, fontSize: 48 }}>
+          Full-stack AI Engineer
         </span>
       </div>
-
-      <div style={{ display: "flex", marginTop: 56, fontSize: 30, color: "rgba(10,10,10,0.45)" }}>partharora.in</div>
     </div>,
     size,
   );
