@@ -27,12 +27,16 @@ export function GitHubGraph({ username }: { username: string }) {
 
   // Wait for our own answer before letting the component fetch the public calendar itself.
   return (
-    <GitHubActivity
-      username={checked && !contributions ? username : undefined}
-      contributions={contributions}
-      months={12}
-      cellSize={9}
-      className="rounded-lg"
-    />
+    // Same frame as the image previews: 1200 × 630, so every tooltip is the same size.
+    <span className="flex aspect-[1200/630] w-full items-center overflow-hidden rounded-lg bg-white dark:bg-black">
+      <GitHubActivity
+        username={checked && !contributions ? username : undefined}
+        contributions={contributions}
+        months={12}
+        cellSize={4}
+        className="rounded-none p-2.5 [&>p]:mb-3 [&>p]:px-0 [&>p]:text-sm"
+        style={{ width: "100%" }}
+      />
+    </span>
   );
 }

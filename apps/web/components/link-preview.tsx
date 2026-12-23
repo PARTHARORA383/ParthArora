@@ -59,7 +59,7 @@ export function LinkPreview({
         className={cn(
           "pointer-events-none absolute bottom-full z-50 mb-3",
           align === "center" ? "left-1/2 origin-bottom" : "left-0 origin-bottom-left",
-          preview ? "w-max" : "w-72",
+          "w-72",
           open ? "visible" : "invisible",
         )}
         style={{ x: align === "center" ? "-50%" : 0 }}

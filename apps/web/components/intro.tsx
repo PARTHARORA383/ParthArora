@@ -65,7 +65,6 @@ export function Intro() {
               image={image}
               // GitHub shows the live contribution graph instead of a card
               preview={"activity" in rest ? <GitHubGraph username="partharora383" /> : undefined}
-              align={"activity" in rest ? "start" : "center"}
               caption={caption}
               label={label}
               className="text-foreground transition-opacity hover:opacity-60"
