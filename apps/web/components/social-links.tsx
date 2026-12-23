@@ -8,12 +8,11 @@ import { MdEmail } from "react-icons/md";
 import { SiX } from "react-icons/si";
 import { GitHubGraph, preloadContributions } from "@/components/github-graph";
 
-/** Set this to show the LinkedIn icon. */
-const LINKEDIN_URL = "";
+const LINKEDIN_URL = "https://www.linkedin.com/in/parth-arora-bbb747235/";
 
 const SOCIALS = [
   { label: "X", href: "https://x.com/partharora9128", icon: SiX, image: "/link-preview/x", caption: "x.com/partharora9128" },
-  { label: "LinkedIn", href: LINKEDIN_URL, icon: FaLinkedin, image: "/link-preview/linkedin", caption: LINKEDIN_URL.replace(/^https?:\/\/(www\.)?/, "") },
+  { label: "LinkedIn", href: LINKEDIN_URL, icon: FaLinkedin, image: "/link-preview/linkedin", caption: LINKEDIN_URL.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") },
   { label: "Email", href: "mailto:partharora3068@gmail.com", icon: MdEmail, image: "/link-preview/email", caption: "partharora3068@gmail.com" },
   { label: "GitHub", href: "https://github.com/PARTHARORA383", icon: FaGithub, image: "", caption: "github.com/PARTHARORA383" },
 ].filter((s) => s.href);

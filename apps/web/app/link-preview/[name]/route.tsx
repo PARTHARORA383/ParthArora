@@ -32,7 +32,7 @@ const CARDS = {
     bg: "#0a66c2",
     fg: "#ffffff",
     muted: "#cfe3f7",
-    kicker: "linkedin.com",
+    kicker: "linkedin.com/in/parth-arora-bbb747235",
     title: "Parth Arora",
     line: "Full-stack AI engineer. Let's connect.",
   },
@@ -55,14 +55,29 @@ const REAL_OG: Record<string, string> = {
   x: "https://x.com/partharora9128",
 };
 
+/**
+ * LinkedIn's share image is only the 200 × 200 profile photo, too small for the card, so its card is
+ * drawn here with that photo and the page's own title.
+ */
+const LINKEDIN_PAGE = "https://www.linkedin.com/in/parth-arora-bbb747235/";
+
+function metaContent(html: string, keys: string): string | undefined {
+  const tag = html.match(new RegExp(`<meta[^>]+(?:property|name)="(?:${keys})"[^>]*>`, "i"))?.[0];
+  return tag?.match(/content="([^"]+)"/i)?.[1]?.replace(/&amp;/g, "&");
+}
+
+async function readPage(page: string): Promise<string> {
+  return fetch(page, {
+    headers: { "User-Agent": "facebookexternalhit/1.1" },
+    next: { revalidate: 86400 },
+  })
+    .then((res) => (res.ok ? res.text() : ""))
+    .catch(() => "");
+}
+
 async function realOgImage(page: string): Promise<Response | null> {
   try {
-    const html = await fetch(page, {
-      headers: { "User-Agent": "facebookexternalhit/1.1" },
-      next: { revalidate: 86400 },
-    }).then((res) => (res.ok ? res.text() : ""));
-    const tag = html.match(/<meta[^>]+(?:property|name)="(?:og:image|twitter:image)"[^>]*>/i)?.[0];
-    const src = tag?.match(/content="([^"]+)"/i)?.[1]?.replace(/&amp;/g, "&");
+    const src = metaContent(await readPage(page), "og:image|twitter:image");
     if (!src?.startsWith("https://")) return null;
     const image = await fetch(src, { next: { revalidate: 86400 } });
     const type = image.headers.get("content-type") ?? "";
@@ -85,6 +100,19 @@ export async function GET(_request: Request, { params }: { params: Promise<{ nam
   if (!card) return new Response("Not found", { status: 404 });
   const Icon = card.icon;
 
+  let photo: string | undefined;
+  let title: string = card.title;
+  let line: string = card.line;
+  if (name === "linkedin") {
+    const html = await readPage(LINKEDIN_PAGE);
+    const src = metaContent(html, "og:image");
+    if (src?.startsWith("https://media.licdn.com/")) photo = src;
+    // "Parth Arora - ThoughtSol Infotech Ltd. | LinkedIn" → title and the workplace line.
+    const [who, where] = (metaContent(html, "og:title") ?? "").replace(/\s*\|\s*LinkedIn\s*$/i, "").split(" - ");
+    if (who?.trim()) title = who.trim();
+    if (where?.trim()) line = where.trim();
+  }
+
   return new ImageResponse(
     (
       <div
@@ -103,9 +131,15 @@ export async function GET(_request: Request, { params }: { params: Promise<{ nam
           <Icon size={96} color={card.fg} />
           <span style={{ fontSize: 40, color: card.muted }}>{card.kicker}</span>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <span style={{ fontSize: 84, fontWeight: 700, letterSpacing: -2 }}>{card.title}</span>
-          <span style={{ fontSize: 40, color: card.muted }}>{card.line}</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 44 }}>
+          {photo && (
+            // eslint-disable-next-line @next/next/no-img-element -- rendered by next/og, not the browser
+            <img src={photo} width={168} height={168} alt="" style={{ borderRadius: 999, border: `6px solid ${card.fg}` }} />
+          )}
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <span style={{ fontSize: 84, fontWeight: 700, letterSpacing: -2 }}>{title}</span>
+            <span style={{ fontSize: 40, color: card.muted }}>{line}</span>
+          </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 32, color: card.muted }}>
           <div style={{ width: 36, height: 36, borderRadius: 999, background: "linear-gradient(135deg, #bab0ff, #9280ff)" }} />
