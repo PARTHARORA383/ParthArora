@@ -216,10 +216,8 @@ export default function ExperiencePage() {
 
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <WorkCardTitle className="text-lg font-medium">
-                  Contributor{" "}
-                  <span>
-                    at Team Shiksha (RSVP)
-                  </span>
+                  Contributor at{" "}
+                  <Mark className="bg-yellow-200 dark:bg-yellow-400/35">Team Shiksha (RSVP)</Mark>
                 </WorkCardTitle>
 
                 <div className="flex items-center">
@@ -307,10 +305,8 @@ export default function ExperiencePage() {
 
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <WorkCardTitle className="text-lg font-medium">
-                  Contributor{" "}
-                  <span>
-                    at Dodo Payments (billingSDK)
-                  </span>
+                  Contributor at{" "}
+                  <Mark className="bg-yellow-200 dark:bg-yellow-400/35">Dodo Payments (billingSDK)</Mark>
                 </WorkCardTitle>
 
                 <div className="flex items-center">
