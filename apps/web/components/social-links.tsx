@@ -22,7 +22,7 @@ const CARD_CLASS =
   "z-50 w-72 overflow-hidden rounded-xl border border-foreground/10 bg-card p-1.5 shadow-[0_12px_32px_rgb(0_0_0/0.14)]";
 
 /**
- * The social icons as Taskboard's avatar group (animate-ui): hovering one lifts it and shows its preview
+ * The social icons as Taskboard's avatar group (animate-ui): hovering one shows its preview
  * card above it, and moving along the row slides that one card from icon to icon instead of opening a
  * new one each time.
  */
@@ -35,7 +35,7 @@ export function SocialLinks() {
   }, []);
 
   return (
-    <AvatarGroup className="gap-6" translate="-15%" side="top" sideOffset={14} aria-label="Find me on">
+    <AvatarGroup className="gap-6" translate={0} side="top" sideOffset={14} aria-label="Find me on">
       {SOCIALS.map(({ label, href, icon: Icon, image, caption }) => (
         <a
           key={label}
