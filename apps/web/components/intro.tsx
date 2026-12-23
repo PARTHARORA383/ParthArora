@@ -38,26 +38,27 @@ function MotionMark() {
   );
 }
 
-/** The first screen: avatar, name, a quirky title, what I build with, what I'm building, socials. */
+/** The first screen: avatar, a short hello, what I build with, what I'm building, socials. */
 export function Intro() {
   return (
     <section id="home" className="flex min-h-[calc(100svh-9rem)] flex-col justify-center px-4 py-10 scroll-mt-20">
       <Image src="/avatar.png" alt="Parth Arora" width={96} height={96} priority className="size-24 rounded-3xl bg-[#ece6ff] object-cover" />
 
-      <h1 className="mt-6 text-4xl leading-tight font-medium tracking-[-0.02em] md:text-5xl">parth arora</h1>
-      <p className="mt-1 text-2xl font-semibold tracking-[-0.01em] md:text-3xl">
-        <span className="relative inline-block px-1">
+      <h1 className="mt-6 max-w-2xl text-2xl leading-snug font-medium tracking-[-0.01em] md:text-[28px]">
+        hey, i&apos;m parth arora. i started out as a frontend developer and grew into a full-stack ai
+        engineer, turning ideas into polished, professional interfaces. i ship{" "}
+        <span className="relative inline-block px-1 whitespace-nowrap">
           {/* a highlighter stroke behind the words */}
           <span
             aria-hidden
             className="absolute inset-x-0 top-[38%] bottom-[2%] -rotate-[0.6deg] bg-fuchsia-200 dark:bg-fuchsia-500/35"
             style={{ clipPath: "polygon(1% 12%, 99% 0, 100% 88%, 0 100%)" }}
           />
-          <span className="relative">pixel perfectionist</span>
+          <span className="relative">mvps in under a week.</span>
         </span>
-      </p>
+      </h1>
 
-      <div className="mt-6 space-y-3 text-lg leading-relaxed md:text-xl">
+      <div className="mt-8 space-y-3 text-lg leading-relaxed md:text-xl">
         <p>
           i turn coffee into tsx with{" "}
           <Stack bg="#3178C6" label="typescript">
