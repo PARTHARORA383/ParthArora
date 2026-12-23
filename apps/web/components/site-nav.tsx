@@ -23,7 +23,7 @@ export function SiteNav() {
 
   return (
     <header className="flex h-14 items-center justify-between gap-4 px-4">
-      <Link href="/" aria-label="Parth Arora, home" className="text-[15px] font-semibold tracking-tight">
+      <Link href="/" aria-label="Parth Arora, home" className="text-lg font-semibold tracking-tight">
         PA
       </Link>
 
@@ -36,7 +36,7 @@ export function SiteNav() {
               href={link.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "rounded-full px-2.5 py-1 text-sm transition-colors",
+                "rounded-full px-2.5 py-1 text-base transition-colors",
                 active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
