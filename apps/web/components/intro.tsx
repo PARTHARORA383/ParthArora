@@ -1,19 +1,6 @@
 import Image from "next/image";
 import { LinkPreview } from "@/components/link-preview";
-import { GitHubGraph } from "@/components/github-graph";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { MdEmail } from "react-icons/md";
-import { SiX } from "react-icons/si";
-
-/** Set this to show the LinkedIn icon. */
-const LINKEDIN_URL = "";
-
-const SOCIALS = [
-  { label: "X", href: "https://x.com/partharora9128", icon: SiX, image: "/link-preview/x", caption: "x.com/partharora9128" },
-  { label: "LinkedIn", href: LINKEDIN_URL, icon: FaLinkedin, image: "", caption: "linkedin.com" },
-  { label: "Email", href: "mailto:partharora.dev@gmail.com", icon: MdEmail, image: "/link-preview/email", caption: "partharora.dev@gmail.com" },
-  { label: "GitHub", href: "https://github.com/PARTHARORA383", icon: FaGithub, image: "/link-preview/github", caption: "github.com/PARTHARORA383", activity: true },
-].filter((s) => s.href);
+import { SocialLinks } from "@/components/social-links";
 
 /** A highlighter stroke behind a few words. */
 function Mark({ children, className }: { children: React.ReactNode; className: string }) {
@@ -56,27 +43,8 @@ export function Intro() {
         </p>
       </div>
 
-      <div className="mt-10 flex items-center gap-6">
-        {SOCIALS.map(({ label, href, icon: Icon, image, caption, ...rest }) =>
-          image ? (
-            <LinkPreview
-              key={label}
-              href={href}
-              image={image}
-              // GitHub shows the live contribution graph instead of a card
-              preview={"activity" in rest ? <GitHubGraph username="partharora383" /> : undefined}
-              caption={caption}
-              label={label}
-              className="text-foreground transition-opacity hover:opacity-60"
-            >
-              <Icon className="size-7" />
-            </LinkPreview>
-          ) : (
-            <a key={label} href={href} aria-label={label} target="_blank" rel="noopener noreferrer" className="text-foreground transition-opacity hover:opacity-60">
-              <Icon className="size-7" />
-            </a>
-          ),
-        )}
+      <div className="mt-10">
+        <SocialLinks />
       </div>
     </section>
   );
