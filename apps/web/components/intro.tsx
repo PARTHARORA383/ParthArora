@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { LinkPreview } from "@/components/link-preview";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { MdEmail } from "react-icons/md";
 import { SiX } from "react-icons/si";
@@ -7,10 +8,10 @@ import { SiX } from "react-icons/si";
 const LINKEDIN_URL = "";
 
 const SOCIALS = [
-  { label: "X", href: "https://x.com/partharora9128", icon: SiX },
-  { label: "LinkedIn", href: LINKEDIN_URL, icon: FaLinkedin },
-  { label: "Email", href: "mailto:partharora.dev@gmail.com", icon: MdEmail },
-  { label: "GitHub", href: "https://github.com/PARTHARORA383", icon: FaGithub },
+  { label: "X", href: "https://x.com/partharora9128", icon: SiX, image: "/link-preview/x", caption: "x.com/partharora9128" },
+  { label: "LinkedIn", href: LINKEDIN_URL, icon: FaLinkedin, image: "", caption: "linkedin.com" },
+  { label: "Email", href: "mailto:partharora.dev@gmail.com", icon: MdEmail, image: "/link-preview/email", caption: "partharora.dev@gmail.com" },
+  { label: "GitHub", href: "https://github.com/PARTHARORA383", icon: FaGithub, image: "/link-preview/github", caption: "github.com/PARTHARORA383" },
 ].filter((s) => s.href);
 
 /** A highlighter stroke behind a few words. */
@@ -43,29 +44,29 @@ export function Intro() {
       <div className="mt-6 text-lg leading-relaxed md:text-xl">
         <p className="text-foreground/55">
           building -{" "}
-          <a
+          <LinkPreview
             href="https://tasks.partharora.in"
-            target="_blank"
-            rel="noopener noreferrer"
+            image="/previews/tasks.png"
+            caption="tasks.partharora.in"
             className="text-[var(--accent-line)] underline decoration-1 underline-offset-4 hover:decoration-2"
           >
             tasks.partharora.in
-          </a>
+          </LinkPreview>
         </p>
       </div>
 
       <div className="mt-10 flex items-center gap-6">
-        {SOCIALS.map(({ label, href, icon: Icon }) => (
-          <a
-            key={label}
-            href={href}
-            aria-label={label}
-            {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="text-foreground transition-opacity hover:opacity-60"
-          >
-            <Icon className="size-7" />
-          </a>
-        ))}
+        {SOCIALS.map(({ label, href, icon: Icon, image, caption }) =>
+          image ? (
+            <LinkPreview key={label} href={href} image={image} caption={caption} label={label} className="text-foreground transition-opacity hover:opacity-60">
+              <Icon className="size-7" />
+            </LinkPreview>
+          ) : (
+            <a key={label} href={href} aria-label={label} target="_blank" rel="noopener noreferrer" className="text-foreground transition-opacity hover:opacity-60">
+              <Icon className="size-7" />
+            </a>
+          ),
+        )}
       </div>
     </section>
   );
