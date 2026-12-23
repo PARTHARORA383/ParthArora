@@ -31,7 +31,7 @@ export function HomeExperience() {
       </h2>
 
       <div className="mt-10 space-y-1">
-        <p className="text-[15px] text-muted-foreground">January 2025 - Present, Noida (onsite)</p>
+        <p className="text-[15px] text-muted-foreground">January 2026 - Present, Noida (onsite)</p>
         <h3 className="text-lg font-medium">Founding Engineer at ThoughtSol Infotech</h3>
       </div>
 

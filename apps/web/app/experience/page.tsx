@@ -71,7 +71,7 @@ export default function ExperiencePage() {
         <WorkCardBody className="space-y-4">
           <div className="space-y-1">
             <p className="text-[15px] text-muted-foreground">
-              January 2025 - Present, Noida (Onsite)
+              January 2026 - Present, Noida (Onsite)
             </p>
 
             <div className="flex items-center justify-between gap-2 flex-wrap">
