@@ -24,7 +24,7 @@ function ProjectLink({ href, children }: { href: string; children: React.ReactNo
 /** The home page's experience: the current role at a glance, with a way into the full page. */
 export function HomeExperience() {
   return (
-    <section id="work" className="px-4 pt-16 pb-10 scroll-mt-20">
+    <section id="work" className="px-4 pt-8 pb-10 scroll-mt-20">
       <h2 className="flex items-center gap-2.5 text-lg font-medium">
         <BriefcaseBusiness className="size-5" strokeWidth={1.75} />
         Experience

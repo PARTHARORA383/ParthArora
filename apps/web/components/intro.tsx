@@ -7,7 +7,7 @@ import { Mark } from "@/components/mark";
 /** The first screen: avatar, a short hello, what I'm building, socials. */
 export function Intro() {
   return (
-    <section id="home" className="flex min-h-[calc(100svh-5.5rem)] flex-col justify-center px-4 pt-10 pb-32 scroll-mt-20">
+    <section id="home" className="flex min-h-[calc(100svh-12rem)] flex-col justify-center px-4 pt-10 pb-16 scroll-mt-20">
       <Image src="/avatar.png" alt="Parth Arora" width={96} height={96} priority className="size-24 rounded-3xl bg-[#ece6ff] object-cover" />
 
       {/* Hierarchy: the name and the marked phrases at full strength, the words around them softer. */}
