@@ -1,5 +1,5 @@
 """
-The intro video's soundtrack: a short 120 bpm track (drums, bass, chord pad, a plucked arpeggio, risers)
+The intro video's soundtrack: a short 120 bpm track (drums, chord pad, a plucked arpeggio, risers; no bass line)
 with the scene sounds on top, synced to apps/web/app/intro-video/page.tsx (the `S` cut list there).
 Plain Python, no numpy. Writes a 16-bit stereo WAV; afconvert turns it into AAC.
 
@@ -166,17 +166,6 @@ while True:
         drums.add(t + BEAT / 4, hat(), gain=0.07, pan=-0.25)
     step += 1
 
-# bass: eighth-note pulse on the chord root, an octave jump on the offbeat
-step = 0
-while True:
-    t = DRUMS_IN + step * BEAT / 2
-    if t >= STOP - 0.01:
-        break
-    root, _ = chord_at(t)
-    m = root - 12 + (12 if step % 4 == 3 else 0)
-    bass.add(t, tone(hz(m), 0.24, attack=0.004, decay=0.09, harmonics=SAW, cutoff=0.08), gain=0.32)
-    step += 1
-
 # plucked arpeggio in sixteenths, up the chord and back
 step = 0
 pattern = [0, 1, 2, 1, 2, 0, 1, 2]
@@ -198,7 +187,6 @@ for at in (DRUMS_IN, STOP):
 # the lockup chord: C major, ringing out
 for j, m in enumerate((48, 55, 60, 64, 67, 72)):
     keys.add(STOP, tone(hz(m), 1.8, attack=0.01, decay=0.9, harmonics=((1, 1.0), (2, 0.25), (3, 0.08))), gain=0.075, pan=(j - 2.5) * 0.25)
-bass.add(STOP, tone(hz(36), 1.6, attack=0.005, decay=0.6, harmonics=SAW, cutoff=0.05), gain=0.4)
 drums.add(STOP, kick(), gain=1.0)
 
 # ---------- scene sounds, on top ----------
