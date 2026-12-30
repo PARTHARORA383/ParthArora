@@ -31,7 +31,7 @@ Plan your work, stay in sync, and get things done. Create boards, manage tasks a
 
 | Part | Built with |
 |---|---|
-| Frontend (`apps/taskboard/tasks`) | Next.js 16, React 19, Tailwind CSS v4, TanStack Query, Zustand, dnd-kit, motion |
+| Frontend (`apps/taskboard/task`) | Next.js 16, React 19, Tailwind CSS v4, TanStack Query, Zustand, dnd-kit, motion |
 | API (`apps/taskboard/api`) | Hono, Drizzle ORM, PostgreSQL, Better Auth, Resend |
 | Hosting | Cloudflare Workers with Hyperdrive, Durable Objects (`BoardRoom`) and rate-limit bindings |
 | Shared UI (`packages/ui`) | shadcn/ui on Radix, Tiptap editor, `PillButton`, `theme.css` tokens |
@@ -70,7 +70,7 @@ Copy each example file and fill in your own values:
 |---|---|
 | `apps/taskboard/api/.env` (from `.env.example`) | `DATABASE_URL`, `PORT`, Better Auth secret and URLs, Google and GitHub OAuth apps, optional Resend key |
 | `apps/taskboard/api/.dev.vars` (from `.dev.vars.example`) | the same secrets for `wrangler dev` |
-| `apps/taskboard/tasks/.env` (from `.env.example`) | `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`) |
+| `apps/taskboard/task/.env` (from `.env.example`) | `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`) |
 | `apps/web/.env` (from `.env.example`) | `NEXT_PUBLIC_TASKS_URL`, and an optional read-only `GITHUB_TOKEN` for the contribution graph |
 
 Never commit these files.
@@ -111,4 +111,4 @@ cd apps/taskboard/api && npx tsx --test tests/*.test.ts
 ## Deployment
 
 - **API**: `wrangler deploy` from `apps/taskboard/api`. Postgres is reached through Hyperdrive; secrets are set with `wrangler secret put`.
-- **Taskboard** and **portfolio**: each Next.js app deploys on its own, with its root directory set to `apps/taskboard/tasks` or `apps/web`.
+- **Taskboard** and **portfolio**: each Next.js app deploys on its own, with its root directory set to `apps/taskboard/task` or `apps/web`.
