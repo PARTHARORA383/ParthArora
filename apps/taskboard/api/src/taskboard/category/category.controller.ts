@@ -1,8 +1,8 @@
 import type { Context } from "hono"
-import type { AppEnv } from "../common/types/app.js"
-import ApiResponse from "../common/utils/response.js"
+import type { AppEnv } from "../../common/types/app.js"
+import ApiResponse from "../../common/utils/response.js"
 import CategoryService from "./category.service.js"
-import { publishToBoard } from "../realtime/publish.js"
+import { publishToBoard } from "../../realtime/publish.js"
 import type { categoryInput, updateCategoryInput, getCategoriesQueryInput } from "./category.types.js"
 
 const CategoryController = {

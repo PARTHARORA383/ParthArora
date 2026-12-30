@@ -7,8 +7,8 @@ import ApiError from "../src/common/utils/error.js"
 import { createDb, type Db } from "../src/db/index.js"
 import { user as userTable } from "../src/db/schema.js"
 import { STARTER_CONTENT } from "../src/taskboard/taskboard.service.js"
-import CategoryService, { MAX_CATEGORIES_PER_TASKBOARD } from "../src/category/category.service.js"
-import { categorySchema, getCategoriesQuerySchema, updateCategorySchema } from "../src/category/category.types.js"
+import CategoryService, { MAX_CATEGORIES_PER_TASKBOARD } from "../src/taskboard/category/category.service.js"
+import { categorySchema, getCategoriesQuerySchema, updateCategorySchema } from "../src/taskboard/category/category.types.js"
 import TaskboardService from "../src/taskboard/taskboard.service.js"
 
 describe("Category schemas with taskboards", () => {

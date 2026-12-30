@@ -1,9 +1,9 @@
-import ApiError from "../common/utils/error.js"
-import { categoriesTable, taskboardMembersTable, taskboardsTable } from "../db/schema.js"
-import { requireCategoryAccess, requireRole } from "../taskboard/access.js"
+import ApiError from "../../common/utils/error.js"
+import { categoriesTable, taskboardMembersTable, taskboardsTable } from "../../db/schema.js"
+import { requireCategoryAccess, requireRole } from "../access.js"
 import { type categoryInput, type updateCategoryInput } from "./category.types.js"
 import { and, asc, count, eq } from "drizzle-orm"
-import type { Db } from "../db/index.js"
+import type { Db } from "../../db/index.js"
 
 export const MAX_CATEGORIES_PER_TASKBOARD = 50
 

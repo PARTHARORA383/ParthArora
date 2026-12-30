@@ -6,8 +6,8 @@ import { eq, inArray } from "drizzle-orm"
 import ApiError from "../src/common/utils/error.js"
 import { createDb, type Db } from "../src/db/index.js"
 import { categoriesTable, notesTable, taskboardMembersTable, taskboardsTable, user as userTable } from "../src/db/schema.js"
-import NotesService from "../src/notes/notes.service.js"
-import { createNoteSchema, MAX_SUBTASKS_PER_NOTE, updateNoteSchema } from "../src/notes/notes.types.js"
+import NotesService from "../src/taskboard/notes/notes.service.js"
+import { createNoteSchema, MAX_SUBTASKS_PER_NOTE, updateNoteSchema } from "../src/taskboard/notes/notes.types.js"
 
 describe("Note subtasks validation schemas", () => {
     const validCategoryId = randomUUID()

@@ -1,5 +1,5 @@
 import type { categoriesTable, taskboardsTable } from "../db/schema.js"
-import type { NoteWithSubtasks } from "../notes/notes.service.js"
+import type { NoteWithSubtasks } from "../taskboard/notes/notes.service.js"
 import type { Role } from "../taskboard/access.js"
 
 // The realtime contract for one taskboard room.

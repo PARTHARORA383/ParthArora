@@ -4,8 +4,8 @@ import type { AppEnv } from "./common/types/app.js";
 import { createDb } from "./db/index.js";
 import { createAuth, parseAllowedOrigins } from "./lib/auth.js";
 
-import categoryRoutes from "./category/category.routes.js";
-import notesRoutes from "./notes/notes.routes.js";
+import categoryRoutes from "./taskboard/category/category.routes.js";
+import notesRoutes from "./taskboard/notes/notes.routes.js";
 import ApiError from "./common/utils/error.js";
 import requestRoutes from "./request/request.routes.js"
 import taskboardRoutes from "./taskboard/taskboard.routes.js"

@@ -1,9 +1,9 @@
-import ApiError from "../common/utils/error.js"
-import { categoriesTable, notesTable } from "../db/schema.js"
+import ApiError from "../../common/utils/error.js"
+import { categoriesTable, notesTable } from "../../db/schema.js"
 import { and, asc, count, eq, inArray, isNull, sql } from "drizzle-orm"
 import type { createNoteInput, updateNoteInput, reorderNoteInput } from "./notes.types.js"
-import type { Db } from "../db/index.js"
-import { requireCategoryAccess, requireNoteAccess, type DbExecutor } from "../taskboard/access.js"
+import type { Db } from "../../db/index.js"
+import { requireCategoryAccess, requireNoteAccess, type DbExecutor } from "../access.js"
 import { extractSubtaskIds, normalizeSubtaskContent } from "./notes.doc.js"
 
 export const MAX_NOTES_PER_CATEGORY = 500

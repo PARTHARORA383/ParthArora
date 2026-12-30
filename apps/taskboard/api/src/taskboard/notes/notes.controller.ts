@@ -1,8 +1,8 @@
 import type { Context } from "hono"
-import type { AppEnv } from "../common/types/app.js"
-import ApiResponse from "../common/utils/response.js"
+import type { AppEnv } from "../../common/types/app.js"
+import ApiResponse from "../../common/utils/response.js"
 import NotesService from "./notes.service.js"
-import { publishForCategory } from "../realtime/publish.js"
+import { publishForCategory } from "../../realtime/publish.js"
 import type { createNoteInput, updateNoteInput, reorderNoteInput, getNotesQueryInput } from "./notes.types.js"
 
 const NotesController = {
