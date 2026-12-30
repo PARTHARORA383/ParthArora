@@ -18,7 +18,7 @@ const bindings: Bindings = {
 
 if (!bindings.BETTER_AUTH_SECRET) {
   console.warn(
-    "[auth] BETTER_AUTH_SECRET is not set. Set a 32+ character secret in apps/api/.env for local development."
+    "[auth] BETTER_AUTH_SECRET is not set. Set a 32+ character secret in apps/taskboard/api/.env for local development."
   );
 }
 

@@ -19,7 +19,7 @@ node_modules
 
 # production
 /build
-apps/api/dist
+apps/taskboard/api/dist
 
 # turborepo
 .turbo
@@ -53,5 +53,5 @@ next-env.d.ts
 # local-only scratch route for trying out components — never committed
 apps/web/app/playground
 
-# generated email previews (npm run email:preview in apps/api)
+# generated email previews (npm run email:preview in apps/taskboard/api)
 .email-preview

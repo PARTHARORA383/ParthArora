@@ -1,6 +1,6 @@
 import type { FolderComponentProps } from "@/components/folder"
 
-/** The folder colours a board can have, in menu order. Keys match the API's list (apps/api/src/lib/board-colors.ts). */
+/** The folder colours a board can have, in menu order. Keys match the API's list (apps/taskboard/api/src/lib/board-colors.ts). */
 export const BOARD_COLORS = [
     { key: "blue", label: "Blue", swatch: "#50B1FD" },
     { key: "yellow", label: "Yellow", swatch: "#FFC83D" },

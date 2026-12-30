@@ -1,4 +1,4 @@
-/** Keep in step with MAX_REQUEST_TEXT_LENGTH in apps/api/src/request/request.types.ts. */
+/** Keep in step with MAX_REQUEST_TEXT_LENGTH in apps/taskboard/api/src/request/request.types.ts. */
 export const MAX_REQUEST_TEXT_LENGTH = 2000
 
 export interface FeatureRequest {

@@ -2,7 +2,7 @@ import type { Category } from "@/lib/axios/types/category"
 import type { Note } from "@/lib/axios/types/notes"
 import type { Role } from "@/lib/axios/types/taskboard"
 
-// Mirror of apps/api/src/realtime/events.ts. Over the wire Date fields are ISO strings, which is
+// Mirror of apps/taskboard/api/src/realtime/events.ts. Over the wire Date fields are ISO strings, which is
 // what the rest of the app already uses, so Note and Category are reused as they are.
 
 export type BoardActor = {
